@@ -1,0 +1,10 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 170
+
+[tool.ruff.lint]
+# Allowed on purpose: broad "except" where one failure must not stop the rest, local times in
+# evaluation reports, typographic dashes in CV text, and small helpers defined inside a loop.
+ignore = ["BLE001", "DTZ005", "RUF001", "B023"]
