@@ -99,6 +99,36 @@ def test_client_retries_then_succeeds_and_counts_cost(monkeypatch):
     assert used.input_tokens == 1000 and used.cost == pytest.approx((1000 * 0.30 + 100 * 1.20) / 1_000_000)
 
 
+def test_overloaded_strong_model_falls_back_to_the_fast_one(monkeypatch):
+    async def no_wait(_):
+        return None
+
+    monkeypatch.setattr("app.llm.client.asyncio.sleep", no_wait)
+
+    def ask(status: int, **options) -> list[str]:
+        used = []
+
+        def handler(request):
+            used.append(json.loads(request.content)["model"])
+            return httpx.Response(status) if used[-1] == "deepseek-v4-pro" else reply('{"question": "Checked?"}')
+
+        client = HTTPLLMClient(Settings(llm_api_key="test-key", **options), transport=httpx.MockTransport(handler))
+
+        async def twice():
+            for _ in range(2):
+                await client.complete("Rules", {"answer": "hi"}, Question, "strong")
+
+        try:
+            asyncio.run(twice())
+        except ServiceUnavailable:
+            used.append("failed")
+        return used
+
+    assert ask(503) == ["deepseek-v4-pro", "deepseek-v4-pro", "deepseek-flash", "deepseek-flash"]  # the second step does not wait again
+    assert ask(401) == ["deepseek-v4-pro", "failed"]  # a wrong key is reported, not hidden
+    assert ask(503, llm_fallback=False) == ["deepseek-v4-pro"] * 3 + ["failed"]  # the evaluation never mixes models
+
+
 def test_client_asks_the_model_to_fix_invalid_json(monkeypatch):
     result, requests, _ = call_model([reply('{"wrong": 1}'), reply('{"question": "Fixed?"}')], monkeypatch)
     assert result.question == "Fixed?" and "was invalid" in requests[1]["messages"][-1]["content"]

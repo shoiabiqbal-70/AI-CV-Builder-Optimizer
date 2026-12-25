@@ -1,7 +1,7 @@
 // Which agent ran, in what order, what it decided, and every Fact-Checker verdict.
 export default function ActivityPanel({ events }) {
   return (
-    <section className="panel activity">
+    <section className="activity">
       <h2>Agent activity</h2>
       <ol>
         {events.map((event, index) => {

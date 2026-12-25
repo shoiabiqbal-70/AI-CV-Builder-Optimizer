@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api } from '../api.js'
+import PhotoPicker from './PhotoPicker.jsx'
 
 const SOURCE = { cv: 'CV', interview: 'Chat', user_edit: 'You' }
 const NEW_SOURCE = { type: 'user_edit', location: 'Profile review', quote: '' }
@@ -30,6 +31,31 @@ function EditList({ title, items, fields, empty, onChange }) {
         </div>
       ))}
       <button type="button" onClick={() => onChange([...items, { ...empty, id: '', source: NEW_SOURCE }])}>Add</button>
+    </section>
+  )
+}
+
+const LEVELS = [['Native', 'Native'], ['C2', 'C2, near-native'], ['C1', 'C1, advanced'], ['B2', 'B2, upper intermediate'], ['B1', 'B1, intermediate'], ['A2', 'A2, elementary'], ['A1', 'A1, beginner']]
+
+// Languages with their level on the European scale, which Europass uses too.
+function Languages({ items, onChange }) {
+  const change = (index, part) => onChange(items.map((x, i) => (i === index ? { ...x, ...part } : x)))
+  return (
+    <section className="panel">
+      <h2>Languages</h2>
+      {items.map((item, index) => (
+        <div className="row" key={index}>
+          <label className="cell"><span>Language</span><input value={item.name} maxLength="60" onChange={(e) => change(index, { name: e.target.value })} /></label>
+          <label className="cell">
+            <span>Level</span>
+            <select value={item.level} onChange={(e) => change(index, { level: e.target.value })}>
+              {LEVELS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </label>
+          <button type="button" className="quiet" onClick={() => onChange(items.filter((_, i) => i !== index))} aria-label={`Delete ${item.name || 'this language'}`}>Delete</button>
+        </div>
+      ))}
+      <button type="button" onClick={() => onChange([...items, { name: '', level: 'B1' }])}>Add a language</button>
     </section>
   )
 }
@@ -75,10 +101,11 @@ export default function ReviewScreen({ session, state, setState, run, busy }) {
             <input value={profile.contact.links.join(', ')} onChange={(e) => setContact('links', e.target.value.split(',').map((x) => x.trimStart()))} />
           </label>
           <label className="field">
-            Personal details (optional, and usually better left out)
+            Personal details (optional, usually best left out)
             <input value={profile.contact.personal_details} onChange={(e) => setContact('personal_details', e.target.value)} />
           </label>
         </div>
+        <PhotoPicker session={session} run={run} busy={busy} />
       </section>
 
       <EditList title="Jobs" items={profile.experiences} onChange={set('experiences')}
@@ -87,6 +114,8 @@ export default function ReviewScreen({ session, state, setState, run, busy }) {
         fields={[['degree', 'Degree'], ['institution', 'School or university'], ['start', 'Start'], ['end', 'End']]} empty={{ degree: '', institution: '', start: '', end: '' }} />
       <EditList title="Certificates" items={profile.certifications} onChange={set('certifications')}
         fields={[['name', 'Certificate'], ['issuer', 'Issued by'], ['date', 'Date']]} empty={{ name: '', issuer: '', date: '' }} />
+
+      <Languages items={profile.languages} onChange={set('languages')} />
 
       <section className="panel">
         <h2>What you have done</h2>

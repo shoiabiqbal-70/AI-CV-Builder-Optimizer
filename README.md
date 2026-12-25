@@ -1,6 +1,6 @@
-# AI CV Builder & Optimizer
+# Proovita
 
-A multi-agent system that writes a CV from scratch, or tailors an existing one to a specific job description, without inventing a single fact.
+**The CV that proves every line.** An AI CV builder and optimizer: a multi-agent system that writes a CV from scratch, or tailors an existing one to a specific job description, without inventing a single fact.
 
 **Author:** Shoaib Iqbal
 **Live service:** _add the Render address here after deployment_ (free server: the first visit can take about a minute while it wakes up)
@@ -29,6 +29,7 @@ flowchart TD
     FC -- "STOP: all supported, or 2 rewrites used" --> FIN["Code: delete unsupported claims,<br/>score, change log"]
     FIN --> OUT([Preview, PDF, DOCX])
     OUT -. "optional" .-> CL["Cover Letter Writer (bonus)<br/>checked by the Fact-Checker, 2 rewrites at most"]
+    OUT -. "optional" .-> IC["Interview Coach and Outreach Writer<br/>unsupported claims are deleted"]
 ```
 
 | Agent | Responsibility | Stops when |
@@ -39,6 +40,8 @@ flowchart TD
 | Writer | Writes the CV from confirmed facts only | One draft, then 2 rewrites at most |
 | Fact-Checker | Accepts or rejects every claim, independently of the Writer | Every claim has a verdict |
 | Cover Letter Writer (bonus) | Writes a letter from the same facts | Approved, or 2 rewrites used |
+| Interview Coach | Predicts questions and suggests talking points from the facts | One draft; rejected points are deleted |
+| Outreach Writer | Writes a LinkedIn headline, an About text and a recruiter message | One draft; rejected sentences are deleted |
 
 The reasons behind this design are in [DESIGN.md](DESIGN.md). The measured results are in [EVAL.md](EVAL.md).
 
@@ -68,6 +71,22 @@ python -m uvicorn app.main:app --reload
 The API documentation is at <http://127.0.0.1:8000/docs>. In Swagger UI, start with `POST /sessions`, then copy `session_id` and `token` into the other requests.
 
 To try the screens without a key, set `LLM_PROVIDER=fake`. The fake model follows simple rules, so do not judge the quality by it. Add `FAKE_PLANT_FABRICATION=true` to watch the Fact-Checker reject a planted lie.
+
+## Designs and photo
+
+There are 27 designs: 18 one-column designs for application software, 8 two-column designs and a Europass layout. Choose one beside the finished CV. A passport-size photo is optional and is never sent to the AI model.
+
+After changing `app/rendering/templates.py`, run `python -m scripts.make_template_previews` and build the web page again.
+
+## After the CV is written
+
+- **Edit any line.** The change is scored again and marked, because the Fact-Checker has not seen it. A number or skill that is not in your facts gives a warning.
+- **Change your facts** and generate again.
+- **Pick any color** for any design. A color that is too light to read is darkened.
+- **Download** PDF, Word, plain text for application forms, or [JSON Resume](https://jsonresume.org) for other tools. The cover letter comes as PDF or Word in the same design.
+- **Interview coach** and **LinkedIn and recruiter texts**.
+- **Languages** with European levels (A1 to C2) are entered on the review screen.
+- **Voice answers** work in browsers with speech recognition. The browser may send the sound to its own speech service; Proovita receives only the text.
 
 ## Tests
 

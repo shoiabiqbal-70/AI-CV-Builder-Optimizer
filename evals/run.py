@@ -198,7 +198,8 @@ async def main() -> None:
     parser.add_argument("--parallel", type=int, default=3, help="how many cases to run at once; lower it if you hit rate limits")
     options = parser.parse_args()
 
-    settings = get_settings()
+    # No fallback here: every result must come from the models named in the report.
+    settings = get_settings().model_copy(update={"llm_fallback": False})
     is_fake = settings.llm_provider == "fake"
     if is_fake:
         from evals.fake import EvalFakeLLM

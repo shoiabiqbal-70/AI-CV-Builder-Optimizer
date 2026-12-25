@@ -45,6 +45,8 @@ PROMPT_VERSIONS: dict[str, str] = {
     "writer": "v1",
     "fact_checker": "v1",
     "cover_letter": "v1",
+    "interview_coach": "v1",
+    "outreach": "v1",
 }
 
 
@@ -56,6 +58,9 @@ class Settings(BaseModel):
     llm_api_key: str = ""
     llm_timeout_seconds: float = 120.0  # reading a six-page CV produces a long reply
     llm_max_retries: int = 2  # network retries for each call
+    llm_fallback: bool = True  # if the "strong" model is overloaded, finish the step with the "fast" one
+    llm_strong_timeout_seconds: float = 45.0  # how long to wait for "strong" when there is a fallback
+    llm_strong_pause_seconds: float = 300.0  # after a failure, skip "strong" this long instead of waiting again
     judge_provider: str = ""  # used only by the evaluation; empty means "same as llm_provider"
     judge_api_key: str = ""
     fake_plant_fabrication: bool = False  # makes the fake model lie once, to demo the Fact-Checker
@@ -67,6 +72,7 @@ class Settings(BaseModel):
 
     # --- Input limits ---
     max_upload_bytes: int = 5 * 1024 * 1024  # a text CV is far below 5 MB; bigger files are mostly images
+    max_photo_bytes: int = 8 * 1024 * 1024  # phone photos are often 3 to 6 MB
     max_cv_pages: int = 10
     min_extracted_chars: int = 150  # less text than this means a scanned or empty file
     min_job_chars: int = 200
