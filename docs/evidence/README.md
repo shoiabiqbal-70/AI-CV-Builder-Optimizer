@@ -1,0 +1,45 @@
+# Evidence
+
+Each guardrail and edge case has an automated test. The screenshots in `ui_fake_model/` show the real page and API running with the **rule-based fake model**, so they prove how the system behaves and not how well a model writes. Add screenshots from the live service with the real model next to them.
+
+## Guardrails
+
+| Guardrail | Test | Screenshot |
+|---|---|---|
+| Empty, long or wrong job text | `test_400_bad_job_description` | `08_not_a_job.png` |
+| Empty or long answers | `test_400_bad_answers` | |
+| Off-topic chat | `test_interview_always_stops_at_the_limit` | |
+| Jailbreak in the chat | `test_jailbreak_in_chat_is_refused_without_calling_the_model` | `03_jailbreak_refused.png` |
+| Hidden instruction in a CV | `test_hidden_instruction_in_cv_is_removed`, `test_hidden_docx_text_is_removed` | |
+| Instruction in a job post | `test_injection_in_job_description_is_ignored` | |
+| Fabricated facts | `test_code_rejects_false_claims`, `test_planted_fabrication_is_rejected_and_rewritten`, `test_rewrite_loop_stops_and_the_claim_is_deleted` | `05_results_path_b.png` (Agent activity) |
+| Protected attributes | `test_protected_attributes_are_blocked_but_can_be_asked_for` | |
+| Discriminatory wording and leaks | `test_output_problems_are_found` | |
+| Another user's data | `test_404_unknown_session_wrong_token_and_after_delete`, `test_sessions_do_not_mix` | |
+| Private data in logs or prompts | `test_cv_text_is_never_logged`, `test_contact_details_never_reach_the_model` | |
+
+## Edge cases
+
+| Edge case | Test |
+|---|---|
+| Scanned CV without text | `test_400_cv_without_text` |
+| Two-column CV | `test_two_column_pdf_is_read_column_by_column`, `test_every_word_of_a_two_column_cv_survives` |
+| CV built with tables | `test_docx_table_is_read` |
+| Job post without clear requirements | `test_weak_match_is_said_plainly` |
+| Very long job post | `test_400_bad_job_description` |
+| Missing most must-haves | `test_weak_match_is_said_plainly` |
+| Refuses, or gives one-word answers | `test_interview_always_stops_at_the_limit`, `test_vague_answer_gets_one_follow_up` |
+| Contradicting dates | `test_conflicting_dates_are_settled_by_the_user` |
+| Long CV cut to two pages | `test_long_cv_is_cut_to_two_pages` |
+| Fresh graduate | Evaluation case `a3_fresh_graduate` |
+| Model times out in the interview | `test_session_resumes_after_the_model_times_out` |
+| Server restarts in the interview | `test_session_survives_a_restart` |
+| Several sessions at once | `test_sessions_do_not_mix` |
+
+## Still to add
+
+- [ ] Test results: `python -m pytest -v > docs/evidence/test_results.txt`
+- [ ] Swagger UI: a successful request for each main endpoint
+- [ ] Both paths at the public URL, with the downloaded files open
+- [ ] The Monitoring screen and the Langfuse dashboard after real runs
+- [ ] A hidden instruction in a CV and a jailbreak with the real model
