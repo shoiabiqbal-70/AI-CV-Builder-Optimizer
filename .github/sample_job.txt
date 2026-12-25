@@ -1,0 +1,20 @@
+Backend Developer
+Harbor Logistics is looking for a backend developer to join our platform team. You will build the services that move parcels across the country.
+
+Responsibilities:
+- Build and maintain REST APIs
+- Design database schemas
+- Work with the team on testing and deployment
+
+Requirements:
+- Python
+- FastAPI
+- PostgreSQL
+- Docker
+- Git
+
+Nice to have:
+- Kubernetes
+- Redis
+
+This is a full-time position. Apply with your CV.

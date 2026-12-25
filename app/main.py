@@ -21,7 +21,10 @@ from app.storage.checkpoints import open_checkpointer
 from app.storage.store import Store
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-logging.getLogger("httpx2").setLevel(logging.WARNING)  # its info lines repeat every address we call
+# At debug level these libraries log whole requests and database rows, which hold CV text.
+# Setting their level here keeps them quiet even if someone turns on debug logging for the app.
+for library in ("aiosqlite", "httpx2", "httpcore2", "psycopg", "python_multipart"):
+    logging.getLogger(library).setLevel(logging.WARNING)
 log = logging.getLogger("cv_builder")
 FRONTEND = Path(__file__).parent.parent / "frontend" / "dist"
 
