@@ -5,8 +5,8 @@ jobs:
   backend:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: pip install -r requirements-dev.txt
@@ -18,9 +18,23 @@ jobs:
   frontend:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: "22"
       - run: npm install --no-audit --no-fund && npm run build
         working-directory: frontend
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -t cv-builder .
+      - name: Start the container and open the page, the API and its documentation
+        run: |
+          docker run -d --name app -p 8000:8000 -e LLM_PROVIDER=fake cv-builder
+          for try in $(seq 1 30); do curl -sf localhost:8000/api/v1/health && break; sleep 1; done
+          curl -sf localhost:8000/ | grep -q "CV Builder"
+          curl -sf localhost:8000/openapi.json | grep -q "/api/v1/sessions"
+          curl -sf -F "job_description=<.github/sample_job.txt" localhost:8000/api/v1/sessions | grep -q '"stage":"interview"'
+      - if: failure()
+        run: docker logs app
