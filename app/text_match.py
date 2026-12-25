@@ -1,0 +1,190 @@
+"""Exact, repeatable text matching. The fact check and the ATS score are both built on it."""
+
+import re
+
+# Common short forms. Keep this list small: a wrong pair would count a skill the user does not have.
+_ALIASES = [
+    {"javascript", "js"},
+    {"typescript", "ts"},
+    {"kubernetes", "k8s"},
+    {"postgresql", "postgres"},
+    {"amazon web services", "aws"},
+    {"google cloud platform", "google cloud", "gcp"},
+    {"machine learning", "ml"},
+    {"natural language processing", "nlp"},
+    {"rest api", "rest apis", "restful api", "restful apis"},
+    {"ci/cd", "continuous integration"},
+    {"node.js", "nodejs", "node"},
+    {"react", "react.js", "reactjs"},
+    {"microsoft excel", "excel"},
+    {"power bi", "powerbi"},
+    {"search engine optimization", "seo"},
+    {"object oriented programming", "oop"},
+    {"scikit-learn", "sklearn"},
+]
+
+# Skills to look for in a claim even when the job post does not mention them. If one appears in a
+# claim but not in its evidence, the claim is rejected without asking a model.
+KNOWN_SKILLS = [
+    "Python",
+    "Java",
+    "JavaScript",
+    "TypeScript",
+    "C++",
+    "C#",
+    "PHP",
+    "Ruby",
+    "Rust",
+    "Kotlin",
+    "Swift",
+    "SQL",
+    "HTML",
+    "CSS",
+    "React",
+    "Angular",
+    "Vue",
+    "Next.js",
+    "Node.js",
+    "Django",
+    "Flask",
+    "FastAPI",
+    "Spring Boot",
+    "Laravel",
+    "PostgreSQL",
+    "MySQL",
+    "MongoDB",
+    "Redis",
+    "SQLite",
+    "Oracle",
+    "Docker",
+    "Kubernetes",
+    "Terraform",
+    "Ansible",
+    "Jenkins",
+    "GitHub Actions",
+    "CI/CD",
+    "Git",
+    "Linux",
+    "AWS",
+    "Azure",
+    "Google Cloud",
+    "Lambda",
+    "S3",
+    "Kafka",
+    "RabbitMQ",
+    "Airflow",
+    "Spark",
+    "Hadoop",
+    "dbt",
+    "Snowflake",
+    "BigQuery",
+    "Pandas",
+    "NumPy",
+    "Scikit-learn",
+    "TensorFlow",
+    "PyTorch",
+    "Machine Learning",
+    "NLP",
+    "Statistics",
+    "A/B Testing",
+    "Tableau",
+    "Power BI",
+    "Looker",
+    "Excel",
+    "R",
+    "SAP",
+    "Salesforce",
+    "HubSpot",
+    "Jira",
+    "Confluence",
+    "Figma",
+    "Photoshop",
+    "SEO",
+    "Google Analytics",
+    "Scrum",
+    "Agile",
+    "Kanban",
+    "REST APIs",
+    "GraphQL",
+    "Microservices",
+    "Selenium",
+    "Pytest",
+]
+
+_NUMBER_WORDS = {
+    "one": "1",
+    "two": "2",
+    "three": "3",
+    "four": "4",
+    "five": "5",
+    "six": "6",
+    "seven": "7",
+    "eight": "8",
+    "nine": "9",
+    "ten": "10",
+    "eleven": "11",
+    "twelve": "12",
+    "twenty": "20",
+    "thirty": "30",
+    "forty": "40",
+    "fifty": "50",
+    "hundred": "100",
+    "thousand": "1000",
+    "million": "1000000",
+}
+
+
+def normalize(text: str) -> str:
+    """Lower case, plain quotes and single spaces, so harmless differences do not matter."""
+    text = text.lower().replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"')
+    text = re.sub(r"[‐-―]", "-", text)  # every kind of dash
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def has_term(text: str, term: str, synonyms: list[str] | None = None) -> bool:
+    """True if a skill appears as a whole word, so "Java" does not match "JavaScript"."""
+    names = {normalize(term), *(normalize(s) for s in synonyms or [])}
+    for group in _ALIASES:
+        if names & group:
+            names |= group
+    haystack = normalize(text)
+    # The look-arounds allow names that end in symbols, such as C++ and C#.
+    return any(name and re.search(rf"(?<![\w+#]){re.escape(name)}(?![\w+#])", haystack) for name in names)
+
+
+def skills_in(text: str, extra: list[str] | None = None) -> list[str]:
+    """Every known skill, plus any extra terms, that the text mentions."""
+    # "R" is a single letter, so only count it when it is written as a capital.
+    found = [s for s in [*KNOWN_SKILLS, *(extra or [])] if has_term(text, s) and (s != "R" or re.search(r"\bR\b", text))]
+    return list(dict.fromkeys(found))
+
+
+def numbers_in(text: str) -> set[str]:
+    """All numbers in a text. "four", "4" and "4+" become the same; 1,200 becomes 1200."""
+    text = normalize(text)
+    # The look-behind skips digits inside names such as S3, K8s or v2.5.
+    found = {n.replace(",", "") for n in re.findall(r"(?<![\w.,])\d[\d,]*(?:\.\d+)?", text)}
+    # "one" is skipped as a claim because it is usually not a count ("one of the").
+    found |= {digit for word, digit in _NUMBER_WORDS.items() if word != "one" and re.search(rf"\b{word}\b", text)}
+    for amount, unit in re.findall(r"(\d[\d,]*(?:\.\d+)?)\s*(k|m)\b", text):  # 20k is also 20000
+        found.add(f"{float(amount.replace(',', '')) * (1000 if unit == 'k' else 1_000_000):g}")
+    return found
+
+
+def missing_numbers(claim: str, evidence: str) -> set[str]:
+    """Numbers in the claim that the evidence does not contain."""
+    return numbers_in(claim) - numbers_in(evidence) - ({"1"} if re.search(r"\bone\b", normalize(evidence)) else set())
+
+
+def contains_words(evidence: str, value: str) -> bool:
+    """True if every word of a name or date appears in the evidence, in any order."""
+    words = re.findall(r"[\w+#&.]+", normalize(value))
+    haystack = set(re.findall(r"[\w+#&.]+", normalize(evidence)))
+    haystack |= {w.rstrip(".") for w in haystack}
+    return all(w in haystack or w.rstrip(".") in haystack for w in words)
+
+
+def contains_quote(source: str, quote: str) -> bool:
+    """True if the quote appears in the source. Spaces and line breaks are ignored."""
+    squeeze = lambda t: re.sub(r"[\W_]+", "", normalize(t))
+    return bool(squeeze(quote)) and squeeze(quote) in squeeze(source)
