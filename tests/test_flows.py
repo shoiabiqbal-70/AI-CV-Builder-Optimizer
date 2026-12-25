@@ -171,7 +171,7 @@ def test_files_open_and_contain_the_sections(flow, cv_file):
     flow.start(cv=cv_file)
     flow.answer(action="finish")
     flow.call("POST", "/generate")
-    assert [f["format"] for f in flow.call("GET", "/files").json()] == ["pdf", "docx"]
+    assert [f["format"] for f in flow.call("GET", "/files").json()] == ["pdf", "docx", "txt", "json"]
     for template in ("classic", "modern"):
         pdf = PdfReader(io.BytesIO(flow.call("GET", f"/files/pdf?template={template}").content))
         word = Document(io.BytesIO(flow.call("GET", f"/files/docx?template={template}").content))

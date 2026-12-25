@@ -33,7 +33,7 @@ jobs:
         run: |
           docker run -d --name app -p 8000:8000 -e LLM_PROVIDER=fake cv-builder
           for try in $(seq 1 30); do curl -sf localhost:8000/api/v1/health && break; sleep 1; done
-          curl -sf localhost:8000/ | grep -q "CV Builder"
+          curl -sf localhost:8000/ | grep -q "Proovita"
           curl -sf localhost:8000/openapi.json | grep -q "/api/v1/sessions"
           curl -sf -F "job_description=<.github/sample_job.txt" localhost:8000/api/v1/sessions | grep -q '"stage":"interview"'
       - if: failure()

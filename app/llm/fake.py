@@ -158,6 +158,22 @@ class FakeLLM:
         body = [{"text": f"In my work, this is an example of what I did: {f['text']}", "fact_ids": [f["id"]]} for f in facts]
         return {"lines": [{"text": f"I am applying for the {payload['job']['title']} role."}, *body, {"text": "Thank you for your time."}]}
 
+    def _InterviewPrepDraft(self, payload: dict) -> dict:
+        facts = [f for f in payload["profile"]["facts"] if f["kind"] != "skill"][:4]
+        questions = [{"question": "Tell me about a piece of work you are proud of.", "kind": "behavioural", "why": "They want a concrete example.", "tip": "Name the result first.", "points": [{"text": f["text"], "fact_ids": [f["id"]]}]} for f in facts]
+        gaps = [{"question": f"What is your experience with {m}?", "kind": "gap", "why": "The job asks for it.", "tip": "Be honest and name a related strength."} for m in payload["missing"][:2]]
+        return {"questions": questions + gaps}
+
+    def _OutreachDraft(self, payload: dict) -> dict:
+        facts = payload["profile"]["facts"]
+        skills = [f for f in facts if f["kind"] == "skill"][:3]
+        work = [{"text": f["text"], "fact_ids": [f["id"]]} for f in facts if f["kind"] != "skill"][:3]
+        return {
+            "headline": {"text": ", ".join(f["text"] for f in skills), "fact_ids": [f["id"] for f in skills]},
+            "about": work,
+            "message": [{"text": f"I am applying for the {payload['job']['title']} role."}, *work[:2], {"text": "Thank you for your time."}],
+        }
+
     # ------------------------------------------------------------ Fact-Checker
 
     def _VerdictList(self, payload: dict) -> dict:

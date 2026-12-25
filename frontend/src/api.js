@@ -43,6 +43,9 @@ async function send(method, path, { session, json, form } = {}) {
 const read = async (promise) => (await promise).json()
 const at = (session, path = '') => `/sessions/${session.id}${path}`
 
+// `look` holds the design, whether to print the photo, and the user's own color.
+const query = (look) => new URLSearchParams(look).toString()
+
 export const api = {
   health: () => send('GET', '/health'),
   metrics: () => read(send('GET', '/metrics')),
@@ -62,15 +65,33 @@ export const api = {
   report: (session) => read(send('GET', at(session, '/report'), { session })),
   activity: (session) => read(send('GET', at(session, '/activity'), { session })),
   coverLetter: (session) => read(send('POST', at(session, '/cover-letter'), { session })),
+  templates: () => read(send('GET', '/templates')),
+  async photo(session) {
+    const response = await send('GET', at(session, '/photo'), { session })
+    return response.status === 204 ? null : response.blob() // 204 means there is no photo
+  },
+  savePhoto(session, file) {
+    const form = new FormData()
+    form.append('photo_file', file)
+    return send('PUT', at(session, '/photo'), { session, form })
+  },
+  deletePhoto: (session) => send('DELETE', at(session, '/photo'), { session }),
+  preview: async (session, look) => (await send('GET', at(session, `/preview?${query(look)}`), { session })).blob(),
+
   remove: (session) => send('DELETE', at(session), { session }),
 
+  interviewPrep: (session) => read(send('POST', at(session, '/interview-prep'), { session })),
+  outreach: (session) => read(send('POST', at(session, '/outreach'), { session })),
+  editLine: (session, before, after) => read(send('PUT', at(session, '/lines'), { session, json: { before, after } })),
+  reopen: (session) => read(send('POST', at(session, '/reopen'), { session })),
+
   // A normal link cannot send the session token, so fetch the file first and then save it.
-  async download(session, format, template) {
-    const response = await send('GET', at(session, `/files/${format}?template=${template}`), { session })
+  async download(session, path, name, look) {
+    const response = await send('GET', at(session, `${path}?${query(look)}`), { session })
     const url = URL.createObjectURL(await response.blob())
     const link = document.createElement('a')
     link.href = url
-    link.download = `CV.${format}`
+    link.download = name
     link.click()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
   },

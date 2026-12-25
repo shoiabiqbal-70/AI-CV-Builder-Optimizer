@@ -2,15 +2,20 @@
 
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, File, Form, Request, Response, UploadFile
+from fastapi import APIRouter, File, Form, Query, Request, Response, UploadFile
 
 from app.api.dependencies import Service, Session
-from app.errors import FileTooLarge
-from app.schemas import ActivityEvent, AnswerRequest, CVResult, ErrorResponse, FileInfo, ProfileUpdate, SessionCreated, SessionState
+from app.errors import BadInput, FileTooLarge
+from app.rendering.templates import TEMPLATES
+from app.schemas import ActivityEvent, AnswerRequest, CVResult, ErrorResponse, FileInfo, LineEdit, ProfileUpdate, SessionCreated, SessionState, TemplateInfo
 
+Accent = Annotated[str, Query(pattern="^([0-9a-fA-F]{6})?$", description="Your own color as six hex digits, such as 7a3cff. Empty keeps the design's color.")]
+TemplateName = Literal[tuple(TEMPLATES)]  # an unknown design gives 422, like any other wrong value
 MEDIA_TYPES = {
     "pdf": "application/pdf",
     "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "txt": "text/plain; charset=utf-8",
+    "json": "application/json",
 }
 
 
@@ -105,7 +110,40 @@ async def activity(session: Session, service: Service) -> list[ActivityEvent]:
 )
 async def cover_letter(session: Session, service: Service) -> CVResult:
     """Write a cover letter from the same facts, with the same fact check."""
-    return await service.cover_letter(session.id, session.path)
+    return await service.extra(session.id, session.path, "cover_letter_writer")
+
+
+@router.get("/sessions/{session_id}/cover-letter/{file_format}", tags=["Files"], summary="Download the cover letter", responses=errors(404, 409, 422))
+async def download_letter(file_format: Literal["pdf", "docx"], session: Session, service: Service, template: TemplateName = "classic", accent: Accent = "") -> Response:
+    """Download the cover letter in the look of the chosen CV design."""
+    content = await service.letter_file(session.id, file_format, template, accent)
+    return Response(content, media_type=MEDIA_TYPES[file_format], headers={"Content-Disposition": f'attachment; filename="Cover-letter.{file_format}"'})
+
+
+@router.post(
+    "/sessions/{session_id}/interview-prep", status_code=201, response_model=CVResult, tags=["CV"], summary="Prepare for the interview", responses=errors(404, 409, 503)
+)
+async def interview_prep(session: Session, service: Service) -> CVResult:
+    """Predict likely questions and suggest talking points from the user's own facts."""
+    return await service.extra(session.id, session.path, "interview_coach")
+
+
+@router.post("/sessions/{session_id}/outreach", status_code=201, response_model=CVResult, tags=["CV"], summary="Write LinkedIn and recruiter texts", responses=errors(404, 409, 503))
+async def outreach(session: Session, service: Service) -> CVResult:
+    """Write a LinkedIn headline, an About text and a message to a recruiter."""
+    return await service.extra(session.id, session.path, "outreach_writer")
+
+
+@router.put("/sessions/{session_id}/lines", response_model=CVResult, tags=["CV"], summary="Edit a line", responses=errors(400, 404, 409, 422))
+async def edit_line(body: LineEdit, session: Session, service: Service) -> CVResult:
+    """Change or remove one line of the finished CV or cover letter, and score the CV again."""
+    return await service.edit_line(session.id, body)
+
+
+@router.post("/sessions/{session_id}/reopen", response_model=SessionState, tags=["CV"], summary="Change the facts", responses=errors(404, 409))
+async def reopen(session: Session, service: Service) -> SessionState:
+    """Go back to the review screen. The current CV is dropped and can be generated again."""
+    return await service.reopen(session.id, session.path)
 
 
 @router.get("/sessions/{session_id}/files", response_model=list[FileInfo], tags=["Files"], summary="List the files", responses=errors(404, 409))
@@ -115,10 +153,51 @@ async def list_files(session: Session, service: Service) -> list[FileInfo]:
 
 
 @router.get("/sessions/{session_id}/files/{file_format}", tags=["Files"], summary="Download the CV", responses=errors(404, 409, 422))
-async def download(file_format: Literal["pdf", "docx"], session: Session, service: Service, template: Literal["classic", "modern"] = "classic") -> Response:
-    """Download the CV as PDF or DOCX, in the classic or modern template."""
-    content = await service.file(session.id, file_format, template)
+async def download(
+    file_format: Literal["pdf", "docx", "txt", "json"], session: Session, service: Service, template: TemplateName = "classic", photo: bool = True, accent: Accent = ""
+) -> Response:
+    """Download the CV as PDF or DOCX in any design, as plain text for application forms, or as JSON Resume.
+
+    With photo=false the saved photo is left out.
+    """
+    content = await service.file(session.id, file_format, template, photo, accent)
     return Response(content, media_type=MEDIA_TYPES[file_format], headers={"Content-Disposition": f'attachment; filename="CV.{file_format}"'})
+
+
+@router.get("/sessions/{session_id}/preview", tags=["Files"], summary="See the CV as a picture", responses=errors(404, 409, 422))
+async def preview(session: Session, service: Service, template: TemplateName = "classic", photo: bool = True, accent: Accent = "") -> Response:
+    """Return the PDF's pages as one PNG, so the page can show the chosen design."""
+    return Response(await service.file(session.id, "png", template, photo, accent), media_type="image/png", headers={"Cache-Control": "no-store"})
+
+
+@router.get("/templates", response_model=list[TemplateInfo], tags=["Files"], summary="List the CV designs")
+async def templates() -> list[TemplateInfo]:
+    """Every design, with its group and whether it is a safe choice for applicant tracking software."""
+    return [TemplateInfo(id=key, name=t.name, about=t.about, group=t.group, ats_safe=t.ats_safe) for key, t in TEMPLATES.items()]
+
+
+@router.put("/sessions/{session_id}/photo", status_code=204, tags=["Photo"], summary="Add a photo", responses=errors(400, 404, 413, 415))
+async def save_photo(session: Session, service: Service, photo_file: Annotated[UploadFile, File(description="A JPG, PNG or WEBP picture.")]) -> Response:
+    """Crop the picture to passport size (35 x 45 mm) and keep it. It is never sent to the AI model."""
+    content = await read_upload(photo_file, service.settings.max_photo_bytes)
+    if not content:
+        raise BadInput("Please choose a photo.", code="empty_photo")
+    await service.save_photo(session.id, content)
+    return Response(status_code=204)
+
+
+@router.get("/sessions/{session_id}/photo", tags=["Photo"], summary="Read the photo", responses=errors(404))
+async def read_photo(session: Session, service: Service) -> Response:
+    """Return the cropped photo, or 204 when there is none."""
+    photo = await service.photo(session.id)
+    return Response(photo, media_type="image/jpeg", headers={"Cache-Control": "no-store"}) if photo else Response(status_code=204)
+
+
+@router.delete("/sessions/{session_id}/photo", status_code=204, tags=["Photo"], summary="Remove the photo", responses=errors(404))
+async def delete_photo(session: Session, service: Service) -> Response:
+    """Delete the photo and keep the rest of the session."""
+    await service.delete_photo(session.id)
+    return Response(status_code=204)
 
 
 @router.delete("/sessions/{session_id}", status_code=204, tags=["Session"], summary="Delete the session", responses=errors(404))

@@ -37,7 +37,7 @@ function Diff({ before, after }) {
 // Path B: what changed and why, grouped by the kind of change.
 export default function ChangeLog({ changes }) {
   return (
-    <section className="panel">
+    <section>
       <h2>What changed and why</h2>
       {Object.entries(NAMES).map(([type, name]) => {
         const items = changes.filter((change) => change.type === type)

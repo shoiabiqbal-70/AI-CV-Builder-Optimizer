@@ -1,5 +1,5 @@
 {
-  "name": "ai-cv-builder-frontend",
+  "name": "proovita-frontend",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -8,6 +8,8 @@
     "build": "vite build"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "6.0.0",
+    "@fontsource-variable/space-grotesk": "6.0.0",
     "react": "19.2.8",
     "react-dom": "19.2.8"
   },

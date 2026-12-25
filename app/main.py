@@ -51,7 +51,7 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
             await client.close()
 
     app = FastAPI(
-        title="AI CV Builder & Optimizer",
+        title="Proovita",
         version="1.0.0",
         description="Five agents write a CV for one job from the user's own facts. Nothing is invented.",
         lifespan=lifespan,

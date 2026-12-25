@@ -3,6 +3,7 @@
 import asyncio
 import json
 import logging
+import time
 from typing import Protocol, TypeVar
 
 import httpx2 as httpx
@@ -49,13 +50,14 @@ class HTTPLLMClient:
         self.settings = settings
         self.provider = PROVIDERS[provider] if provider else settings.provider  # raises early if misspelled
         self.api_key = api_key or settings.llm_api_key
+        self.skip_strong_until = 0.0  # set when the strong model is overloaded
         self.http = httpx.AsyncClient(timeout=settings.llm_timeout_seconds, transport=transport)
 
     async def complete(self, system: str, payload: dict, output: type[Model], tier: str) -> Model:
         """Ask for JSON and validate it. If it is invalid, show the model its mistake and try once more."""
         messages = build_messages(system, payload, output)
         for attempt in range(2):
-            text = await self._call(messages, self.provider[tier])
+            text = await self._call_tier(messages, tier)
             try:
                 return parse_json(text, output)
             except ValidationError as error:
@@ -68,7 +70,21 @@ class HTTPLLMClient:
                 ]
         raise ServiceUnavailable("The AI model returned an unusable answer. Please try again.", code="ai_bad_output")
 
-    async def _call(self, messages: list[dict], model: str) -> str:
+    async def _call_tier(self, messages: list[dict], tier: str) -> str:
+        """Use the model for this tier. If "strong" stays overloaded, let "fast" finish the step."""
+        if tier != "strong" or not self.settings.llm_fallback:
+            return await self._call(messages, self.provider[tier], self.settings.llm_max_retries, self.settings.llm_timeout_seconds)
+        if time.monotonic() >= self.skip_strong_until:
+            try:
+                return await self._call(messages, self.provider["strong"], 1, self.settings.llm_strong_timeout_seconds)
+            except ServiceUnavailable as error:
+                if error.code != "ai_no_answer":  # a wrong key would fail in the same way again
+                    raise
+                self.skip_strong_until = time.monotonic() + self.settings.llm_strong_pause_seconds
+                log.warning("%s is not answering, using %s for a while", self.provider["strong"], self.provider["fast"])
+        return await self._call(messages, self.provider["fast"], self.settings.llm_max_retries, self.settings.llm_timeout_seconds)
+
+    async def _call(self, messages: list[dict], model: str, retries: int, timeout: float) -> str:
         """Send one request, retrying timeouts, rate limits and server errors with growing waits."""
         if not self.api_key:
             raise ServiceUnavailable("The AI model key is missing. Set LLM_API_KEY.", code="ai_not_configured")
@@ -81,11 +97,11 @@ class HTTPLLMClient:
             **self.provider["extra_body"],
         }
         url = self.provider["base_url"] + "/chat/completions"
-        for attempt in range(self.settings.llm_max_retries + 1):
+        for attempt in range(retries + 1):
             if attempt:
                 await asyncio.sleep(2**attempt)  # 2 seconds, then 4
             try:
-                response = await self.http.post(url, headers={"Authorization": f"Bearer {self.api_key}"}, json=body)
+                response = await self.http.post(url, headers={"Authorization": f"Bearer {self.api_key}"}, json=body, timeout=timeout)
             except httpx.TransportError as error:  # includes timeouts
                 log.warning("model call failed: %s", type(error).__name__)
                 continue
@@ -98,7 +114,7 @@ class HTTPLLMClient:
             usage = data.get("usage") or {}
             record_usage(model, usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0))
             return data["choices"][0]["message"].get("content") or ""
-        raise ServiceUnavailable("The AI model is not responding. Your progress is saved, so please try again.")
+        raise ServiceUnavailable("The AI model is not responding. Your progress is saved, so please try again.", code="ai_no_answer")
 
     async def close(self) -> None:
         """Close open connections when the app stops."""

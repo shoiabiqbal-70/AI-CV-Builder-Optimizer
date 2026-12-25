@@ -111,6 +111,16 @@ class Contact(BaseModel):
     personal_details: str = ""
 
 
+LanguageLevel = Literal["Native", "C2", "C1", "B2", "B1", "A2", "A1"]
+
+
+class Language(BaseModel):
+    """A spoken language with its level on the European scale (CEFR). The user enters it; no agent touches it."""
+
+    name: str = Field(max_length=60)
+    level: LanguageLevel = "B1"
+
+
 class CandidateProfile(BaseModel):
     """Everything we know about the user."""
 
@@ -119,6 +129,7 @@ class CandidateProfile(BaseModel):
     education: list[Education] = Field(default_factory=list)
     certifications: list[Certification] = Field(default_factory=list)
     facts: list[Fact] = Field(default_factory=list)
+    languages: list[Language] = Field(default_factory=list, max_length=20)
     confirmed_gaps: list[str] = Field(default_factory=list)  # "I don't have it" answers
 
     def assign_ids(self) -> None:
@@ -147,7 +158,7 @@ class CandidateProfile(BaseModel):
 
     def for_agents(self) -> dict:
         """The profile without contact details, safe to send to an AI provider."""
-        return self.model_dump(exclude={"contact"})
+        return self.model_dump(exclude={"contact", "languages"})
 
 
 # ---------------------------------------------------------------- raw agent outputs
@@ -254,8 +265,8 @@ class DraftExperience(AgentOutput):
     bullets: list[DraftLine] = Field(default_factory=list)
 
 
-SectionName = Literal["summary", "skills", "experience", "projects", "education", "certifications"]
-DEFAULT_ORDER: list[SectionName] = ["summary", "skills", "experience", "projects", "education", "certifications"]
+SectionName = Literal["summary", "skills", "experience", "projects", "education", "certifications", "languages"]
+DEFAULT_ORDER: list[SectionName] = ["summary", "skills", "experience", "projects", "education", "certifications", "languages"]
 
 
 class CVDraft(AgentOutput):
@@ -297,6 +308,36 @@ class CoverLetterDraft(AgentOutput):
     lines: list[DraftLine] = Field(default_factory=list)
 
 
+class PrepDraft(AgentOutput):
+    """One likely interview question, as the Interview Coach writes it."""
+
+    question: str
+    kind: Literal["technical", "behavioural", "motivation", "gap"] = "technical"
+    why: str = ""
+    points: list[DraftLine] = Field(default_factory=list)
+    tip: str = ""
+
+    @field_validator("kind", mode="before")
+    @classmethod
+    def unknown_kind_is_technical(cls, kind):
+        """A new label should not lose the question."""
+        return kind if kind in ("technical", "behavioural", "motivation", "gap") else "technical"
+
+
+class InterviewPrepDraft(AgentOutput):
+    """Output of the Interview Coach."""
+
+    questions: list[PrepDraft] = Field(default_factory=list)
+
+
+class OutreachDraft(AgentOutput):
+    """Output of the Outreach Writer, with facts cited like a CV."""
+
+    headline: DraftLine = Field(default_factory=lambda: DraftLine(text=""))
+    about: list[DraftLine] = Field(default_factory=list)
+    message: list[DraftLine] = Field(default_factory=list)
+
+
 # ---------------------------------------------------------------- finished CV and reports
 
 
@@ -305,6 +346,26 @@ class CVLine(BaseModel):
 
     text: str
     fact_ids: list[str] = Field(default_factory=list)
+    edited: bool = False  # the user changed it, so the Fact-Checker has not seen this wording
+    warning: str = ""  # what the exact rules say about an edited line
+
+
+class PrepQuestion(BaseModel):
+    """A likely interview question with checked talking points."""
+
+    question: str
+    kind: str
+    why: str = ""
+    tip: str = ""
+    points: list[CVLine] = Field(default_factory=list)
+
+
+class Outreach(BaseModel):
+    """Texts to use beside the CV."""
+
+    headline: str = ""
+    about: str = ""
+    message: str = ""
 
 
 class CVEntry(BaseModel):
@@ -395,6 +456,13 @@ class AnswerRequest(BaseModel):
     model_config = {"json_schema_extra": {"examples": [{"action": "answer", "answer": "I led a team of 4 building a Django app."}]}}
 
 
+class LineEdit(BaseModel):
+    """Change one line of the finished CV or cover letter. An empty "after" removes the line."""
+
+    before: str = Field(min_length=1)
+    after: str = Field(default="", max_length=600)
+
+
 class ProfileUpdate(BaseModel):
     """The profile after the user has reviewed it."""
 
@@ -408,7 +476,19 @@ class ProfileUpdate(BaseModel):
             raise ValueError("Every job needs an employer and a title.")
         if any(not f.text.strip() for f in profile.facts):
             raise ValueError("A fact cannot be empty. Delete it instead.")
+        if any(not x.name.strip() for x in profile.languages):
+            raise ValueError("A language needs a name. Delete the row instead.")
         return profile
+
+
+class TemplateInfo(BaseModel):
+    """One CV design in the picker."""
+
+    id: str
+    name: str
+    about: str
+    group: str
+    ats_safe: bool
 
 
 class CurrentQuestion(BaseModel):
@@ -450,13 +530,15 @@ class CVResult(BaseModel):
     ats_after: ATSReport
     match: MatchReport
     change_log: list[Change] = Field(default_factory=list)
+    interview_prep: list[PrepQuestion] = Field(default_factory=list)
+    outreach: Outreach = Field(default_factory=Outreach)
     cover_letter: list[CVLine] = Field(default_factory=list)
 
 
 class FileInfo(BaseModel):
     """One downloadable file."""
 
-    format: Literal["pdf", "docx"]
+    format: Literal["pdf", "docx", "txt", "json"]
     filename: str
     url: str
 

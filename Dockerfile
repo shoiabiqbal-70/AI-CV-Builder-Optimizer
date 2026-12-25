@@ -8,8 +8,8 @@ RUN npm run build
 
 # Stage 2: the Python service, which also serves the built frontend.
 FROM python:3.12-slim
-# DejaVu fonts let the PDF print names in many languages.
-RUN apt-get update && apt-get install -y --no-install-recommends fonts-dejavu-core && rm -rf /var/lib/apt/lists/*
+# These fonts let the PDF print names in many languages. Carlito matches Calibri, Liberation matches Times.
+RUN apt-get update && apt-get install -y --no-install-recommends fonts-dejavu-core fonts-crosextra-carlito fonts-liberation && rm -rf /var/lib/apt/lists/*
 WORKDIR /srv
 COPY requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt

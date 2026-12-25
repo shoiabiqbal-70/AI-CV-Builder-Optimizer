@@ -1,6 +1,7 @@
 """A small store for session records and agent metrics. Works with SQLite and Postgres.
 
-The interview itself is saved by LangGraph's checkpointer. No CV text is stored here.
+The interview itself is saved by LangGraph's checkpointer. No CV text is stored here. The optional
+photo is: in the checkpointer it would be copied again at every step.
 """
 
 import asyncio
@@ -16,6 +17,7 @@ _TABLES = [
     """CREATE TABLE IF NOT EXISTS agent_steps (
         session_id TEXT, path TEXT, agent TEXT, latency_ms INTEGER, input_tokens INTEGER,
         output_tokens INTEGER, cost DOUBLE PRECISION, error TEXT, created_at DOUBLE PRECISION)""",
+    "CREATE TABLE IF NOT EXISTS photos (session_id TEXT PRIMARY KEY, image BYTEA NOT NULL)",  # SQLite accepts this type name too
 ]
 
 
@@ -69,8 +71,22 @@ class Store:
         """Forget a session. Its metrics stay, but are no longer linked to it."""
         await self._execute(
             ("DELETE FROM sessions WHERE id = ?", (session_id,)),
+            ("DELETE FROM photos WHERE session_id = ?", (session_id,)),
             ("UPDATE agent_steps SET session_id = NULL WHERE session_id = ?", (session_id,)),
         )
+
+    async def save_photo(self, session_id: str, image: bytes) -> None:
+        """Save the photo for a session, replacing any earlier one."""
+        await self._execute(("DELETE FROM photos WHERE session_id = ?", (session_id,)), ("INSERT INTO photos (session_id, image) VALUES (?, ?)", (session_id, image)))
+
+    async def get_photo(self, session_id: str) -> bytes | None:
+        """Return the photo as JPEG bytes, if there is one."""
+        rows = await self._execute(("SELECT image FROM photos WHERE session_id = ?", (session_id,)))
+        return bytes(rows[0][0]) if rows else None
+
+    async def delete_photo(self, session_id: str) -> None:
+        """Remove the photo and keep the session."""
+        await self._execute(("DELETE FROM photos WHERE session_id = ?", (session_id,)))
 
     async def expired_sessions(self) -> list[str]:
         """List the sessions that are past their time limit."""

@@ -70,6 +70,8 @@ Agents call no tools. This is deliberate: an agent without tools cannot be trick
 
 **Cover Letter Writer** (bonus, `agents/cover_letter.py`): runs only when asked, uses the same facts, and every sentence goes through the same Fact-Checker.
 
+**Interview Coach and Outreach Writer** (`agents/coach.py`): also run only when asked, and also cite facts. They get one draft, and code deletes what the Fact-Checker rejects. A rewrite loop is not worth its cost here, because a missing talking point does no harm. Questions about a gap never get talking points, so the coach cannot suggest claiming a skill the user lacks.
+
 ## 3. Orchestration
 
 **Chosen:** LangGraph, with a sequential graph, a router at the start, one parallel step and two limited loops.
@@ -105,6 +107,7 @@ The review screen can be saved many times, but each save needs a click, so it ca
 - **Price** (December 2026, per million tokens, peak): Flash $0.30 in and $1.20 out, Pro $1.32 in and $3.96 out.
 - **Privacy:** contact details never reach the provider. The remaining CV text does. Only invented CVs are used in development and evaluation.
 - **Thinking mode** is switched off. The tasks are narrow, and thinking adds time to every question.
+- **When the strong model is overloaded:** after two tries the Fact-Checker uses the fast model for five minutes, so the user gets a CV and not an error. The code checks stay the same, but the model's judgment may be less strict. The evaluation switches this off.
 - **Rejected:** Gemini as the default, because Google does not list mainland China as a supported region. It works by setting `LLM_PROVIDER=gemini`. Groq was rejected because its free limits are too low for 45 evaluation runs.
 - **Trade-off:** Writer and Fact-Checker come from one company and may share blind spots. The code rules and a judge from a second provider reduce this.
 
@@ -160,13 +163,31 @@ If a job post has no nice-to-haves, for example, that part is left out and the r
 
 **Chosen:** ReportLab for PDF and python-docx for DOCX, both from one `CVDocument`, so the content cannot differ.
 
-**ATS-friendly because:** one column, standard headings, real text, no tables, images or text boxes, and "Employer | Dates" on one line. The DOCX uses Word's own heading styles.
+**27 designs, one content.** `rendering/templates.py` describes each design as data (font, color, header, headings, layout). `pdf.py` and `docx.py` draw the parts it names, so a new design needs one new entry and no new drawing code.
+
+| Group | Designs | Use |
+|---|---:|---|
+| ATS-safe | 18 | One column. For online application forms. |
+| Designer | 8 | Timeline or sidebar. For sending to a person. |
+| Europass | 1 | The European section names and order. Not an official Europass document, so it has no EU logo. |
+
+**ATS-friendly because:** the ATS-safe designs have one column, standard headings and real text. Classic, the default, also has no tables or text boxes. The ATS score is measured on the content and assumes a one-column design.
+
+**Photo:** optional and off until the user adds one. Pillow crops it to 35 x 45 mm and writes a new JPEG, which removes hidden data such as the place it was taken. It has its own table, because the checkpointer would copy it at every step. It is never sent to a model and is deleted with the session. The page advises against a photo for the UK, USA, Canada and Ireland.
+
+**Preview:** the server turns the finished PDF into a picture, so the user sees exactly what will be downloaded. The gallery pictures come from `python -m scripts.make_template_previews` and show an invented person.
+
+**Own color:** `recolor` replaces the accent and the panel tint. It darkens the color until text on white has a contrast of 4.5 to 1.
+
+**Other formats:** plain text for application forms, and JSON Resume for other tools (`rendering/export.py`). The cover letter uses the font and color of the CV design (`rendering/letter.py`).
+
+**Editing a finished line:** the user may write anything except protected details, because it is their CV. The line is marked as edited, and the exact rules warn about numbers and skills that are not in the facts. No model runs, so an edit is instant.
 
 **Rejected:** WeasyPrint and LibreOffice need system packages and memory a free server lacks. Making the PDF from the DOCX would need LibreOffice too.
 
-**Length:** if the CV passes two pages, code removes one bullet at a time from the job with the most, oldest first. No job is ever removed.
+**Length:** if the CV passes two pages, code removes one bullet at a time from the job with the most, oldest first. No job is ever removed. The limit is measured on Classic. If another design needs more room, its text shrinks by up to 20%. A very full CV can still reach a third page in a two-column design, because nothing is cut silently.
 
-**Trade-off:** the design is plain. That is the right choice for ATS software.
+**Trade-off:** sidebars look better to people, but some ATS software reads columns badly. The page says so beside the designs, and Classic stays the default.
 
 ## 9. State, sessions and deletion
 
@@ -174,7 +195,7 @@ If a job post has no nice-to-haves, for example, that part is left out and the r
 - **Resume:** the page keeps the session id and token in the browser tab. `GET /sessions/{id}` returns the current screen.
 - **Access:** the token is random and only its hash is stored. A wrong token gives 404, the same as an unknown session.
 - **After a failure:** the answer is already saved. The next request continues from the failed step, so nothing is stored twice.
-- **Deletion:** `DELETE` removes the state and the session. Sessions expire after 24 hours and are removed when the next session starts. Metrics stay, without a link to the session.
+- **Deletion:** `DELETE` removes the state, the photo and the session. Sessions expire after 24 hours and are removed when the next session starts. Metrics stay, without a link to the session.
 
 ## 10. Prompt design
 
@@ -199,7 +220,11 @@ All routes are under `/api/v1`. Bodies are JSON, except the first request, which
 | `GET /sessions/{id}/report` | CV and reports | 200, 404, 409 |
 | `GET /sessions/{id}/activity` | Agent steps and verdicts | 200, 404 |
 | `POST /sessions/{id}/cover-letter` | Bonus | 201, 404, 409, 503 |
-| `GET /sessions/{id}/files` and `/files/{pdf or docx}` | List and download | 200, 404, 409 |
+| `GET /sessions/{id}/cover-letter/{pdf or docx}` | Download the letter | 200, 404, 409, 422 |
+| `POST /sessions/{id}/interview-prep`, `/outreach` | Interview questions; LinkedIn and recruiter texts | 201, 404, 409, 503 |
+| `PUT /sessions/{id}/lines` | Edit or remove one finished line | 200, 400, 404, 409, 422 |
+| `POST /sessions/{id}/reopen` | Go back to the facts | 200, 404, 409 |
+| `GET /sessions/{id}/files` and `/files/{pdf, docx, txt or json}` | List and download | 200, 404, 409, 422 |
 | `DELETE /sessions/{id}` | Delete everything | 204, 404 |
 | `GET /metrics`, `GET /health` | Monitoring | 200 |
 

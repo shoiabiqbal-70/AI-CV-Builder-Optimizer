@@ -8,17 +8,22 @@ from collections import defaultdict
 
 from langgraph.types import Command
 
+from app.agents.fact_checker import FactChecker
 from app.agents.interview_policy import Interview
 from app.config import Settings
 from app.errors import BadInput, NotFound, WrongStage
-from app.graph import build_graph, gaps_from, initial_state, report_from
+from app.graph import EXTRAS, build_graph, gaps_from, initial_state, report_from
 from app.guardrails import check_answer, check_job_text, mask_contacts, output_problem, remove_injection_lines
 from app.llm.client import LLMClient
 from app.observability.metrics import summarize
 from app.observability.tracing import LangfuseExporter, Trace, start_trace
 from app.parsing.files import extract_text
+from app.parsing.photo import passport_photo
 from app.rendering.docx import render_docx
-from app.rendering.pdf import render_pdf
+from app.rendering.export import to_json_resume, to_text
+from app.rendering.letter import letter_docx, letter_pdf
+from app.rendering.pdf import count_pages, render_pdf
+from app.rendering.preview import pdf_to_png
 from app.schemas import (
     ActivityEvent,
     AnswerRequest,
@@ -29,13 +34,18 @@ from app.schemas import (
     CVDocument,
     CVLine,
     CVResult,
+    DraftLine,
     FileInfo,
     JobProfile,
+    LineEdit,
     MatchReport,
+    Outreach,
+    PrepQuestion,
     SessionCreated,
     SessionState,
     Source,
 )
+from app.scoring.ats import judge_match, score_cv
 from app.storage.store import Store
 
 _WORKING_ON_CV = {"writer", "fact_checker", "finalize"}
@@ -52,6 +62,7 @@ class SessionService:
     def __init__(self, settings: Settings, llm: LLMClient, store: Store, checkpointer):
         self.settings, self.llm, self.store, self.checkpointer = settings, llm, store, checkpointer
         self.graph = build_graph(llm, settings, checkpointer)
+        self.rules = FactChecker(llm)  # only its exact rules are used here
         self.exporter = LangfuseExporter(settings)
         self.locks: dict[str, asyncio.Lock] = defaultdict(asyncio.Lock)  # one change at a time per session
 
@@ -95,7 +106,7 @@ class SessionService:
         waiting = snapshot.next[0] if snapshot.next else ""
         if waiting in _WORKING_ON_CV:
             return "writing"
-        screens = {"": "completed", "cover_letter_writer": "completed", "wait_for_answer": "interview", "review_profile": "review"}
+        screens = {"": "completed", **dict.fromkeys(EXTRAS, "completed"), "wait_for_answer": "interview", "review_profile": "review"}
         return screens.get(waiting, "reading_answer")
 
     # ------------------------------------------------------------ starting
@@ -234,6 +245,8 @@ class SessionService:
             match=MatchReport(**values["match"]),
             change_log=[Change(**c) for c in values.get("change_log", [])],
             cover_letter=[CVLine(**x) for x in values.get("cover_letter", [])],
+            interview_prep=[PrepQuestion(**x) for x in values.get("interview_prep", [])],
+            outreach=Outreach(**values.get("outreach", {})),
         )
 
     async def activity(self, session_id: str) -> list[ActivityEvent]:
@@ -244,22 +257,103 @@ class SessionService:
     async def files(self, session_id: str) -> list[FileInfo]:
         """List the files that can be downloaded."""
         await self._finished_values(session_id)
-        return [FileInfo(format=f, filename=f"CV.{f}", url=f"/api/v1/sessions/{session_id}/files/{f}") for f in ("pdf", "docx")]
+        return [FileInfo(format=f, filename=f"CV.{f}", url=f"/api/v1/sessions/{session_id}/files/{f}") for f in ("pdf", "docx", "txt", "json")]
 
-    async def file(self, session_id: str, file_format: str, template: str) -> bytes:
+    async def file(self, session_id: str, file_format: str, template: str, with_photo: bool = True, accent: str = "") -> bytes:
         """Build a file when it is asked for. Files are never stored, so there are none to leak or delete."""
-        document = CVDocument(**(await self._finished_values(session_id))["document"])
-        render = {"pdf": render_pdf, "docx": render_docx}[file_format]
-        return await asyncio.to_thread(render, document, template)  # rendering is slow work, so use a thread
+        values = await self._finished_values(session_id)
+        document = CVDocument(**values["document"])
+        if file_format == "txt":
+            return to_text(document).encode()
+        if file_format == "json":
+            return to_json_resume(document, CandidateProfile(**values["profile"])).encode()
+        photo = await self.store.get_photo(session_id) if with_photo else None
+        if file_format == "docx":
+            return await asyncio.to_thread(render_docx, document, template, photo, accent)  # rendering is slow work, so use a thread
+        pdf = await asyncio.to_thread(render_pdf, document, template, photo, self.settings.max_cv_output_pages, accent)
+        return pdf if file_format == "pdf" else await asyncio.to_thread(pdf_to_png, pdf)
 
-    async def cover_letter(self, session_id: str, path: str) -> CVResult:
-        """Bonus: write a cover letter from the same facts, checked by the same Fact-Checker."""
+    async def letter_file(self, session_id: str, file_format: str, template: str, accent: str = "") -> bytes:
+        """The cover letter as PDF or DOCX, in the look of the chosen CV design."""
+        values = await self._finished_values(session_id)
+        lines = [CVLine(**x).text for x in values.get("cover_letter", [])]
+        if not lines:
+            raise WrongStage("Write the cover letter first.", code="no_letter")
+        render = {"pdf": letter_pdf, "docx": letter_docx}[file_format]
+        return await asyncio.to_thread(render, CVDocument(**values["document"]).contact, lines, template, accent)
+
+    # ------------------------------------------------------------ changing a finished CV
+
+    async def edit_line(self, session_id: str, edit: LineEdit) -> CVResult:
+        """Change or remove one line. The line is marked, because the Fact-Checker has not seen the new wording."""
+        async with self._lock(session_id):
+            values = await self._finished_values(session_id)
+            after = " ".join(edit.after.split())
+            if problem := output_problem(after):
+                raise BadInput(f"This line cannot go in the CV. {problem}", code="protected_attribute")
+            document, letter = CVDocument(**values["document"]), [CVLine(**x) for x in values.get("cover_letter", [])]
+            profile, job = CandidateProfile(**values["profile"]), JobProfile(**values["job"])
+            groups = [letter, *(s.lines for s in document.sections), *(e.bullets for s in document.sections for e in s.entries)]
+            found = False
+            for lines in groups:
+                for line in [x for x in lines if x.text == edit.before]:
+                    found = True
+                    if not after:
+                        lines.remove(line)
+                        continue
+                    warning = self.rules.check_with_code("edit", DraftLine(text=after, fact_ids=line.fact_ids), "", profile, job) if line.fact_ids else ""
+                    line.text, line.edited, line.warning = after, True, warning
+            if not found:
+                raise BadInput("This line is no longer in the CV. Reload the page and try again.", code="line_not_found")
+            document.sections = [s for s in document.sections if s.lines or s.entries]
+            pages = await asyncio.to_thread(lambda: count_pages(render_pdf(document)))
+            contact = document.contact
+            score = score_cv(document.plain_text(), job, pages=pages, has_contact=bool(contact.email or contact.phone), simple_layout=True)
+            event = ActivityEvent(agent="User", action="Edited a line" if after else "Removed a line")
+            update = {
+                "document": document.model_dump(),
+                "cover_letter": [x.model_dump() for x in letter],
+                "ats_after": score.model_dump(),
+                "match": judge_match(job, score).model_dump(),
+                "events": [event.model_dump()],
+            }
+            await self.graph.aupdate_state(self._config(session_id), update, as_node="finalize")
+        return await self.result(session_id)
+
+    async def reopen(self, session_id: str, path: str) -> SessionState:
+        """Go back to the review screen to change facts. The old CV and its extras are dropped."""
+        async with self._lock(session_id):
+            await self._finished_values(session_id)
+            event = ActivityEvent(agent="User", action="Went back to change the facts")
+            cleared = {"document": {}, "cover_letter": [], "interview_prep": [], "outreach": {}, "change_log": [], "events": [event.model_dump()]}
+            # Continuing "after record_answer" leads to the review screen, because the interview is over.
+            interview = {**(await self._snapshot(session_id)).values["interview"], "finished": True}
+            await self.graph.aupdate_state(self._config(session_id), {**cleared, "interview": interview}, as_node="record_answer")
+            await self._advance(session_id, path, None)
+        return await self.state(session_id)
+
+    # ------------------------------------------------------------ photo
+
+    async def save_photo(self, session_id: str, content: bytes) -> None:
+        """Crop the picture to passport size and keep it with the session."""
+        await self.store.save_photo(session_id, await asyncio.to_thread(passport_photo, content))
+
+    async def photo(self, session_id: str) -> bytes | None:
+        """The cropped photo, if the user added one."""
+        return await self.store.get_photo(session_id)
+
+    async def delete_photo(self, session_id: str) -> None:
+        """Remove the photo."""
+        await self.store.delete_photo(session_id)
+
+    async def extra(self, session_id: str, path: str, node: str) -> CVResult:
+        """Make a cover letter, interview practice or LinkedIn texts from the same facts, with the same checks."""
         async with self._lock(session_id):
             await self._finished_values(session_id)  # raises 409 if there is no CV yet
             snapshot = await self._snapshot(session_id)
-            # A finished graph starts again from its router, which sees the CV and goes to the letter.
-            # If an earlier try failed half-way, None carries on from the failed step.
-            await self._advance(session_id, path, None if snapshot.next else {"cover_letter": []})
+            # A finished graph starts again from its router, which sees the CV and goes to the chosen node.
+            # If an earlier try of the same extra failed half-way, None carries on from the failed step.
+            await self._advance(session_id, path, None if snapshot.next == (node,) else {"task": node})
         return await self.result(session_id)
 
     # ------------------------------------------------------------ deleting and metrics

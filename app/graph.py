@@ -6,6 +6,7 @@ from typing import Annotated, TypedDict
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 
+from app.agents.coach import InterviewCoach, OutreachWriter
 from app.agents.cover_letter import CoverLetterWriter
 from app.agents.cv_parser import CVParser
 from app.agents.fact_checker import FactChecker
@@ -21,6 +22,8 @@ from app.rendering.pdf import fit_to_pages
 from app.schemas import ActivityEvent, ATSReport, CandidateProfile, Contact, CVDraft, GapAnalysis, JobProfile, Verdict
 from app.scoring.ats import judge_match, score_cv
 from app.scoring.changelog import build_change_log
+
+EXTRAS = ("cover_letter_writer", "interview_coach", "outreach_writer")  # nodes that run only when asked
 
 
 class CVState(TypedDict, total=False):
@@ -48,6 +51,9 @@ class CVState(TypedDict, total=False):
     match: dict
     change_log: list[dict]
     cover_letter: list[dict]
+    interview_prep: list[dict]
+    outreach: dict
+    task: str  # which extra to make when the CV is finished
     # operator.add appends new events to the list. Without it, the two parallel agents would clash.
     events: Annotated[list[dict], operator.add]
 
@@ -66,13 +72,14 @@ def build_graph(llm: LLMClient, settings: Settings, checkpointer, *, use_fact_ch
     """Connect the agents. use_fact_checker=False exists only for the evaluation's comparison."""
     analyst, parser, interviewer = JobAnalyst(llm), CVParser(llm), Interviewer(llm)
     writer, checker, letter_writer = Writer(llm), FactChecker(llm), CoverLetterWriter(llm)
+    coach, outreach_writer = InterviewCoach(llm), OutreachWriter(llm)
 
     # ------------------------------------------------------------ routing
 
     def route_by_input(state: CVState) -> list[str]:
         """The input decides the path. With a CV, both agents start at the same time."""
-        if state.get("document"):  # the CV is finished, so this run is a request for a cover letter
-            return ["cover_letter_writer"]
+        if state.get("document"):  # the CV is finished, so this run is a request for an extra
+            return [state.get("task") or "cover_letter_writer"]
         return ["job_analyst", "cv_parser"] if state.get("cv_text") else ["job_analyst"]
 
     def more_questions(state: CVState) -> str:
@@ -217,6 +224,21 @@ def build_graph(llm: LLMClient, settings: Settings, checkpointer, *, use_fact_ch
         detail = f"{_count(sum(not v.supported for v in verdicts), 'claim')} rejected."
         return {"cover_letter": [line.model_dump() for line in lines], "events": _event(letter_writer.name, "Wrote a cover letter", detail, timing.latency_ms, verdicts)}
 
+    async def interview_coach(state: CVState) -> dict:
+        """Likely interview questions, with talking points from the user's facts."""
+        missing = state["match"]["missing_must_haves"]
+        async with step(coach.name) as timing:
+            questions, verdicts = await coach.prepare(JobProfile(**state["job"]), CandidateProfile(**state["profile"]), missing, checker)
+        detail = f"{_count(len(questions), 'question')}. {_count(sum(not v.supported for v in verdicts), 'talking point')} rejected."
+        return {"interview_prep": [q.model_dump() for q in questions], "events": _event(coach.name, "Prepared interview questions", detail, timing.latency_ms, verdicts)}
+
+    async def outreach(state: CVState) -> dict:
+        """Texts for LinkedIn and for a recruiter."""
+        async with step(outreach_writer.name) as timing:
+            texts, verdicts = await outreach_writer.write(JobProfile(**state["job"]), CandidateProfile(**state["profile"]), checker)
+        detail = f"{_count(sum(not v.supported for v in verdicts), 'claim')} rejected."
+        return {"outreach": texts.model_dump(), "events": _event(outreach_writer.name, "Wrote LinkedIn and recruiter texts", detail, timing.latency_ms, verdicts)}
+
     # ------------------------------------------------------------ connections
 
     graph = StateGraph(CVState)
@@ -231,8 +253,10 @@ def build_graph(llm: LLMClient, settings: Settings, checkpointer, *, use_fact_ch
     graph.add_node("fact_checker", fact_checker)
     graph.add_node("finalize", finalize)
     graph.add_node("cover_letter_writer", cover_letter)
+    graph.add_node("interview_coach", interview_coach)
+    graph.add_node("outreach_writer", outreach)
 
-    graph.add_conditional_edges(START, route_by_input, ["job_analyst", "cv_parser", "cover_letter_writer"])
+    graph.add_conditional_edges(START, route_by_input, ["job_analyst", "cv_parser", *EXTRAS])
     graph.add_edge("job_analyst", "plan_interview")  # when both agents run, this waits for both
     graph.add_edge("cv_parser", "plan_interview")
     graph.add_conditional_edges("plan_interview", more_questions, ["ask_question", "review_profile"])
@@ -243,7 +267,8 @@ def build_graph(llm: LLMClient, settings: Settings, checkpointer, *, use_fact_ch
     graph.add_edge("writer", "fact_checker")
     graph.add_conditional_edges("fact_checker", after_check, ["writer", "finalize"])
     graph.add_edge("finalize", END)
-    graph.add_edge("cover_letter_writer", END)
+    for extra in EXTRAS:
+        graph.add_edge(extra, END)
     return graph.compile(checkpointer=checkpointer)
 
 

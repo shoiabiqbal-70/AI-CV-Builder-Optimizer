@@ -9,6 +9,7 @@ TITLES = {
     "projects": "Projects",
     "education": "Education",
     "certifications": "Certifications",
+    "languages": "Languages",
 }
 
 
@@ -46,6 +47,7 @@ def build_document(draft: CVDraft, profile: CandidateProfile, rejected: set[str]
         "projects": {"lines": approved(draft.projects)},
         "education": {"entries": degrees},
         "certifications": {"entries": certificates},
+        "languages": {"lines": [CVLine(text=f"{x.name.strip()} ({x.level})") for x in profile.languages]},
     }
     order = list(dict.fromkeys([*draft.section_order, *DEFAULT_ORDER]))  # adds any section the Writer left out
     sections = [CVSection(name=name, title=TITLES[name], **content[name]) for name in order if any(content[name].values())]

@@ -1,16 +1,12 @@
 import { Fragment } from 'react'
+import LineButton from './LineButton.jsx'
 
 // The CV preview. Choosing a line shows the facts behind it, which is the point of this product.
 export default function CVPaper({ document, selected, onSelect }) {
   const { contact, sections } = document
   const details = [contact.email, contact.phone, contact.location, ...contact.links].filter(Boolean)
 
-  // A CV line that works as a button, for the mouse and the keyboard.
-  const line = (item) => (
-    <button key={item.text} type="button" className="cv-line" aria-pressed={selected?.text === item.text} onClick={() => onSelect(item)}>
-      {item.text}
-    </button>
-  )
+  const line = (item) => <LineButton item={item} selected={selected?.text === item.text} onSelect={onSelect} />
   // Put text such as ", " between lines that share one paragraph.
   const joined = (lines, separator) => lines.map((item, i) => <Fragment key={item.text}>{i > 0 && separator}{line(item)}</Fragment>)
 
@@ -22,7 +18,7 @@ export default function CVPaper({ document, selected, onSelect }) {
       {sections.map((section) => (
         <section key={section.name}>
           <h3>{section.title}</h3>
-          {section.name === 'skills' && <p>{joined(section.lines, ', ')}</p>}
+          {['skills', 'languages'].includes(section.name) && <p>{joined(section.lines, ', ')}</p>}
           {section.name === 'summary' && <p>{joined(section.lines, ' ')}</p>}
           {section.name === 'projects' && <ul>{section.lines.map((x) => <li key={x.text}>{line(x)}</li>)}</ul>}
           {section.entries.map((entry) => (

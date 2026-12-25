@@ -19,7 +19,7 @@ class CoverLetterWriter(Agent):
             letter = await self.ask("cover_letter", payload, CoverLetterDraft)
             # Opening and closing sentences may cite nothing, so they are checked against the job title only.
             verdicts = await checker.check(self._as_draft(letter), profile, job, attempt)
-            verdicts = [self._allow_polite_line(v, letter, job) for v in verdicts]
+            verdicts = [self.allow_polite_line(v, letter, job) for v in verdicts]
             history += verdicts
             failed = [v for v in verdicts if not v.supported]
             rejected = {v.text for v in failed}
@@ -35,7 +35,7 @@ class CoverLetterWriter(Agent):
         return CVDraft(summary=letter.lines)
 
     @staticmethod
-    def _allow_polite_line(verdict: Verdict, letter: CoverLetterDraft, job: JobProfile) -> Verdict:
+    def allow_polite_line(verdict: Verdict, letter: CoverLetterDraft, job: JobProfile) -> Verdict:
         """Allow an uncited sentence only when it clearly makes no claim about the candidate."""
         line = letter.lines[int(verdict.claim_id.split(".")[1])]
         text = line.text.lower()
