@@ -14,7 +14,7 @@ const TABS = [['design', 'Design'], ['edit', 'Edit and proof'], ['score', 'Score
 const COLORS = [['1f4e79', 'Navy'], ['0f766e', 'Teal'], ['166534', 'Green'], ['6d28d9', 'Violet'], ['9d174d', 'Berry'], ['b45309', 'Amber'], ['334155', 'Slate']]
 
 // Screen 5: the CV on the left, and everything you can do with it on the right.
-export default function ResultsScreen({ session, state, setState, run, busy, onNew }) {
+export default function ResultsScreen({ session, state, run, busy, onNew, onChangeFacts }) {
   const [result, setResult] = useState(null)
   const [events, setEvents] = useState([])
   const [tab, setTab] = useState('design')
@@ -55,12 +55,6 @@ export default function ResultsScreen({ session, state, setState, run, busy, onN
     setTab('edit')
   }
 
-  async function changeFacts() {
-    if (!window.confirm('Go back to your facts? This CV, your line edits and the extra texts will be replaced when you generate again.')) return
-    const next = await run('Opening your facts…', () => api.reopen(session))
-    if (next) setState(next)
-  }
-
   const file = (format, label) => () => run(`Preparing the ${label}…`, () => api.download(session, `/files/${format}`, format === 'json' ? 'resume.json' : `CV.${format}`, look))
   const name = result.document.contact.name
 
@@ -72,7 +66,7 @@ export default function ResultsScreen({ session, state, setState, run, busy, onN
           <button onClick={file('docx', 'Word file')} disabled={!!busy}>Word</button>
           <button onClick={file('txt', 'text')} disabled={!!busy} title="For pasting into application forms">Plain text</button>
           <button onClick={file('json', 'JSON file')} disabled={!!busy} title="JSON Resume, for other CV tools">JSON</button>
-          <button className="quiet" onClick={changeFacts} disabled={!!busy}>Change my facts</button>
+          <button className="quiet" onClick={onChangeFacts} disabled={!!busy}>Change my facts</button>
         </div>
         {tab === 'edit' ? <CVPaper document={result.document} selected={selected} onSelect={setSelected} /> : <DesignPreview session={session} look={look} version={version} />}
       </div>
