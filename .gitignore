@@ -221,3 +221,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# --- This project ---
+# Local databases: they hold private interview answers
+data/
+# Frontend packages and build output
+node_modules/
+frontend/dist/
+# Dry runs of the evaluation, whose numbers mean nothing
+evals/results/*_fake/
+# Real CVs must never be committed. Put your own test files in private/
+private/
