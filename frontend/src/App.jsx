@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { api, savedSession, saveSession } from './api.js'
 import InterviewScreen from './components/InterviewScreen.jsx'
 import Logo from './components/Logo.jsx'
+import { AnswersView, JobView } from './components/LookBack.jsx'
 import MonitorScreen from './components/MonitorScreen.jsx'
 import ResultsScreen from './components/ResultsScreen.jsx'
 import ReviewScreen from './components/ReviewScreen.jsx'
@@ -19,6 +20,7 @@ const STEPS = [
 export default function App() {
   const [session, setSession] = useState(savedSession) // { id, token }
   const [state, setState] = useState(null) // the latest SessionState from the backend
+  const [view, setView] = useState('') // an earlier step the user is looking back at
   const [busy, setBusy] = useState('') // a message while a request is running
   const [error, setError] = useState('')
   const [waking, setWaking] = useState(false)
@@ -90,7 +92,37 @@ export default function App() {
   // A new screen starts at its top.
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
-  }, [stage, monitoring])
+  }, [stage, monitoring, view])
+
+  useEffect(() => setView(''), [stage]) // moving on always shows the new screen
+
+  function startOver() {
+    if (window.confirm('Start with another job? You will leave this CV, so download it first if you want to keep it.')) leave()
+  }
+
+  async function finishInterview() {
+    if (!window.confirm('Finish the questions and check your facts? You cannot come back to the questions.')) return
+    const next = await run('Opening your facts…', () => api.answer(session, 'finish'))
+    if (next) setState(next)
+  }
+
+  async function changeFacts() {
+    if (!window.confirm('Go back to your facts? This CV, your line edits and the extra texts will be replaced when you generate again.')) return
+    const next = await run('Opening your facts…', () => api.reopen(session))
+    if (next) setState(next)
+  }
+
+  const position = STEPS.findIndex(([key]) => key === stage)
+  const stageLabel = STEPS[position]?.[1]
+  const canFinish = state?.stage === 'interview'
+
+  // The steps at the top. An earlier step opens for reading; the facts open for editing.
+  function openStep(key) {
+    if (monitoring) window.location.hash = ''
+    if (key === stage) setView('')
+    else if (key === 'review') stage === 'completed' ? changeFacts() : finishInterview()
+    else setView(key)
+  }
 
   const shared = { session, state, setState, run, busy }
 
@@ -107,9 +139,14 @@ export default function App() {
           </nav>
         ) : (
           <ol className="steps" aria-label="Progress">
-            {STEPS.map(([key, label]) => (
-              <li key={key} aria-current={key === stage ? 'step' : undefined}>{label}</li>
-            ))}
+            {STEPS.map(([key, label], index) => {
+              const open = index <= position || (key === 'review' && canFinish)
+              return (
+                <li key={key}>
+                  <button type="button" aria-current={key === (view || stage) ? 'step' : undefined} disabled={!open || !!busy} title={open ? undefined : 'Finish the step before this one first'} onClick={() => openStep(key)}>{label}</button>
+                </li>
+              )
+            })}
           </ol>
         )}
         <button className="small" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? 'Light' : 'Dark'}<span className="wide-only"> mode</span></button>
@@ -126,16 +163,16 @@ export default function App() {
       {busy && <p className="working" role="status"><span className="orbit" aria-hidden="true" />{busy}</p>}
 
       <main>
-        {monitoring ? (
-          <MonitorScreen run={run} />
-        ) : (
-          <>
-            {stage === 'start' && <StartScreen onStart={start} busy={busy} />}
-            {stage === 'interview' && <InterviewScreen {...shared} />}
-            {stage === 'review' && <ReviewScreen {...shared} />}
-            {stage === 'completed' && <ResultsScreen {...shared} onNew={leave} />}
-          </>
-        )}
+        {monitoring && <MonitorScreen run={run} />}
+        {!monitoring && view === 'start' && <JobView job={state?.job} back={stageLabel} onBack={() => setView('')} onNew={startOver} />}
+        {!monitoring && view === 'interview' && <AnswersView transcript={state?.transcript ?? []} back={stageLabel} onBack={() => setView('')} />}
+        {/* The current screen is hidden, not removed, so text that is not saved yet stays in it. */}
+        <div hidden={monitoring || !!view}>
+          {stage === 'start' && <StartScreen onStart={start} busy={busy} />}
+          {stage === 'interview' && <InterviewScreen {...shared} />}
+          {stage === 'review' && <ReviewScreen {...shared} />}
+          {stage === 'completed' && <ResultsScreen {...shared} onNew={startOver} onChangeFacts={changeFacts} />}
+        </div>
       </main>
 
       <footer>

@@ -75,7 +75,11 @@ ins { color: var(--good); font-weight: 600; text-decoration: none; }
 .links a { color: var(--soft); text-decoration: none; padding: 0.3rem 0; }
 .links a:hover { color: var(--text); }
 .steps { list-style: none; color: var(--soft); }
-.steps [aria-current] { color: var(--text); font-weight: 600; border-bottom: 2px solid #c25be0; }
+.steps button { font-weight: 500; font-size: inherit; color: var(--link); background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 0.3rem 0; }
+.steps button:hover:not(:disabled) { border-bottom-color: var(--link); }
+.steps button:disabled { opacity: 1; color: var(--soft); }
+.steps button[aria-current] { color: var(--text); font-weight: 600; border-bottom-color: #c25be0; }
+.plain { padding-left: 1.2rem; }
 main { flex: 1; width: 100%; max-width: 86rem; margin: 0 auto; padding: 2rem clamp(1rem, 4vw, 3rem) 4rem; }
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; padding: 1.25rem clamp(1rem, 4vw, 3rem); color: var(--soft); font-size: 0.875rem; border-top: 1px solid var(--line); }
 .notice { padding: 0.75rem clamp(1rem, 4vw, 3rem); background: var(--raised); }
