@@ -47,10 +47,15 @@ class Interviewer(Agent):
             return f"I have two {when} dates for {topic.label}: {topic.detail['old']} and {topic.detail['new']}. Which one is correct?"
         if topic.kind == "dates":
             return f"When did you start and finish as {topic.label}? A month and year is enough, or say you still work there."
+        # Code asks about past jobs too. A model once asked for the job the user is applying for instead.
+        if topic.kind == "work_history" and mode == "new":
+            return "What is your current or most recent job? Please give the employer, your job title, and when you started and finished. If you have never had a job, just say so."
+        if topic.kind == "other_jobs" and mode == "new":
+            return "Did you have any jobs before that? For each one, please give the employer, your job title and the dates."
         payload = {
             "topic": topic.label,
             "mode": mode,
-            "job_title": job.title,
+            "applying_for": job.title if topic.kind in ("requirement", "nice_to_have") else "",
             "known_facts": [f.text for f in profile.facts][-25:],
             "last_answer": last_answer if mode != "new" else "",
         }

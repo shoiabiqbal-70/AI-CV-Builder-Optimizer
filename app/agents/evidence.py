@@ -9,9 +9,11 @@ from dataclasses import dataclass, field
 
 from app.guardrails import output_problem
 from app.schemas import CandidateProfile, Certification, Education, Experience, Fact, Findings, Source
-from app.text_match import contains_quote, contains_words, has_term, missing_numbers, normalize
+from app.text_match import contains_quote, contains_words, has_term, missing_numbers, normalize, squeeze
 
 _PRESENT = {"present", "current", "currently", "now", "today", "ongoing", "still", "date"}
+# Words that name a qualification. "I studied statistics" has none, so it is a subject and not a degree.
+_QUALIFICATION = r"\b(b\.?\s?(sc|a|e|eng|com|tech|ed|ba|s)|m\.?\s?(sc|a|eng|phil|ba|s|ed)|ph\.?\s?d|bachelor|master|doctor|degree|diploma|certificate|bootcamp|a[- ]levels?|gcses?|matric|intermediate|high school|hnd|llb|llm|mbbs)"
 
 
 @dataclass
@@ -29,9 +31,9 @@ def _verbatim(evidence: str, value: str) -> bool:
 
 
 def clean_date(value: str, evidence: str) -> str:
-    """Keep a date only if the user wrote it. "now" and "current" become "Present"."""
+    """Keep a date only if the user wrote it. "now" and "still work there" become "Present"."""
     value = value.strip()
-    if normalize(value) in _PRESENT:
+    if not re.search(r"\d", value) and set(re.findall(r"[a-z]+", normalize(value))) & _PRESENT:
         spoken = set(re.findall(r"[a-z]+", normalize(evidence)))
         return "Present" if spoken & _PRESENT else ""
     return value if _verbatim(evidence, value) else ""
@@ -51,17 +53,76 @@ def _dates_conflict(old: str, new: str) -> bool:
     return bool(_years(old) and _years(new) and _years(old) != _years(new))
 
 
-def _find_job(profile: CandidateProfile, employer: str, title: str = "") -> Experience | None:
-    """Find a stored job by employer, and by title when both are known."""
+def _jobs_at(profile: CandidateProfile, employer: str) -> list[Experience]:
+    """Every stored job at one employer."""
     wanted = normalize(employer)
-    if not wanted:
-        return None
+    return [j for j in profile.experiences if wanted and (wanted in normalize(j.employer) or normalize(j.employer) in wanted)]
+
+
+def _find_job(profile: CandidateProfile, employer: str, title: str) -> Experience | None:
+    """Find a stored job by employer and title."""
+    return next((j for j in _jobs_at(profile, employer) if normalize(title) == normalize(j.title)), None)
+
+
+def _job_starts(profile: CandidateProfile, text: str) -> dict[str, int]:
+    """Where each job begins in a CV: the place where its title, employer and start date sit closest together."""
+    page, starts = squeeze(text), {}
     for job in profile.experiences:
-        known = normalize(job.employer)
-        same_employer = wanted == known or wanted in known or known in wanted
-        if same_employer and (not title or normalize(title) == normalize(job.title)):
-            return job
-    return None
+        title = squeeze(job.title)
+        near = [[m.start() for m in re.finditer(re.escape(squeeze(v)), page)] for v in (job.employer, job.start) if squeeze(v)]
+        spots = [m.start() for m in re.finditer(re.escape(title), page)] if title else []
+        if spots:
+            starts[job.id] = min(spots, key=lambda s: sum(min((abs(p - s) for p in places), default=0) for places in near))
+    return starts
+
+
+def _owner(profile: CandidateProfile, item, text: str, starts: dict[str, int]) -> str:
+    """The id of the job a fact belongs to, or "" if that is unclear. It never guesses between two jobs."""
+    jobs = _jobs_at(profile, item.employer)
+    if len(jobs) < 2:
+        return jobs[0].id if jobs else ""
+    place = squeeze(text).find(squeeze(item.quote)) if item.kind != "skill" else -1
+    above = [j for j in jobs if j.id in starts and starts[j.id] <= place]
+    if above and len(starts) == len(profile.experiences):
+        return max(above, key=lambda j: starts[j.id]).id  # in a CV, a bullet belongs to the job above it
+    same_title = [j for j in jobs if item.title and normalize(item.title) == normalize(j.title)]
+    return same_title[0].id if len(same_title) == 1 else ""
+
+
+_BULLET = re.compile(r"^\s*[-•*▪●◦‣·–]\s*(?=\w)")
+_WORK_HEADING = re.compile(r"^(work|professional|employment|career|relevant)?\s*(experience|history|employment)$")
+_OTHER_HEADING = re.compile(
+    r"^(summary|profile|about me|objective|(technical |key |core )?skills|education|academic background|projects|personal projects|certifications?|certificates|"
+    r"courses|training|languages|interests|hobbies|awards|achievements|publications|references|volunteering|volunteer (work|experience))$"
+)
+
+
+def add_missed_bullets(profile: CandidateProfile, text: str) -> int:
+    """Store the job bullets of a CV that the model skipped, in the user's own words. Returns how many."""
+    starts = _job_starts(profile, text)
+    known = [squeeze(f.source.quote) for f in profile.facts if f.kind != "skill"]
+    place, in_work, bullets = 0, False, []  # bullets holds [position, text]
+    for line in text.splitlines():
+        name = normalize(line).rstrip(":")
+        if _OTHER_HEADING.match(name) or _WORK_HEADING.match(name):
+            in_work = bool(_WORK_HEADING.match(name))
+        elif in_work and _BULLET.match(line):
+            bullets.append([place, _BULLET.sub("", line).strip()])
+        elif in_work and bullets and line.strip()[:1].islower() and place == bullets[-1][0] + len(squeeze(bullets[-1][1])):
+            bullets[-1][1] += " " + line.strip()  # the rest of a bullet that wrapped onto a new line
+        place += len(squeeze(line))
+    added = 0
+    for position, words in bullets:
+        short = squeeze(words)
+        above = [i for i, start in starts.items() if start <= position]
+        if not above or not short or output_problem(words) or any(short in k or (k and k in short) for k in known):
+            continue
+        job = max(above, key=lambda i: starts[i])
+        profile.facts.append(Fact(kind="responsibility", text=words, experience_id=job, source=Source(type="cv", location="Experience", quote=words[:400])))
+        known.append(short)
+        added += 1
+    profile.assign_ids()
+    return added
 
 
 def add_findings(profile: CandidateProfile, found: Findings, *, source_type: str, location: str, text: str, context: str = "") -> Added:
@@ -103,6 +164,9 @@ def add_findings(profile: CandidateProfile, found: Findings, *, source_type: str
         if any(normalize(d.degree) == normalize(item.degree) and normalize(d.institution) == normalize(item.institution) for d in profile.education):
             continue
         dates = {"start": clean_date(item.start, evidence), "end": clean_date(item.end, evidence)}
+        if not item.institution.strip() and not any(dates.values()) and not re.search(_QUALIFICATION, normalize(item.degree)):
+            result.dropped.append(item.degree)
+            continue
         profile.education.append(Education(institution=item.institution.strip(), degree=item.degree.strip(), source=source(item), **dates))
         result.added += 1
 
@@ -118,6 +182,7 @@ def add_findings(profile: CandidateProfile, found: Findings, *, source_type: str
         result.added += 1
 
     profile.assign_ids()  # jobs need ids before facts can point to them
+    starts = _job_starts(profile, text) if source_type == "cv" else {}
     for item in found.facts:
         if not item.text.strip() or output_problem(item.text):
             continue  # empty, or a protected attribute that we never store
@@ -129,8 +194,8 @@ def add_findings(profile: CandidateProfile, found: Findings, *, source_type: str
             continue
         if any(normalize(f.text) == normalize(item.text) for f in profile.facts):
             continue
-        job = _find_job(profile, item.employer)
-        profile.facts.append(Fact(kind=item.kind, text=item.text.strip(), experience_id=job.id if job else "", source=source(item)))
+        owner = _owner(profile, item, text, starts)
+        profile.facts.append(Fact(kind=item.kind, text=item.text.strip(), experience_id=owner, source=source(item)))
         result.added += 1
     profile.assign_ids()
     return result

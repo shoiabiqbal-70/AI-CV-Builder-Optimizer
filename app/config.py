@@ -42,8 +42,8 @@ PROMPT_VERSIONS: dict[str, str] = {
     "job_analyst": "v1",
     "cv_parser": "v1",
     "gap_analysis": "v1",
-    "interviewer_ask": "v1",
-    "interviewer_extract": "v1",
+    "interviewer_ask": "v2",
+    "interviewer_extract": "v2",
     "writer": "v1",
     "fact_checker": "v1",
     "cover_letter": "v1",
@@ -87,6 +87,7 @@ class Settings(BaseModel):
     max_questions_optimize: int = 5
     max_follow_ups_per_topic: int = 1
     max_transferable_questions: int = 2
+    max_separate_gaps: int = 3  # after this many "no" answers, the remaining skills share one question
     max_rewrites: int = 2
 
     # --- CV output ---

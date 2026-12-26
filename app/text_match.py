@@ -21,6 +21,7 @@ _ALIASES = [
     {"search engine optimization", "seo"},
     {"object oriented programming", "oop"},
     {"scikit-learn", "sklearn"},
+    {"a/b testing", "a/b tests", "a/b test"},
 ]
 
 # Skills to look for in a claim even when the job post does not mention them. If one appears in a
@@ -184,7 +185,11 @@ def contains_words(evidence: str, value: str) -> bool:
     return all(w in haystack or w.rstrip(".") in haystack for w in words)
 
 
+def squeeze(text: str) -> str:
+    """Only the letters and digits, so spacing, line breaks and punctuation do not matter."""
+    return re.sub(r"[\W_]+", "", normalize(text))
+
+
 def contains_quote(source: str, quote: str) -> bool:
     """True if the quote appears in the source. Spaces and line breaks are ignored."""
-    squeeze = lambda t: re.sub(r"[\W_]+", "", normalize(t))
     return bool(squeeze(quote)) and squeeze(quote) in squeeze(source)

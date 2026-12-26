@@ -1,5 +1,6 @@
 """Turns a checked draft into the finished CV. Locked fields are copied here, by code."""
 
+from app.guardrails import output_problem
 from app.schemas import DEFAULT_ORDER, CandidateProfile, CVDocument, CVDraft, CVEntry, CVLine, CVSection, DraftLine
 
 TITLES = {
@@ -33,9 +34,15 @@ def build_document(draft: CVDraft, profile: CandidateProfile, rejected: set[str]
     for entry in draft.experiences:
         bullets.setdefault(entry.experience_id, entry.bullets)
 
+    def own_words(job_id: str) -> list[CVLine]:
+        """Two lines from the user's own CV, for a job the Writer left empty. Nothing is reworded, so nothing can be invented."""
+        facts = [f for f in profile.facts if f.experience_id == job_id and f.kind != "skill" and f.source.type == "cv"]
+        lines = [(f.source.quote.strip(" -•*▪●◦‣·–"), f.id) for f in facts]
+        return [CVLine(text=text, fact_ids=[i]) for text, i in lines if len(text.split()) > 2 and not output_problem(text)][:2]
+
     # Every job in the profile is printed, even if the Writer forgot it, so no job silently disappears.
     jobs = [
-        CVEntry(heading=e.title, subheading=e.employer, dates=_dates(e.start, e.end), fact_ids=[e.id], bullets=approved(bullets.get(e.id, [])))
+        CVEntry(heading=e.title, subheading=e.employer, dates=_dates(e.start, e.end), fact_ids=[e.id], bullets=approved(bullets.get(e.id, [])) or own_words(e.id))
         for e in profile.experiences
     ]
     degrees = [CVEntry(heading=d.degree, subheading=d.institution, dates=_dates(d.start, d.end), fact_ids=[d.id]) for d in profile.education]

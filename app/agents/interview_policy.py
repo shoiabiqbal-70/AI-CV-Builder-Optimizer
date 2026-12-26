@@ -3,6 +3,7 @@
 The Interviewer agent words the questions and reads the answers. It cannot extend the interview.
 """
 
+import re
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -18,7 +19,7 @@ class Topic(BaseModel):
     """Something the CV needs to know about."""
 
     id: str
-    kind: Literal["work_history", "other_jobs", "requirement", "education", "results", "nice_to_have", "projects", "dates", "conflict"]
+    kind: Literal["work_history", "other_jobs", "requirement", "education", "results", "nice_to_have", "projects", "duties", "dates", "conflict"]
     label: str
     status: Literal["open", "done", "gap", "skipped"] = "open"
     follow_ups: int = 0
@@ -131,6 +132,7 @@ def after_answer(interview: Interview, profile: CandidateProfile, quality: str, 
                     other.kind, other.label = "projects", "projects, internships or volunteer work"
         elif topic.status == "open":
             topic.status = "skipped"
+            _record_gaps(profile, topic.detail.get("skills", []))
     elif quality == "vague" and mode != "transferable" and topic.follow_ups < settings.max_follow_ups_per_topic:
         topic.follow_ups += 1
         interview.repeat, interview.current_mode = True, "follow_up"
@@ -139,6 +141,41 @@ def after_answer(interview: Interview, profile: CandidateProfile, quality: str, 
 
     _add_new_topics(interview, profile, conflicts)
     _close_answered_topics(interview, profile)
+    _stop_asking_skill_by_skill(interview, profile, settings)
+
+
+def _record_gaps(profile: CandidateProfile, skills: list[str]) -> None:
+    """Remember what the user said they do not have."""
+    profile.confirmed_gaps += [s for s in skills if s not in profile.confirmed_gaps]
+
+
+def close_named_gaps(interview: Interview, profile: CandidateProfile, answer: str) -> None:
+    """"I have never used AWS, Kubernetes or Terraform" answers three questions, so do not ask the other two."""
+    if re.search(r"\b(but|however|although|though|only|except|instead)\b", answer, re.IGNORECASE):
+        return  # it may also say what they do have
+    denied = [s for s in re.split(r"(?<=[.!?])\s+", answer) if re.search(r"\b(never|not|no|none|don't|haven't)\b", s.replace("’", "'"), re.IGNORECASE)]
+    for topic in interview.topics:
+        if topic.kind == "requirement" and topic.status == "open" and has_term(" ".join(denied), topic.label):
+            topic.status = "gap"
+            _record_gaps(profile, [topic.label])
+
+
+def _stop_asking_skill_by_skill(interview: Interview, profile: CandidateProfile, settings: Settings) -> None:
+    """When most answers are "no", ask about the other skills together and about the user's real work instead."""
+    skills = [t for t in interview.topics if t.kind == "requirement"]
+    gaps, found = (sum(t.status == s for t in skills) for s in ("gap", "done"))
+    if gaps < settings.max_separate_gaps or gaps <= found or any(t.id in ("duties", "must:grouped") for t in interview.topics):
+        return
+    new = []
+    if profile.experiences and any(t.kind == "work_history" for t in interview.topics):  # in Path B the CV already says this
+        new.append(Topic(id="duties", kind="duties", label="your main tasks in your most recent job, the tools you use and any numbers, such as team size"))
+    waiting = [t for t in skills if t.status == "open" and not (interview.repeat and t.id == interview.current_id)]
+    if len(waiting) > 1:
+        for topic in waiting:
+            topic.status = "skipped"
+        names = [t.label for t in waiting]
+        new.append(Topic(id="must:grouped", kind="nice_to_have", label=f"any of these: {', '.join(names)}", detail={"skills": names}))
+    interview.topics = new + interview.topics
 
 
 def _add_new_topics(interview: Interview, profile: CandidateProfile, conflicts: list[dict]) -> None:

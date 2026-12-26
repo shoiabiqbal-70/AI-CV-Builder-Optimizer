@@ -89,6 +89,7 @@ Agents call no tools. This is deliberate: an agent without tools cannot be trick
 | Interview | 12 questions (A), 5 (B) | `choose_next()` |
 | Follow-ups | 1 per topic | `after_answer()` |
 | Questions about related experience | 2 per interview | `after_answer()` |
+| Missing skills asked one by one | 3, then one shared question | `_stop_asking_skill_by_skill()` |
 | Off-topic replies | 1 nudge, then the topic is skipped | `after_answer()` |
 | Writer and Fact-Checker | 2 rewrites | `after_check()` |
 | Invalid model output | 1 repair | `HTTPLLMClient.complete()` |
@@ -136,6 +137,8 @@ The review screen can be saved many times, but each save needs a click, so it ca
 - **Vague answers** get one follow-up asking for a tool, a number or a date.
 - **"I don't have it"** is accepted and stored. One question about related experience may follow, twice per interview at most.
 - **Conflicting dates** are shown to the user, who picks one. The system never chooses.
+- **Past jobs** are asked about in fixed words written by code. In the first full evaluation the model asked about the job being applied for, got "no", and the user's real job was lost.
+- **Many "no" answers.** An answer such as "I have never used AWS or Linux" closes every skill it names. After three missing skills, the rest share one question, and Path A asks about the user's real tasks instead.
 - **Enough information** means no open topic is left. A skill mentioned while answering something else closes its topic.
 - **Limits:** 12 questions cover work history, six must-haves, education, results and extras. Five in Path B, because the CV already holds most facts.
 

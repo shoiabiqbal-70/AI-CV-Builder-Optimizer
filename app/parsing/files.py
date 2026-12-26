@@ -155,7 +155,10 @@ def _read_docx(content: bytes) -> ExtractedText:
             else:
                 visible += run.text
         # block.text also holds hyperlink text, which runs leave out, so prefer it when nothing is hidden.
-        parts.append(visible if hidden_here else block.text)
+        line = visible if hidden_here else block.text
+        # Word keeps bullets in the formatting, not in the text, so mark them for the CV Parser.
+        in_list = (block.style and block.style.name.startswith("List")) or (block._p.pPr is not None and block._p.pPr.numPr is not None)
+        parts.append(f"- {line}" if in_list and line.strip() and line.strip()[0] not in "-•*" else line)
     text = re.sub(r"\n{3,}", "\n\n", "\n".join(parts))
     pages = max(1, round(len(text.split()) / 500))  # DOCX stores no page count, so this is an estimate
     return ExtractedText(text=text, pages=pages, has_tables=bool(document.tables), hidden_text_removed=hidden)

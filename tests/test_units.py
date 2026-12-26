@@ -193,3 +193,24 @@ def test_langfuse_payload_holds_numbers_only():
 
 def test_percentile():
     assert percentile([10, 20, 30, 40, 100], 0.5) == 30 and percentile([10, 20, 30, 40, 100], 0.95) == 100 and percentile([], 0.5) == 0
+
+
+def test_words_for_still_working_there_become_present():
+    from app.agents.evidence import clean_date
+
+    said = "I started in January 2021, and I still work there."
+    assert clean_date("still work there", said) == clean_date("now", said) == "Present"
+    assert clean_date("January 2021", said) == "January 2021"
+    assert clean_date("currently employed", "I left in 2020.") == ""  # the user never said it
+    assert has_term("I ran two A/B tests on product pages", "A/B Testing")
+
+
+def test_a_subject_alone_is_not_a_degree():
+    from app.agents.evidence import add_findings
+    from app.schemas import CandidateProfile, Findings
+
+    said = "I studied statistics at university. I hold a BSc in Economics. I took Fine Art at Leeds College."
+    found = [{"degree": "statistics"}, {"degree": "BSc in Economics"}, {"degree": "Fine Art", "institution": "Leeds College"}]
+    profile = CandidateProfile()
+    result = add_findings(profile, Findings(education=found), source_type="interview", location="Answer 1", text=said)
+    assert [d.degree for d in profile.education] == ["BSc in Economics", "Fine Art"] and result.dropped == ["statistics"]

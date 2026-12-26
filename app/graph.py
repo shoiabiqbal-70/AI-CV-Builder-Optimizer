@@ -10,7 +10,7 @@ from app.agents.coach import InterviewCoach, OutreachWriter
 from app.agents.cover_letter import CoverLetterWriter
 from app.agents.cv_parser import CVParser
 from app.agents.fact_checker import FactChecker
-from app.agents.interview_policy import Interview, after_answer, choose_next, plan_build, plan_optimize
+from app.agents.interview_policy import Interview, after_answer, choose_next, close_named_gaps, plan_build, plan_optimize
 from app.agents.interviewer import Interviewer
 from app.agents.job_analyst import JobAnalyst
 from app.agents.writer import Writer
@@ -160,6 +160,8 @@ def build_graph(llm: LLMClient, settings: Settings, checkpointer, *, use_fact_ch
                 quality, result = await interviewer.read_answer(interview.current, interview.question, text, interview.asked, profile)
             added, dropped, conflicts, latency = result.added, len(result.dropped), result.conflicts, timing.latency_ms
         if action != "finish":
+            if action == "answer" and quality == "no_experience" and not added:
+                close_named_gaps(interview, profile, text)
             after_answer(interview, profile, quality, added, conflicts, settings)
             shown = text if action == "answer" else "I don't have this"
             interview.transcript.append({"question": interview.question, "answer": shown})

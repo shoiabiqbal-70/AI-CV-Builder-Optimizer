@@ -202,6 +202,7 @@ class FoundFact(AgentOutput):
     kind: FactKind = "other"
     text: str = ""
     employer: str = ""
+    title: str = ""  # the job title, needed when someone held two jobs at one employer
     quote: str = ""
     section: str = ""
 
