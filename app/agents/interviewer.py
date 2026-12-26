@@ -7,7 +7,7 @@ from app.agents.evidence import Added, add_findings, clean_date
 from app.agents.interview_policy import Mode, Topic
 from app.guardrails import find_injection, output_problem
 from app.schemas import AnswerFindings, CandidateProfile, GapAnalysis, GapItem, JobProfile, Question
-from app.text_match import has_term
+from app.text_match import shows_skill
 
 _NO = re.compile(r"^\s*(no|nope|none|never|n/a|not really|i don'?t|i do not|i have not|i haven'?t)\b[^.!?]{0,60}[.!?]?\s*$", re.IGNORECASE)
 
@@ -23,7 +23,7 @@ class Interviewer(Agent):
         items, unclear = [], []
         for importance, skills in (("must_have", job.must_have), ("nice_to_have", job.nice_to_have)):
             for skill in skills:
-                ids = [i for i, text in evidence.items() if has_term(text, skill.name, skill.synonyms)]
+                ids = [i for i, text in evidence.items() if shows_skill(text, skill.name, skill.synonyms)]
                 item = GapItem(requirement=skill.name, importance=importance, status="matched" if ids else "missing", evidence_ids=ids)
                 items.append(item)
                 if not ids:

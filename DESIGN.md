@@ -10,7 +10,7 @@ The brief grades "never invent" above all else. Asking a model politely not to i
 
 1. **Facts need proof.** An agent's finding becomes a fact only if code finds it in the user's own words (`agents/evidence.py`).
 2. **Locked fields.** The Writer returns job ids, never employers, titles, dates or degrees. Code copies those from the profile (`rendering/document.py`).
-3. **Exact rules.** Code rejects a line that cites no fact, cites another job's fact, or holds a number or known skill that its facts do not contain.
+3. **Exact rules.** Code rejects a line that cites no fact, cites another job's fact, or holds a number or known skill that its facts do not contain. A sentence such as "I have never used Kubernetes" does not count as proof of the skill. The other way round, code adds a skill the job asks for when a fact shows it and the Writer forgot it.
 4. **An independent reader.** A second, stronger model checks the meaning of what is left.
 5. **A safe ending.** Whatever is still unsupported after two rewrites is deleted by code. The rewrite loop cannot end with a claim that was rejected.
 

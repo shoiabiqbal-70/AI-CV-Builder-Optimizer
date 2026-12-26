@@ -1,4 +1,4 @@
-"""The four problems that the first full evaluation found. Each test repeats what went wrong."""
+"""The problems that the first full evaluation found. Each test repeats what went wrong."""
 
 import asyncio
 import io
@@ -6,15 +6,18 @@ import io
 from docx import Document
 
 from app.agents.cv_parser import CVParser
+from app.agents.fact_checker import FactChecker
 from app.agents.interview_policy import after_answer, choose_next, close_named_gaps, plan_build
 from app.agents.interviewer import Interviewer
+from app.agents.writer import Writer, add_proven_skills
 from app.config import Settings
 from app.guardrails import output_problem
 from app.llm.fake import FakeLLM
 from app.parsing.files import extract_text
 from app.rendering.document import build_document
-from app.schemas import CandidateProfile, CVDraft, Experience, JobProfile, Skill, Source
+from app.schemas import CandidateProfile, CVDraft, DraftLine, Experience, Fact, JobProfile, Skill, Source
 from app.scoring.changelog import build_change_log
+from app.text_match import shows_skill
 
 TWO_JOBS = """Experience
 Junior DevOps Engineer | Millstone Digital | Jun 2025 - Present
@@ -135,3 +138,43 @@ def test_an_answer_with_but_rules_out_nothing_else():
 def test_a_strong_match_is_still_asked_skill_by_skill():
     asked, _ = ask(lambda t: ("clear", "Yes"))
     assert "must:grouped" not in asked and "duties" not in asked and "must:Linux" in asked
+
+
+def told(text: str, quote: str = "", kind: str = "responsibility") -> CandidateProfile:
+    """A profile with one interview fact."""
+    return CandidateProfile(facts=[Fact(id="F1", kind=kind, text=text, source=Source(type="interview", location="Answer 1", quote=quote or text))])
+
+
+BACKEND = JobProfile(title="Backend Developer", must_have=[Skill(name="Docker"), Skill(name="Kubernetes")])
+
+
+def skills(profile: CandidateProfile, *written: str) -> list[str]:
+    """The skills of a draft after the check for missing ones."""
+    return [s.text for s in add_proven_skills(CVDraft(skills=[DraftLine(text=w, fact_ids=["F1"]) for w in written]), BACKEND, profile).skills]
+
+
+def test_a_proven_skill_the_writer_forgot_is_added_and_passes_the_fact_check():
+    class ForgetsSkills(FakeLLM):
+        def _CVDraft(self, payload: dict) -> dict:
+            return {**super()._CVDraft(payload), "skills": []}
+
+    profile = told("Used Docker to package the orders service")
+    draft = asyncio.run(Writer(ForgetsSkills()).write(BACKEND, profile))
+    assert [(s.text, s.fact_ids) for s in draft.skills] == [("Docker", ["F1"])]
+    assert FactChecker(FakeLLM()).check_with_code("skill.0", draft.skills[0], "", profile, BACKEND) == ""
+
+
+def test_skills_are_not_added_twice_or_without_real_use():
+    assert skills(told("Used Docker at work"), "Docker", "Git") == ["Docker", "Git"]
+    assert skills(told("Used Docker at work"), "Git") == ["Docker", "Git"]
+    assert skills(told("Has never used Kubernetes")) == []
+    assert skills(told("Followed a Kubernetes tutorial at home")) == []
+    assert skills(told("Used Docker", "I used Docker. However, I have never used Kubernetes.")) == ["Docker"]
+    assert skills(told("Knows Kubernetes", "I have never used Kubernetes.")) == []  # the model misread the answer
+
+
+def test_fact_checker_rejects_a_skill_the_user_denied():
+    profile = told("Used Docker for the parcel service", "I used Docker. However, I have never used Kubernetes.")
+    check = lambda name: FactChecker(FakeLLM()).check_with_code("skill.0", DraftLine(text=name, fact_ids=["F1"]), "", profile, BACKEND)
+    assert check("Docker") == "" and check("Kubernetes") == "This skill is not in the facts."
+    assert shows_skill("Not only Docker, also Podman", "Docker") and not shows_skill("I haven't used Docker", "Docker")
