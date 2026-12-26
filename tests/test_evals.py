@@ -2,6 +2,8 @@
 
 import asyncio
 
+import pytest
+
 from app.schemas import Contact, CVDocument, CVEntry, CVLine, CVSection
 from evals.cases import CASES, PATH_A, PATH_B
 from evals.fake import EvalFakeLLM
@@ -52,3 +54,21 @@ def test_repeated_questions_are_counted():
     ]
     assert interview(asked, CASE, "")["repeated"] == 1  # same question in other words
     assert interview([asked[0], asked[0], asked[2]], CASE, "I used Docker")["repeated"] == 1
+
+
+def test_failed_runs_do_not_look_like_a_good_result():
+    from evals.run import summarize
+
+    failed = {"case": "a1_strong_analyst", "path": "build", "config": "multi_agent", "error": "ServiceUnavailable: no answer"}
+    summary = summarize([failed])
+    assert "Not measured" in summary and "None were found" not in summary and "0 of 1" in summary
+
+
+def test_resume_keeps_only_finished_runs_of_the_same_models(tmp_path):
+    from evals.run import finished_runs, save_records
+
+    (tmp_path / "models.json").write_text('{"fast": "a"}', encoding="utf-8")
+    save_records(tmp_path, [{"case": "one"}, {"case": "two", "error": "ServiceUnavailable"}])
+    assert finished_runs(tmp_path, {"fast": "a"}) == [{"case": "one"}]
+    with pytest.raises(SystemExit):
+        finished_runs(tmp_path, {"fast": "b"})

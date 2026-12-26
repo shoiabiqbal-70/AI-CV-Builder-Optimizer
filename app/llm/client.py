@@ -3,6 +3,7 @@
 import asyncio
 import json
 import logging
+import re
 import time
 from typing import Protocol, TypeVar
 
@@ -43,6 +44,13 @@ def parse_json(text: str, output: type[Model]) -> Model:
     return output.model_validate_json(text[start : end + 1] if start >= 0 else text)
 
 
+def wanted_wait(response: httpx.Response) -> float:
+    """The seconds the provider asks us to wait: a standard header, or "retryDelay" in Gemini's reply."""
+    header = response.headers.get("retry-after", "")
+    found = re.search(r'"retryDelay":\s*"([\d.]+)s"', response.text)
+    return float(header) if header.isdigit() else float(found[1]) if found else 0.0
+
+
 class HTTPLLMClient:
     """Client for any provider with an OpenAI-style chat endpoint (DeepSeek and Gemini both have one)."""
 
@@ -78,7 +86,7 @@ class HTTPLLMClient:
             try:
                 return await self._call(messages, self.provider["strong"], 1, self.settings.llm_strong_timeout_seconds)
             except ServiceUnavailable as error:
-                if error.code != "ai_no_answer":  # a wrong key would fail in the same way again
+                if error.code not in ("ai_no_answer", "ai_daily_limit"):  # a wrong key would fail in the same way again
                     raise
                 self.skip_strong_until = time.monotonic() + self.settings.llm_strong_pause_seconds
                 log.warning("%s is not answering, using %s for a while", self.provider["strong"], self.provider["fast"])
@@ -97,9 +105,11 @@ class HTTPLLMClient:
             **self.provider["extra_body"],
         }
         url = self.provider["base_url"] + "/chat/completions"
+        wait = 0.0
         for attempt in range(retries + 1):
             if attempt:
-                await asyncio.sleep(2**attempt)  # 2 seconds, then 4
+                await asyncio.sleep(max(2.0**attempt, wait))  # 2 seconds, then 4, or as long as the provider asks
+            wait = 0.0
             try:
                 response = await self.http.post(url, headers={"Authorization": f"Bearer {self.api_key}"}, json=body, timeout=timeout)
             except httpx.TransportError as error:  # includes timeouts
@@ -107,6 +117,10 @@ class HTTPLLMClient:
                 continue
             if response.status_code == 429 or response.status_code >= 500:
                 log.warning("model call failed: HTTP %d", response.status_code)
+                wait = wanted_wait(response)
+                if wait > 3600:  # the allowance for today is used up, so trying again is pointless
+                    raise ServiceUnavailable("The AI model has reached its daily limit. Please try again tomorrow.", code="ai_daily_limit")
+                wait = min(wait, self.settings.llm_max_wait_seconds)
                 continue
             if response.status_code >= 400:  # a wrong key or model name will not fix itself
                 raise ServiceUnavailable(f"The AI provider refused the request (HTTP {response.status_code}). Check the key and model.", code="ai_refused")

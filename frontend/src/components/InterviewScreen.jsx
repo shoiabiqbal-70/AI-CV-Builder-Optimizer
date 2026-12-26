@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { api } from '../api.js'
 import GapList from './GapList.jsx'
-import VoiceButton from './VoiceButton.jsx'
 
 // Screens 2 and 3: the interview chat, with the gap analysis beside it in Path B.
 export default function InterviewScreen({ session, state, setState, run, busy }) {
@@ -73,7 +72,6 @@ export default function InterviewScreen({ session, state, setState, run, busy })
             </label>
             <div className="actions">
               <button className="primary" disabled={!text.trim() || !!busy}>Send answer</button>
-              <VoiceButton disabled={!!busy} onText={(words) => setText((old) => `${old} ${words}`.trim().slice(0, 2000))} />
               <button type="button" onClick={() => send('no_experience')} disabled={!!busy}>I don’t have this</button>
               <button type="button" className="quiet" onClick={() => send('finish')} disabled={!!busy}>Finish and check facts</button>
             </div>
