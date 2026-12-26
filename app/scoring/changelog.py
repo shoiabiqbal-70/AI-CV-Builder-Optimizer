@@ -30,6 +30,11 @@ def build_change_log(profile: CandidateProfile, draft: CVDraft, document: CVDocu
         default = {"added": "Based on what you told us in the interview.", "kept": "Already clear and relevant.", "reworded": "Reworded for this job."}
         changes.append(Change(type=kind, section=section, before=before, after=line.text, reason=line.reason or default[kind]))
 
+    written = {line.text for _, line, _ in claims_in(draft)}
+    for bullet in [b for section in document.sections for entry in section.entries for b in entry.bullets if b.text not in written]:
+        used.update(bullet.fact_ids)
+        changes.append(Change(type="kept", section="Experience", before=bullet.text, after=bullet.text, reason="Kept in your own words."))
+
     if skills := [s.text for s in draft.skills if s.text in printed]:
         changes.append(Change(type="reordered", section="Skills", after=", ".join(skills), reason="The skills this job asks for now come first."))
     order = " → ".join(section.title for section in document.sections)

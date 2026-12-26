@@ -26,6 +26,7 @@ _AFTER_BORDER += ("w:suppressOverlap", "w:jc", "w:textDirection", "w:textAlignme
 
 
 def _rgb(color: str) -> RGBColor:
+    """Turn "#1a2b3c" into a Word color."""
     return RGBColor.from_string(color.lstrip("#").upper())
 
 
@@ -66,6 +67,7 @@ class _Writer:
     """Writes one CV in one design."""
 
     def __init__(self, document: CVDocument, look: Template, photo: bytes | None):
+        """Open a Word file with the fonts, margins and section order of the design."""
         self.contact, self.look, self.photo = document.contact, look, photo
         rank = {name: n for n, name in enumerate(look.order)}
         self.sections = sorted(document.sections, key=lambda s: rank.get(s.name, 0))
@@ -124,6 +126,7 @@ class _Writer:
         return paragraph
 
     def picture(self, place, align=WD_ALIGN_PARAGRAPH.LEFT) -> None:
+        """Add the photo at passport size."""
         paragraph = self.text(place, "", align=align)
         paragraph.runs[0].add_picture(io.BytesIO(self.photo), width=Mm(PHOTO_MM[0]), height=Mm(PHOTO_MM[1]))
 
@@ -186,6 +189,7 @@ class _Writer:
     # ------------------------------------------------------------ the top of the page
 
     def header(self) -> None:
+        """Write the name and contact details in the style of the design."""
         look, contact, page = self.look, self.contact, self.file
         details = [d for d in (contact.email, contact.phone, contact.location, *contact.links) if d]
         name = contact.name or "Curriculum Vitae"
@@ -194,6 +198,7 @@ class _Writer:
         align = WD_ALIGN_PARAGRAPH.CENTER if look.header in ("center", "boxed") else WD_ALIGN_PARAGRAPH.LEFT
 
         def words(place) -> None:
+            """Write the name and details into the page or a table cell."""
             if look.label:
                 self.text(place, look.label, color=self.accent)
             self.text(place, name, "Title", color, align)
@@ -240,6 +245,7 @@ class _Writer:
     # ------------------------------------------------------------ the three page layouts
 
     def single(self) -> None:
+        """Lay out a one-column CV."""
         self.header()
         for section in self.sections:
             self.heading(self.file, section.name, section.title)
@@ -292,6 +298,7 @@ class _Writer:
         last.paragraph_format.line_spacing = Pt(1)
 
     def build(self) -> bytes:
+        """Lay out the whole CV and return the file."""
         self.file.core_properties.title, self.file.core_properties.author = f"CV {self.contact.name}".strip(), self.contact.name
         layout = "sidebar" if self.look.layout.startswith("sidebar") else self.look.layout
         {"single": self.single, "timeline": self.timeline, "sidebar": self.sidebar}[layout]()

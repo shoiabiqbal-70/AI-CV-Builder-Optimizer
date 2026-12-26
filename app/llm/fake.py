@@ -30,6 +30,7 @@ class FakeLLM:
     """Answers each request type with simple rules instead of a model."""
 
     def __init__(self, plant_fabrication: bool = False):
+        """Set plant_fabrication to test that the Fact-Checker finds a lie."""
         self.plant_fabrication = plant_fabrication  # adds one false bullet to the first draft
         self.calls: list[str] = []  # lets tests check which agents ran
 
@@ -41,6 +42,7 @@ class FakeLLM:
     # ------------------------------------------------------------ Job Analyst
 
     def _JobProfile(self, payload: dict) -> dict:
+        """Find known skills before and after the words "nice to have"."""
         text = payload["job_description"]
         lower = text.lower()
         split = min((i for i in (lower.find(w) for w in ("nice to have", "nice-to-have", "preferred", "bonus")) if i >= 0), default=len(text))
@@ -58,6 +60,7 @@ class FakeLLM:
     # ------------------------------------------------------------ CV Parser
 
     def _Findings(self, payload: dict) -> dict:
+        """Read a CV written as "Title | Employer | Dates" lines under standard headings."""
         found: dict[str, list] = {"experiences": [], "education": [], "certifications": [], "facts": []}
         section, employer = "", ""
         for raw in payload["cv"].splitlines():
@@ -87,9 +90,11 @@ class FakeLLM:
     # ------------------------------------------------------------ Interviewer
 
     def _GapAnalysis(self, payload: dict) -> dict:
+        """Call every unclear requirement missing and worth asking about."""
         return {"items": [{**r, "status": "missing", "worth_asking": True} for r in payload["requirements"]]}
 
     def _Question(self, payload: dict) -> dict:
+        """Fill in a fixed sentence for each way of asking."""
         topic = payload["topic"]
         return {
             "question": {
@@ -100,6 +105,7 @@ class FakeLLM:
         }
 
     def _AnswerFindings(self, payload: dict) -> dict:
+        """Find a job, a degree or skills in an answer with patterns."""
         answer, question = payload["answer"], payload["question"]
         lower = answer.lower()
         if any(p in lower for p in ("rather not", "prefer not", "no comment")):
@@ -130,6 +136,7 @@ class FakeLLM:
     # ------------------------------------------------------------ Writer
 
     def _CVDraft(self, payload: dict) -> dict:
+        """Copy the facts into a CV, with the skills the job wants first."""
         profile, job = payload["profile"], payload["job"]
         wanted = [s["name"] for s in job["must_have"] + job["nice_to_have"]]
         facts = profile["facts"]
@@ -154,17 +161,20 @@ class FakeLLM:
         }
 
     def _CoverLetterDraft(self, payload: dict) -> dict:
+        """Put three facts between an opening and a closing sentence."""
         facts = [f for f in payload["profile"]["facts"] if f["kind"] != "skill"][:3]
         body = [{"text": f"In my work, this is an example of what I did: {f['text']}", "fact_ids": [f["id"]]} for f in facts]
         return {"lines": [{"text": f"I am applying for the {payload['job']['title']} role."}, *body, {"text": "Thank you for your time."}]}
 
     def _InterviewPrepDraft(self, payload: dict) -> dict:
+        """Ask one question about each of four facts and two missing skills."""
         facts = [f for f in payload["profile"]["facts"] if f["kind"] != "skill"][:4]
         questions = [{"question": "Tell me about a piece of work you are proud of.", "kind": "behavioural", "why": "They want a concrete example.", "tip": "Name the result first.", "points": [{"text": f["text"], "fact_ids": [f["id"]]}]} for f in facts]
         gaps = [{"question": f"What is your experience with {m}?", "kind": "gap", "why": "The job asks for it.", "tip": "Be honest and name a related strength."} for m in payload["missing"][:2]]
         return {"questions": questions + gaps}
 
     def _OutreachDraft(self, payload: dict) -> dict:
+        """Build the three texts from the first skills and facts."""
         facts = payload["profile"]["facts"]
         skills = [f for f in facts if f["kind"] == "skill"][:3]
         work = [{"text": f["text"], "fact_ids": [f["id"]]} for f in facts if f["kind"] != "skill"][:3]
@@ -177,6 +187,7 @@ class FakeLLM:
     # ------------------------------------------------------------ Fact-Checker
 
     def _VerdictList(self, payload: dict) -> dict:
+        """Support a claim when enough of its words appear in its evidence."""
         verdicts = []
         for claim in payload["claims"]:
             words = set(re.findall(r"[a-z]{4,}", normalize(claim["claim"])))

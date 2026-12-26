@@ -101,7 +101,6 @@ button:hover:not(:disabled) { border-color: var(--link); }
 .small { font-size: 0.85rem; padding: 0.35rem 0.85rem; }
 button.quiet { border-color: transparent; background: none; color: var(--link); padding-inline: 0.4rem; text-decoration: underline; text-underline-offset: 3px; font-weight: 500; }
 button:disabled { opacity: 0.5; cursor: not-allowed; }
-button.listening { background: #a3123a; border-color: #a3123a; color: #fff; }
 input, textarea, select { font: 1rem var(--sans); color: var(--text); background: var(--field); border: 1px solid var(--field-line); border-radius: 10px; padding: 0.55rem 0.7rem; width: 100%; }
 option { background: var(--bg); color: var(--text); }
 ::placeholder { color: var(--soft); opacity: 1; }

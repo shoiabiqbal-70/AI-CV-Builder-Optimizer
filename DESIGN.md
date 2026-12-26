@@ -89,10 +89,11 @@ Agents call no tools. This is deliberate: an agent without tools cannot be trick
 | Interview | 12 questions (A), 5 (B) | `choose_next()` |
 | Follow-ups | 1 per topic | `after_answer()` |
 | Questions about related experience | 2 per interview | `after_answer()` |
+| Missing skills asked one by one | 3, then one shared question | `_stop_asking_skill_by_skill()` |
 | Off-topic replies | 1 nudge, then the topic is skipped | `after_answer()` |
 | Writer and Fact-Checker | 2 rewrites | `after_check()` |
 | Invalid model output | 1 repair | `HTTPLLMClient.complete()` |
-| Network failures | 2 retries, 120 seconds each | `HTTPLLMClient._call()` |
+| Network failures | 2 retries, 120 seconds each. A used-up daily limit stops at once | `HTTPLLMClient._call()` |
 
 The review screen can be saved many times, but each save needs a click, so it cannot run by itself.
 
@@ -100,16 +101,17 @@ The review screen can be saved many times, but each save needs a click, so it ca
 
 | Agent | Model | Quality | Speed and cost |
 |---|---|---|---|
-| Job Analyst, CV Parser, Interviewer, Writer | `deepseek-flash` | Enough for extraction and short text | Fast and cheap |
-| Fact-Checker | `deepseek-v4-pro` | The most heavily graded step gets the stronger model | About four times the price, but called at most three times per CV |
+| Job Analyst, CV Parser, Interviewer, Writer, and the optional writers | `gemini-3.1-flash-lite` | Enough for extraction and short text | Fast, and free within the daily limit |
+| Fact-Checker | `gemini-3.5-flash-lite` | The most heavily graded step gets the newer model, and never the one that wrote the text | Also free within its own daily limit |
 
-- **Context window:** one million tokens for both, far above our 15,000-character job posts and 10-page CVs.
-- **Price** (December 2026, per million tokens, peak): Flash $0.30 in and $1.20 out, Pro $1.32 in and $3.96 out.
-- **Privacy:** contact details never reach the provider. The remaining CV text does. Only invented CVs are used in development and evaluation.
-- **Thinking mode** is switched off. The tasks are narrow, and thinking adds time to every question.
-- **When the strong model is overloaded:** after two tries the Fact-Checker uses the fast model for five minutes, so the user gets a CV and not an error. The code checks stay the same, but the model's judgment may be less strict. The evaluation switches this off.
-- **Rejected:** Gemini as the default, because Google does not list mainland China as a supported region. It works by setting `LLM_PROVIDER=gemini`. Groq was rejected because its free limits are too low for 45 evaluation runs.
-- **Trade-off:** Writer and Fact-Checker come from one company and may share blind spots. The code rules and a judge from a second provider reduce this.
+- **Cost decided this.** The project runs on a free Gemini key. A free key gets 20 requests a day for the stronger `gemini-3.8-flash`, and one evaluation needs over 100 for that role.
+- **Price** if billing were on (December 2026, per million tokens): 3.1 Flash-Lite $0.25 in and $1.50 out, 3.5 Flash-Lite $0.30 in and $2.50 out. The cost figures in the reports use these prices.
+- **Context window:** one million tokens, far above our 15,000-character job posts and 10-page CVs.
+- **Privacy:** contact details never reach the provider. The remaining CV text does, and Google may use text sent with a free key to improve its products. Only invented CVs are used in development and evaluation.
+- **Reasoning effort** is low. The tasks are narrow, and thinking adds time to every question.
+- **When a model is overloaded:** the client waits as long as the provider asks, up to 8 seconds. If the Fact-Checker's model still fails, the fast model takes over for five minutes, so the user gets a CV and not an error. The code checks stay the same. The evaluation switches this off, so its numbers belong to the models it names.
+- **Rejected:** `gemini-3.8-flash`, because of the free limit. DeepSeek works by setting `LLM_PROVIDER=deepseek`, but it has to be paid for.
+- **Trade-off:** a light Fact-Checker model may miss subtle exaggeration. The exact code rules do not depend on the model, and the evaluation measures what gets through. Writer, Fact-Checker and judge come from one company and may share blind spots, so the judge is also compared with labels made by a person.
 
 `llm/client.py` calls the provider over plain HTTP. An SDK would add a dependency for a single request type.
 
@@ -135,6 +137,8 @@ The review screen can be saved many times, but each save needs a click, so it ca
 - **Vague answers** get one follow-up asking for a tool, a number or a date.
 - **"I don't have it"** is accepted and stored. One question about related experience may follow, twice per interview at most.
 - **Conflicting dates** are shown to the user, who picks one. The system never chooses.
+- **Past jobs** are asked about in fixed words written by code. In the first full evaluation the model asked about the job being applied for, got "no", and the user's real job was lost.
+- **Many "no" answers.** An answer such as "I have never used AWS or Linux" closes every skill it names. After three missing skills, the rest share one question, and Path A asks about the user's real tasks instead.
 - **Enough information** means no open topic is left. A skill mentioned while answering something else closes its topic.
 - **Limits:** 12 questions cover work history, six must-haves, education, results and extras. Five in Path B, because the CV already holds most facts.
 

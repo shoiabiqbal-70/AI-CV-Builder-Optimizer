@@ -60,6 +60,7 @@ class SessionService:
     """Creates sessions, moves them forward and reads their results."""
 
     def __init__(self, settings: Settings, llm: LLMClient, store: Store, checkpointer):
+        """Connect the graph, the storage and the tracing."""
         self.settings, self.llm, self.store, self.checkpointer = settings, llm, store, checkpointer
         self.graph = build_graph(llm, settings, checkpointer)
         self.rules = FactChecker(llm)  # only its exact rules are used here

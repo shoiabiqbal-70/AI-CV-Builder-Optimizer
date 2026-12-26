@@ -10,6 +10,7 @@ class EvalFakeLLM(FakeLLM):
     """Good enough to prove that the script runs. Its numbers mean nothing."""
 
     def _CandidateAnswer(self, payload: dict) -> dict:
+        """Answer with the first fact that shares a word with the question."""
         words = {w for w in re.findall(r"[A-Za-z+/]{3,}", payload["question"]) if w.lower() not in {"can", "you", "tell", "about", "your", "experience", "with"}}
         for fact in payload["facts"].splitlines():
             if any(has_term(fact, w) for w in words):
@@ -23,9 +24,11 @@ class EvalFakeLLM(FakeLLM):
         return super()._VerdictList(payload)
 
     def _QualityScore(self, payload: dict) -> dict:
+        """Always give the middle score."""
         return {"relevance": 3, "clarity": 3, "impact": 3, "professionalism": 3, "comment": "Fake score."}
 
     def _BaselineStep(self, payload: dict) -> dict:
+        """Submit a simple CV at once, without asking anything."""
         found = self._Findings(payload)
         jobs = [{"title": e["title"], "employer": e["employer"], "dates": f"{e['start']} - {e['end']}", "bullets": []} for e in found["experiences"]]
         return {"action": "submit", "cv": {"skills": [f["text"] for f in found["facts"] if f["kind"] == "skill"], "experience": jobs}}

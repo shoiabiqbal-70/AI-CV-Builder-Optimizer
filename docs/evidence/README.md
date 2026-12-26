@@ -38,7 +38,7 @@ Each guardrail and edge case has an automated test. The screenshots in `ui_fake_
 
 ## Still to add
 
-- [ ] Test results: `python -m pytest -v > docs/evidence/test_results.txt`
+- [x] Test results: [`test_results.txt`](test_results.txt)
 - [ ] Swagger UI: a successful request for each main endpoint
 - [ ] Both paths at the public URL, with the downloaded files open
 - [ ] The Monitoring screen and the Langfuse dashboard after real runs

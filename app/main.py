@@ -84,10 +84,12 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
 
     @app.exception_handler(AppError)
     async def on_app_error(request: Request, error: AppError) -> JSONResponse:
+        """Turn an application error into the standard error response."""
         return error_response(request, error.status, error.code, error.message)
 
     @app.exception_handler(RequestValidationError)
     async def on_invalid_request(request: Request, error: RequestValidationError) -> JSONResponse:
+        """Report the first invalid field in the standard error shape."""
         first = error.errors()[0]
         where = ".".join(str(part) for part in first["loc"][1:])
         return error_response(request, 422, "invalid_request", f"{where}: {first['msg']}" if where else first["msg"])

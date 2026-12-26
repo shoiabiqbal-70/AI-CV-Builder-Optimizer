@@ -36,10 +36,12 @@ class Template:
 
 
 def _parts(color: str) -> list[float]:
+    """Split "#rrggbb" into three numbers from 0 to 1."""
     return [int(color.lstrip("#")[i : i + 2], 16) / 255 for i in (0, 2, 4)]
 
 
 def _hex(parts: list[float]) -> str:
+    """Join three numbers from 0 to 1 into "#rrggbb"."""
     return "#" + "".join(f"{round(part * 255):02x}" for part in parts)
 
 

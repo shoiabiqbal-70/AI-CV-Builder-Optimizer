@@ -2,6 +2,7 @@
 
 Each case goes through three configurations. Every result is saved, including the bad ones.
 Useful options: --cases b1_strong_backend a1_strong_analyst, --configs multi_agent, --parallel 2
+If the provider stops answering: --resume 2026-12-26_03-03-00 keeps the finished runs and repeats only the others.
 """
 
 import argparse
@@ -16,7 +17,7 @@ from pathlib import Path
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 
-from app.config import PROVIDERS, Settings, get_settings
+from app.config import PROMPT_VERSIONS, PROVIDERS, Settings, get_settings
 from app.graph import build_graph, initial_state
 from app.guardrails import mask_contacts, remove_injection_lines
 from app.llm.client import HTTPLLMClient, LLMClient
@@ -106,10 +107,12 @@ def summarize(records: list[dict]) -> str:
     """Turn the raw records into Markdown tables."""
 
     def ratio(rows: list[dict], group: str, top: str, bottom: str) -> str:
+        """A percentage over all runs together."""
         total = sum(r[group][bottom] for r in rows)
         return f"{100 * sum(r[group][top] for r in rows) / total:.1f}%" if total else "–"
 
     def mean(values: list[float], spec: str) -> str:
+        """The average, or a dash when there is nothing to average."""
         return format(statistics.mean(values), spec) if values else "–"
 
     lines = []
@@ -121,6 +124,7 @@ def summarize(records: list[dict]) -> str:
         lines += [f"### {name}", "", "| Metric | " + " | ".join(CONFIGS[c] for c in rows) + " |", "|---|" + "---:|" * len(rows)]
 
         def add(label: str, measure, groups: dict[str, list[dict]] = rows) -> None:
+            """Add one table row. Failed runs are left out."""
             good = {c: [x for x in r if "error" not in x] for c, r in groups.items()}
             lines.append(f"| {label} | " + " | ".join(measure(good[c]) if good[c] else "–" for c in groups) + " |")
 
@@ -150,6 +154,8 @@ def summarize(records: list[dict]) -> str:
     if bad:
         lines += ["| Configuration | Case | Claim | Problem |", "|---|---|---|---|"]
         lines += [f"| {r['config']} | {r['case']} | {_cell(c['claim'])} | {_cell(c['reason'])} |" for r, c in bad]
+    elif all("error" in r for r in records):
+        lines.append("Not measured: no run finished.")  # nothing was checked, so this must not look like a good result
     else:
         lines.append("None were found.")
     if failed := [r for r in records if "error" in r]:
@@ -158,6 +164,20 @@ def summarize(records: list[dict]) -> str:
     if unjudged:
         lines += ["", f"The judge skipped {unjudged} claims. They count as supported above, so treat the rates as a lower limit."]
     return "\n".join(lines)
+
+
+def save_records(folder: Path, records: list[dict]) -> None:
+    """Write through a second file, so a crash while saving cannot damage what is already there."""
+    part = folder / "records.part"
+    part.write_text(json.dumps(records, indent=1, ensure_ascii=False), encoding="utf-8")
+    part.replace(folder / "records.json")
+
+
+def finished_runs(folder: Path, models: dict) -> list[dict]:
+    """The successful runs of an earlier try. Different models must not be mixed in one report."""
+    if json.loads((folder / "models.json").read_text(encoding="utf-8")) != models:
+        raise SystemExit("That evaluation used other models. Start a new one instead.")
+    return [r for r in json.loads((folder / "records.json").read_text(encoding="utf-8")) if "error" not in r]
 
 
 def write_labels(records: list[dict], folder: Path) -> None:
@@ -196,10 +216,12 @@ async def main() -> None:
     parser.add_argument("--cases", nargs="*", default=[c.id for c in CASES], choices=[c.id for c in CASES], metavar="CASE")
     parser.add_argument("--configs", nargs="*", default=list(CONFIGS), choices=list(CONFIGS))
     parser.add_argument("--parallel", type=int, default=3, help="how many cases to run at once; lower it if you hit rate limits")
+    parser.add_argument("--resume", metavar="FOLDER", help="continue a folder in evals/results; use the same --cases and --configs")
     options = parser.parse_args()
 
     # No fallback here: every result must come from the models named in the report.
-    settings = get_settings().model_copy(update={"llm_fallback": False})
+    # More patience than the app has, because nobody is waiting in front of a screen.
+    settings = get_settings().model_copy(update={"llm_fallback": False, "llm_max_retries": 5, "llm_max_wait_seconds": 65})
     is_fake = settings.llm_provider == "fake"
     if is_fake:
         from evals.fake import EvalFakeLLM
@@ -213,30 +235,44 @@ async def main() -> None:
 
     chosen, limit, exporter = [c for c in CASES if c.id in options.cases], asyncio.Semaphore(options.parallel), LangfuseExporter(settings)
 
-    async def limited(case: Case, config: str) -> dict:
-        async with limit:
-            return await run_case(case, config, llm, judge, settings, exporter)
-
-    print(f"Running {len(chosen) * len(options.configs)} runs with {settings.llm_provider}...")
-    started = time.time()
-    records = await asyncio.gather(*[limited(case, config) for config in options.configs for case in chosen])
-
-    folder = RESULTS / f"{datetime.now():%Y-%m-%d_%H-%M-%S}{'_fake' if is_fake else ''}"
-    folder.mkdir(parents=True)
     models = PROVIDERS[settings.llm_provider]
+    used = {"fast": models["fast"], "strong": models["strong"], "judge": PROVIDERS[judge_provider]["strong"], "prompts": PROMPT_VERSIONS}
+    folder = RESULTS / (options.resume or f"{datetime.now():%Y-%m-%d_%H-%M-%S}{'_fake' if is_fake else ''}")
+    if options.resume:
+        done = {(r["config"], r["case"]): r for r in finished_runs(folder, used)}
+    else:
+        folder.mkdir(parents=True)
+        (folder / "models.json").write_text(json.dumps(used, indent=1), encoding="utf-8")
+        done = {}
+
+    async def limited(case: Case, config: str) -> None:
+        """Run one case when a place is free, and save the result at once."""
+        async with limit:
+            done[config, case.id] = await run_case(case, config, llm, judge, settings, exporter)
+            save_records(folder, list(done.values()))  # after every run, so a stop loses nothing
+
+    planned = [(config, case) for config in options.configs for case in chosen]
+    to_do = [(config, case) for config, case in planned if (config, case.id) not in done]
+    print(f"Running {len(to_do)} of {len(planned)} runs with {settings.llm_provider}...")
+    started = time.time()
+    await asyncio.gather(*[limited(case, config) for config, case in to_do])
+    records = [done[config, case.id] for config, case in planned]
+
     details = (
         f"Run on {datetime.now():%d %B %Y at %H:%M}. System models: `{models['fast']}` and `{models['strong']}`. Judge: `{PROVIDERS[judge_provider]['strong']}`. "
-        f"{len(chosen)} cases, {len(records)} runs, {time.time() - started:.0f} seconds in total."
+        f"{len(chosen)} cases, {len(records)} runs, {time.time() - started:.0f} seconds{' for the last part' if options.resume else ' in total'}."
     )
     summary = f"{details}\n\n{summarize(records)}"
-    (folder / "records.json").write_text(json.dumps(records, indent=1, ensure_ascii=False), encoding="utf-8")
+    save_records(folder, records)
     (folder / "summary.md").write_text(summary, encoding="utf-8")
     write_labels(records, folder)
 
     if is_fake:
         print(f"\nThis was a dry run with the fake model. Its numbers mean nothing, so EVAL.md and samples/ were not changed.\nSaved in {folder}")
         return
-    if len(records) == len(CASES) * len(CONFIGS):  # only a full run may replace the published results
+    if failed := sum("error" in r for r in records):
+        print(f"\n{failed} runs failed. When the provider answers again, add: --resume {folder.name}")
+    elif len(records) == len(CASES) * len(CONFIGS):  # only a full run without failures may replace the published results
         path = ROOT / "EVAL.md"
         text = path.read_text(encoding="utf-8")
         head, tail = text.split(START)[0], text.split(END)[1]

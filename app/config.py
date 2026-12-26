@@ -20,8 +20,9 @@ PROVIDERS: dict[str, dict] = {
     },
     "gemini": {
         "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
-        "fast": "gemini-3.5-flash-lite",
-        "strong": "gemini-3.8-flash",
+        # Both work with a free key. "gemini-3.8-flash" is stronger, but a free key gets 20 requests a day.
+        "fast": "gemini-3.1-flash-lite",
+        "strong": "gemini-3.5-flash-lite",
         "extra_body": {"reasoning_effort": "low"},
     },
     # "fake" is a rule-based stand-in for tests and for trying the screens without an API key.
@@ -31,6 +32,7 @@ PROVIDERS: dict[str, dict] = {
 PRICES: dict[str, tuple[float, float]] = {  # model: (input price, output price)
     "deepseek-flash": (0.30, 1.20),
     "deepseek-v4-pro": (1.32, 3.96),
+    "gemini-3.1-flash-lite": (0.25, 1.50),
     "gemini-3.5-flash-lite": (0.30, 2.50),
     "gemini-3.8-flash": (1.50, 7.50),
 }
@@ -40,8 +42,8 @@ PROMPT_VERSIONS: dict[str, str] = {
     "job_analyst": "v1",
     "cv_parser": "v1",
     "gap_analysis": "v1",
-    "interviewer_ask": "v1",
-    "interviewer_extract": "v1",
+    "interviewer_ask": "v2",
+    "interviewer_extract": "v2",
     "writer": "v1",
     "fact_checker": "v1",
     "cover_letter": "v1",
@@ -58,6 +60,7 @@ class Settings(BaseModel):
     llm_api_key: str = ""
     llm_timeout_seconds: float = 120.0  # reading a six-page CV produces a long reply
     llm_max_retries: int = 2  # network retries for each call
+    llm_max_wait_seconds: float = 8.0  # longest pause when the provider says "try again in N seconds"
     llm_fallback: bool = True  # if the "strong" model is overloaded, finish the step with the "fast" one
     llm_strong_timeout_seconds: float = 45.0  # how long to wait for "strong" when there is a fallback
     llm_strong_pause_seconds: float = 300.0  # after a failure, skip "strong" this long instead of waiting again
@@ -84,6 +87,7 @@ class Settings(BaseModel):
     max_questions_optimize: int = 5
     max_follow_ups_per_topic: int = 1
     max_transferable_questions: int = 2
+    max_separate_gaps: int = 3  # after this many "no" answers, the remaining skills share one question
     max_rewrites: int = 2
 
     # --- CV output ---

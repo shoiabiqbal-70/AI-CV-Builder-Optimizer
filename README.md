@@ -47,7 +47,7 @@ The reasons behind this design are in [DESIGN.md](DESIGN.md). The measured resul
 
 ## Run it on your computer
 
-You need Python 3.12, Node.js 22 and an API key from DeepSeek or Google Gemini.
+You need Python 3.12, Node.js 22 and an API key from Google Gemini (a free key works) or DeepSeek.
 
 ```bash
 # 1. Python packages (on macOS or Linux, use: source .venv/bin/activate)
@@ -86,7 +86,6 @@ After changing `app/rendering/templates.py`, run `python -m scripts.make_templat
 - **Download** PDF, Word, plain text for application forms, or [JSON Resume](https://jsonresume.org) for other tools. The cover letter comes as PDF or Word in the same design.
 - **Interview coach** and **LinkedIn and recruiter texts**.
 - **Languages** with European levels (A1 to C2) are entered on the review screen.
-- **Voice answers** work in browsers with speech recognition. The browser may send the sound to its own speech service; Proovita receives only the text.
 
 ## Tests
 
@@ -104,6 +103,8 @@ python -m evals.agreement    # after you have labelled labels.csv
 ```
 
 Try a small run first: `python -m evals.run --cases b1_strong_backend a1_strong_analyst`.
+
+Every finished run is saved at once. If the provider stops answering, add `--resume` and the folder name from `evals/results/` to repeat only the failed runs. A full evaluation makes about 700 model calls, so a free Gemini key may need more than one day.
 
 ## Put it online
 

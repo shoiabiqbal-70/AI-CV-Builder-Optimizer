@@ -26,10 +26,12 @@ def letter_paragraphs(lines: list[str]) -> list[str]:
 
 
 def _look(template: str, accent: str) -> Template:
+    """The chosen design, in the user's own color if they picked one."""
     return recolor(TEMPLATES[template], accent) if accent else TEMPLATES[template]
 
 
 def _parts(contact: Contact, lines: list[str]) -> tuple[str, str, list[str]]:
+    """The name, the contact line and the paragraphs, with date, greeting and closing."""
     today = datetime.now()
     details = " | ".join(d for d in (contact.email, contact.phone, contact.location, *contact.links) if d)
     body = [f"{today.day} {today:%B %Y}", "Dear Hiring Manager,", *letter_paragraphs(lines), "Kind regards,"]

@@ -25,6 +25,7 @@ class Store:
     """Runs short SQL statements in a worker thread, so they never block other requests."""
 
     def __init__(self, settings: Settings):
+        """Use Postgres when a database address is set, and a local SQLite file otherwise."""
         self.url, self.path = settings.database_url, settings.sqlite_path
 
     def _connect(self):
@@ -51,6 +52,7 @@ class Store:
             connection.close()
 
     async def _execute(self, *statements: tuple[str, tuple]) -> list[tuple]:
+        """Run statements in a worker thread, so the server can answer other requests."""
         return await asyncio.to_thread(self._run, list(statements))
 
     async def setup(self) -> None:

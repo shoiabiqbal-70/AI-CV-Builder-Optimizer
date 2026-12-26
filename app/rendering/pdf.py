@@ -47,12 +47,14 @@ class Heading(Flowable):
     """A section heading with the decoration its template asks for."""
 
     def __init__(self, text: str, kind: str, font: str, size: float, color: Color, line: Color):
+        """Keep the text and style of one section heading."""
         super().__init__()
         self.text, self.kind, self.font, self.size, self.color, self.line = text, kind, font, size, color, line
         self.keepWithNext = 1  # a heading never sits alone at the end of a page
         self.spaceBefore, self.spaceAfter = size * 0.85, size * 0.35
 
     def wrap(self, width: float, height: float) -> tuple[float, float]:
+        """Tell ReportLab the size, using smaller letters if the title is too wide."""
         self.width = width
         while stringWidth(self.text, self.font, self.size) > width - self.size * 1.2:  # long titles in a narrow column
             self.size -= 0.5
@@ -60,6 +62,7 @@ class Heading(Flowable):
         return width, self.height
 
     def draw(self) -> None:
+        """Draw the background, the lines and the text of this heading style."""
         pen, size, x, y = self.canv, self.size, 0.0, self.size * 0.45
         color = self.color
         if self.kind in ("band", "solid"):
@@ -92,14 +95,17 @@ class Banner(Flowable):
     """The page header on a colored background that reaches the edges of the page."""
 
     def __init__(self, inner: Flowable, color: Color):
+        """Keep the header content and its background color."""
         super().__init__()
         self.inner, self.color, self.spaceAfter = inner, color, 5 * mm
 
     def wrap(self, width: float, height: float) -> tuple[float, float]:
+        """Take the height of the content plus some space below it."""
         self.height = self.inner.wrap(width, height)[1] + 6 * mm
         return width, self.height
 
     def draw(self) -> None:
+        """Paint the background up to the page edges, then the content on top."""
         self.canv.setFillColor(self.color)
         self.canv.rect(-SIDE, 0, PAGE_WIDTH, self.height + TOP + 1, stroke=0, fill=1)
         self.inner.drawOn(self.canv, 0, 6 * mm)
@@ -109,13 +115,16 @@ class Dot(Flowable):
     """The marker on the line of the timeline layout. It takes up no space."""
 
     def __init__(self, color: Color, offset: float, size: float):
+        """Keep the color, the distance from the text and the size."""
         super().__init__()
         self.color, self.offset, self.size = color, offset, size
 
     def wrap(self, width: float, height: float) -> tuple[float, float]:
+        """Report no size, so the text beside it does not move."""
         return 0, 0
 
     def draw(self) -> None:
+        """Draw the circle to the left of the entry."""
         self.canv.setFillColor(self.color)
         self.canv.setStrokeColor(white)
         self.canv.circle(-self.offset, -self.size * 0.75, self.size * 0.32, stroke=1, fill=1)
@@ -125,6 +134,7 @@ class _Builder:
     """Lays out one CV in one design at one text size."""
 
     def __init__(self, document: CVDocument, look: Template, photo: bytes | None, scale: float):
+        """Prepare the fonts, colors and section order of the design."""
         self.contact, self.look, self.photo, self.scale = document.contact, look, photo, scale
         rank = {name: n for n, name in enumerate(look.order)}
         self.sections = sorted(document.sections, key=lambda s: rank.get(s.name, 0))  # no fixed order: nothing moves
@@ -138,19 +148,23 @@ class _Builder:
     # ------------------------------------------------------------ small parts
 
     def bullet(self, text: str, style: ParagraphStyle | None = None) -> Paragraph:
+        """One bullet point with a hanging indent."""
         indent = self.size * 1.1
         return Paragraph(escape(text), ParagraphStyle("bullet", style or self.body, leftIndent=indent, bulletIndent=indent * 0.15, spaceAfter=1.2 * self.scale), bulletText="•")
 
     def heading(self, section: CVSection, on_dark: bool = False) -> Heading:
+        """The heading of a section, with the design's own title if it has one."""
         text = self.look.titles.get(section.name, section.title)
         return self.heading_text(text, on_dark)
 
     def heading_text(self, text: str, on_dark: bool = False) -> Heading:
+        """A heading in the colors for a light or dark background."""
         color = white if on_dark else self.accent
         line = Color(1, 1, 1, alpha=0.5) if on_dark else self.accent
         return Heading(text.upper() if self.look.caps else text, self.look.heading, self.bold, self.size * 1.15, color, line)
 
     def picture(self) -> Image:
+        """The photo at passport size."""
         width, height = PHOTO_MM
         picture = Image(io.BytesIO(self.photo), width * mm, height * mm)
         picture.hAlign = "LEFT"
@@ -191,6 +205,7 @@ class _Builder:
     # ------------------------------------------------------------ the top of the page
 
     def header(self) -> list[Flowable]:
+        """The name and contact details in the style of the design."""
         look, contact = self.look, self.contact
         background = look.panel or look.accent
         on_dark = look.header == "banner" and is_dark(background)
@@ -245,12 +260,14 @@ class _Builder:
     # ------------------------------------------------------------ the three page layouts
 
     def section(self, section: CVSection, width: float) -> list[Flowable]:
+        """A section's heading with its lines and entries."""
         parts: list[Flowable] = [self.heading(section), *self.lines(section, self.body)]
         for entry in section.entries:
             parts += self.entry(entry, width)
         return parts
 
     def single(self) -> list[Flowable]:
+        """All parts of a one-column CV, in order."""
         story = self.header()
         for section in self.sections:
             story += self.section(section, self.width)
@@ -305,6 +322,7 @@ class _Builder:
             side += [Paragraph(escape(d), ParagraphStyle("detail", style, spaceAfter=2.5)) for d in details]
 
         def height(parts: list[Flowable]) -> float:
+            """The space that some parts need in one column."""
             return sum(p.wrap(width, PAGE_HEIGHT)[1] + p.getSpaceBefore() + p.getSpaceAfter() for p in parts)
 
         name_size = 24 * self.scale
@@ -329,6 +347,7 @@ class _Builder:
     # ------------------------------------------------------------ building the file
 
     def build(self) -> bytes:
+        """Lay out the pages and return the PDF."""
         buffer = io.BytesIO()
         file = BaseDocTemplate(buffer, pagesize=A4, title=f"CV {self.contact.name}".strip(), author=self.contact.name)
         no_padding = {"leftPadding": 0, "rightPadding": 0, "topPadding": 0, "bottomPadding": 0}
@@ -340,6 +359,7 @@ class _Builder:
             main_width = PAGE_WIDTH - PANEL - 9 * mm - 14 * mm
 
             def paint(canvas, _) -> None:
+                """Draw the colored side panel behind every page."""
                 canvas.setFillColor(HexColor(self.look.panel))
                 canvas.rect(panel_x, 0, PANEL, PAGE_HEIGHT, stroke=0, fill=1)
 

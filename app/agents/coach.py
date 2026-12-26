@@ -56,6 +56,7 @@ class OutreachWriter(Agent):
         rejected = {v.text for v in verdicts if not v.supported}
 
         def kept(items: list[DraftLine]) -> str:
+            """Join the sentences that were not rejected."""
             return " ".join(x.text.strip() for x in items if x.text.strip() and x.text not in rejected)
 
         return Outreach(headline=kept([draft.headline]), about=kept(draft.about), message=kept(draft.message)), verdicts

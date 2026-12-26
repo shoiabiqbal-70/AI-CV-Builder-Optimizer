@@ -129,6 +129,28 @@ def test_overloaded_strong_model_falls_back_to_the_fast_one(monkeypatch):
     assert ask(503, llm_fallback=False) == ["deepseek-v4-pro"] * 3 + ["failed"]  # the evaluation never mixes models
 
 
+def test_client_waits_as_long_as_the_provider_asks(monkeypatch):
+    waits = []
+
+    async def note(seconds):
+        waits.append(seconds)
+
+    def ask(*replies, **options):
+        left = list(replies)
+        client = HTTPLLMClient(Settings(llm_api_key="test-key", **options), transport=httpx.MockTransport(lambda _: left.pop(0)))
+        return asyncio.run(client.complete("Rules", {"answer": "hi"}, Question, "fast"))
+
+    monkeypatch.setattr("app.llm.client.asyncio.sleep", note)
+    good = reply('{"question": "Ok?"}')
+    slow_down = httpx.Response(429, text='[{"error": {"details": [{"retryDelay": "41.5s"}]}}]')
+    ask(slow_down, good, llm_max_wait_seconds=65)
+    ask(httpx.Response(429, headers={"retry-after": "30"}), good)
+    assert waits == [41.5, 8.0]  # the app itself never waits longer than its limit
+    with pytest.raises(ServiceUnavailable, match="daily limit"):
+        ask(httpx.Response(429, text='{"retryDelay": "46271s"}'))  # stops at once
+    assert len(waits) == 2
+
+
 def test_client_asks_the_model_to_fix_invalid_json(monkeypatch):
     result, requests, _ = call_model([reply('{"wrong": 1}'), reply('{"question": "Fixed?"}')], monkeypatch)
     assert result.question == "Fixed?" and "was invalid" in requests[1]["messages"][-1]["content"]
@@ -171,3 +193,24 @@ def test_langfuse_payload_holds_numbers_only():
 
 def test_percentile():
     assert percentile([10, 20, 30, 40, 100], 0.5) == 30 and percentile([10, 20, 30, 40, 100], 0.95) == 100 and percentile([], 0.5) == 0
+
+
+def test_words_for_still_working_there_become_present():
+    from app.agents.evidence import clean_date
+
+    said = "I started in January 2021, and I still work there."
+    assert clean_date("still work there", said) == clean_date("now", said) == "Present"
+    assert clean_date("January 2021", said) == "January 2021"
+    assert clean_date("currently employed", "I left in 2020.") == ""  # the user never said it
+    assert has_term("I ran two A/B tests on product pages", "A/B Testing")
+
+
+def test_a_subject_alone_is_not_a_degree():
+    from app.agents.evidence import add_findings
+    from app.schemas import CandidateProfile, Findings
+
+    said = "I studied statistics at university. I hold a BSc in Economics. I took Fine Art at Leeds College."
+    found = [{"degree": "statistics"}, {"degree": "BSc in Economics"}, {"degree": "Fine Art", "institution": "Leeds College"}]
+    profile = CandidateProfile()
+    result = add_findings(profile, Findings(education=found), source_type="interview", location="Answer 1", text=said)
+    assert [d.degree for d in profile.education] == ["BSc in Economics", "Fine Art"] and result.dropped == ["statistics"]

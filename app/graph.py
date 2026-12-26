@@ -10,7 +10,7 @@ from app.agents.coach import InterviewCoach, OutreachWriter
 from app.agents.cover_letter import CoverLetterWriter
 from app.agents.cv_parser import CVParser
 from app.agents.fact_checker import FactChecker
-from app.agents.interview_policy import Interview, after_answer, choose_next, plan_build, plan_optimize
+from app.agents.interview_policy import Interview, after_answer, choose_next, close_named_gaps, plan_build, plan_optimize
 from app.agents.interviewer import Interviewer
 from app.agents.job_analyst import JobAnalyst
 from app.agents.writer import Writer
@@ -98,12 +98,14 @@ def build_graph(llm: LLMClient, settings: Settings, checkpointer, *, use_fact_ch
     # ------------------------------------------------------------ gathering facts
 
     async def job_analyst(state: CVState) -> dict:
+        """Read the job post. In Path B this runs at the same time as the CV Parser."""
         async with step(analyst.name) as timing:
             job = await analyst.analyze(state["job_text"])
         detail = f"{job.title or 'Job'}: {_count(len(job.must_have), 'must-have')}, {len(job.nice_to_have)} nice to have."
         return {"job": job.model_dump(), "events": _event(analyst.name, "Read the job description", detail, timing.latency_ms)}
 
     async def cv_parser(state: CVState) -> dict:
+        """Turn the uploaded CV into facts and warn about anything that could not be proven."""
         async with step(parser.name) as timing:
             profile, result = await parser.parse(state["cv_text"])
         profile.contact = Contact(**state["contact"])
@@ -160,6 +162,8 @@ def build_graph(llm: LLMClient, settings: Settings, checkpointer, *, use_fact_ch
                 quality, result = await interviewer.read_answer(interview.current, interview.question, text, interview.asked, profile)
             added, dropped, conflicts, latency = result.added, len(result.dropped), result.conflicts, timing.latency_ms
         if action != "finish":
+            if action == "answer" and quality == "no_experience" and not added:
+                close_named_gaps(interview, profile, text)
             after_answer(interview, profile, quality, added, conflicts, settings)
             shown = text if action == "answer" else "I don't have this"
             interview.transcript.append({"question": interview.question, "answer": shown})
@@ -176,6 +180,7 @@ def build_graph(llm: LLMClient, settings: Settings, checkpointer, *, use_fact_ch
     # ------------------------------------------------------------ writing and checking
 
     async def write_cv(state: CVState) -> dict:
+        """Write the first draft, or fix the lines that were rejected."""
         rejected = [Verdict(**v) for v in state["verdicts"] if not v["supported"]]
         previous = CVDraft(**state["draft"]) if rejected else None
         async with step(writer.name) as timing:
@@ -186,6 +191,7 @@ def build_graph(llm: LLMClient, settings: Settings, checkpointer, *, use_fact_ch
         return {"draft": draft.model_dump(), "rewrites": rewrites, "events": _event(writer.name, action, detail, timing.latency_ms)}
 
     async def fact_checker(state: CVState) -> dict:
+        """Check every claim and remember the approved ones, so a rewrite does not check them twice."""
         if not use_fact_checker:  # evaluation only: shows what happens without this agent
             return {"verdicts": [], "events": _event(checker.name, "Switched off for this test")}
         async with step(checker.name) as timing:

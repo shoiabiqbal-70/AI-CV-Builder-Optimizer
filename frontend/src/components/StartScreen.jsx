@@ -6,7 +6,7 @@ const FEATURES = [
   ['Interview coach', 'Likely questions for this job, with talking points from your real work.', ''],
   ['A score you can read', 'See which keywords the job asks for, which you have, and how each point adds up.', ''],
   ['LinkedIn and recruiter texts', 'A headline, an About section and a message, from the same checked facts.', ''],
-  ['Answer by voice', 'Talk instead of typing during the interview, in browsers that support it.', ''],
+  ['Edit any line', 'Change the wording yourself. You get a warning if a number or skill is not in your facts.', ''],
   ['Your details stay private', 'Your name, email, phone and photo are never sent to the AI model. Sessions expire after 24 hours.', 'wide'],
 ]
 const STEPS = [

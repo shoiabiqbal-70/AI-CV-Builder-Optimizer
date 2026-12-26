@@ -16,6 +16,7 @@ def summarize(rows: list[tuple]) -> dict:
         by_path.setdefault(row[1], []).append(row)
 
     def describe(group: list[tuple]) -> dict:
+        """Sum up one group of steps: times, tokens, cost and errors."""
         times = [r[3] for r in group]
         return {
             "steps": len(group),

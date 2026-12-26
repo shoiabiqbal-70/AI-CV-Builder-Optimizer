@@ -26,6 +26,7 @@ class Agent:
     tier = "fast"  # "fast" or "strong"; config.py turns this into a model name
 
     def __init__(self, llm: LLMClient):
+        """Keep the model client that every call goes through."""
         self.llm = llm
 
     async def ask(self, prompt: str, payload: dict, output: type[Model]) -> Model:
