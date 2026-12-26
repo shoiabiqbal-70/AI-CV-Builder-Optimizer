@@ -55,6 +55,7 @@ class HTTPLLMClient:
     """Client for any provider with an OpenAI-style chat endpoint (DeepSeek and Gemini both have one)."""
 
     def __init__(self, settings: Settings, *, provider: str = "", api_key: str = "", transport=None):
+        """Choose the provider and open one shared connection pool. Tests pass their own transport."""
         self.settings = settings
         self.provider = PROVIDERS[provider] if provider else settings.provider  # raises early if misspelled
         self.api_key = api_key or settings.llm_api_key

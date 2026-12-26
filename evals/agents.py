@@ -17,6 +17,7 @@ PROMPTS = Path(__file__).parent / "prompts"
 
 
 def _prompt(name: str) -> str:
+    """Read one of the evaluation's own prompts."""
     return (PROMPTS / f"{name}.v1.md").read_text(encoding="utf-8")
 
 
@@ -87,6 +88,7 @@ class BaselineCV(BaseModel):
         """Convert to the shared CV format, so both systems are measured by the same code."""
 
         def lines(texts: list[str]) -> list[CVLine]:
+            """Turn plain texts into CV lines."""
             return [CVLine(text=t) for t in texts]
 
         sections = [

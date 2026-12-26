@@ -23,6 +23,7 @@ def build_document(draft: CVDraft, profile: CandidateProfile, rejected: set[str]
     """Combine approved lines with employers, titles, dates and degrees from the profile."""
 
     def approved(lines: list[DraftLine]) -> list[CVLine]:
+        """Drop rejected, empty and repeated lines."""
         kept: dict[str, CVLine] = {}  # keyed by text, which also removes repeated lines
         for line in lines:
             if line.text.strip() and line.text not in rejected:

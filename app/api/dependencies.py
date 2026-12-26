@@ -5,8 +5,9 @@ from collections import defaultdict, deque
 from dataclasses import dataclass
 from typing import Annotated
 
-from fastapi import Depends, Header, Request
+from fastapi import Depends, Header, Path, Request
 
+from app.api.examples import SESSION_ID
 from app.errors import RateLimited
 from app.services.session_service import SessionService
 
@@ -15,6 +16,7 @@ class RateLimiter:
     """Allows a number of events per client in a sliding time window. Kept in memory, for one server."""
 
     def __init__(self, limit: int, seconds: int):
+        """Allow `limit` events in any `seconds` long window."""
         self.limit, self.seconds = limit, seconds
         self.events: dict[str, deque[float]] = defaultdict(deque)
 
@@ -45,7 +47,9 @@ class OpenSession:
 
 
 async def open_session(
-    session_id: str, service: Service, x_session_token: Annotated[str, Header(description="The token returned when the session was created.")] = ""
+    session_id: Annotated[str, Path(description="The id returned when the session was created.", examples=[SESSION_ID])],
+    service: Service,
+    x_session_token: Annotated[str, Header(description="The token returned when the session was created.")] = "",
 ) -> OpenSession:
     """Only the browser that created a session has its token, so users cannot read each other's CVs."""
     return OpenSession(session_id, await service.authorize(session_id, x_session_token))

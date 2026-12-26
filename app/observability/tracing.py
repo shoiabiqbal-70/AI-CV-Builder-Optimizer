@@ -92,6 +92,7 @@ class LangfuseExporter:
     """Sends steps to Langfuse with OpenTelemetry's JSON format, a plain HTTP request."""
 
     def __init__(self, settings: Settings):
+        """Read the Langfuse settings. Without them, nothing is sent."""
         self.enabled = bool(settings.langfuse_secret_key and settings.langfuse_project_id)
         self.url = settings.langfuse_base_url.rstrip("/") + "/api/public/otel/v1/traces"
         self.headers = {
@@ -107,6 +108,7 @@ class LangfuseExporter:
         now = time.time()
 
         def span(name: str, start: float, end: float, attributes: dict, parent: str = "", error: str = "") -> dict:
+            """Build one step in the OpenTelemetry format that Langfuse reads."""
             attributes = {"langfuse.session.id": trace.session_id, "langfuse.trace.name": f"cv-{trace.path}", **attributes}
             return {
                 "traceId": trace_id,

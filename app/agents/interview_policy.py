@@ -49,11 +49,13 @@ class Interview(BaseModel):
 
 
 def _dates_topic(profile: CandidateProfile, experience_id: str) -> Topic:
+    """A question about one job's missing dates."""
     job = next(e for e in profile.experiences if e.id == experience_id)
     return Topic(id=f"dates:{job.id}", kind="dates", label=f"{job.title} at {job.employer}", detail={"experience_id": job.id})
 
 
 def _jobs_without_dates(profile: CandidateProfile) -> list[str]:
+    """The ids of jobs that lack a start or an end."""
     return [e.id for e in profile.experiences if not e.start or not e.end]
 
 

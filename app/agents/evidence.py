@@ -135,6 +135,7 @@ def add_findings(profile: CandidateProfile, found: Findings, *, source_type: str
     evidence = f"{context}\n{text}"
 
     def source(item) -> Source:
+        """Say where an item came from, with its quote if the text really contains it."""
         quote = item.quote if contains_quote(text, item.quote) else ""
         return Source(type=source_type, location=item.section or location, quote=quote[:400])
 

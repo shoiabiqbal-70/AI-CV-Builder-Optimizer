@@ -107,10 +107,12 @@ def summarize(records: list[dict]) -> str:
     """Turn the raw records into Markdown tables."""
 
     def ratio(rows: list[dict], group: str, top: str, bottom: str) -> str:
+        """A percentage over all runs together."""
         total = sum(r[group][bottom] for r in rows)
         return f"{100 * sum(r[group][top] for r in rows) / total:.1f}%" if total else "–"
 
     def mean(values: list[float], spec: str) -> str:
+        """The average, or a dash when there is nothing to average."""
         return format(statistics.mean(values), spec) if values else "–"
 
     lines = []
@@ -122,6 +124,7 @@ def summarize(records: list[dict]) -> str:
         lines += [f"### {name}", "", "| Metric | " + " | ".join(CONFIGS[c] for c in rows) + " |", "|---|" + "---:|" * len(rows)]
 
         def add(label: str, measure, groups: dict[str, list[dict]] = rows) -> None:
+            """Add one table row. Failed runs are left out."""
             good = {c: [x for x in r if "error" not in x] for c, r in groups.items()}
             lines.append(f"| {label} | " + " | ".join(measure(good[c]) if good[c] else "–" for c in groups) + " |")
 
@@ -243,6 +246,7 @@ async def main() -> None:
         done = {}
 
     async def limited(case: Case, config: str) -> None:
+        """Run one case when a place is free, and save the result at once."""
         async with limit:
             done[config, case.id] = await run_case(case, config, llm, judge, settings, exporter)
             save_records(folder, list(done.values()))  # after every run, so a stop loses nothing

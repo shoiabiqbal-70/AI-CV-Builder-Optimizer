@@ -40,6 +40,7 @@ def to_json_resume(document: CVDocument, profile: CandidateProfile) -> str:
     """Follow the JSON Resume schema. Empty fields are left out."""
 
     def clean(value):
+        """Remove empty values at every level."""
         if isinstance(value, dict):
             return {k: c for k, v in value.items() if (c := clean(v)) not in ("", [], {}, None)}
         return [clean(v) for v in value] if isinstance(value, list) else value
@@ -47,9 +48,11 @@ def to_json_resume(document: CVDocument, profile: CandidateProfile) -> str:
     contact, sections = document.contact, {s.name: s for s in document.sections}
 
     def lines(name: str) -> list[str]:
+        """The text lines of one section."""
         return [line.text for line in sections[name].lines] if name in sections else []
 
     def entries(name: str) -> list:
+        """The jobs, degrees or certificates of one section."""
         return sections[name].entries if name in sections else []
 
     # The printed entry holds the checked bullets; the profile holds the dates one by one.

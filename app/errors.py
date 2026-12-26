@@ -8,6 +8,7 @@ class AppError(Exception):
     code = "internal_error"
 
     def __init__(self, message: str, *, code: str | None = None):
+        """Keep the message, and use a more exact code if one is given."""
         super().__init__(message)
         self.message = message
         if code:
