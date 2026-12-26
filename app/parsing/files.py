@@ -22,7 +22,19 @@ class ExtractedText(BaseModel):
     hidden_text_removed: bool = False
 
 
-def detect_type(content: bytes, allow_text: bool) -> str:
+def _decode(content: bytes) -> str | None:
+    """Return the text of a TXT or MD file, or None if this is not plain text."""
+    if content.lstrip()[:20].lower().startswith((b"{\\rtf", b"<!doctype html", b"<html")):
+        return None  # these are text inside, but full of formatting codes
+    try:
+        # Windows Notepad can save as UTF-16. "utf-8-sig" also drops the invisible mark some editors put first.
+        text = content.decode("utf-16" if content.startswith((b"\xff\xfe", b"\xfe\xff")) else "utf-8-sig")
+    except UnicodeDecodeError:
+        return None
+    return None if "\x00" in text else text
+
+
+def detect_type(content: bytes) -> str:
     """Find the real file type from its first bytes. The file name and MIME type can lie."""
     if content.startswith(b"%PDF-"):
         return "pdf"
@@ -32,37 +44,31 @@ def detect_type(content: bytes, allow_text: bool) -> str:
                 return "docx"
         except zipfile.BadZipFile:
             pass
-    if allow_text:
-        try:
-            content.decode("utf-8")
-            if b"\x00" not in content:
-                return "text"
-        except UnicodeDecodeError:
-            pass
-    kinds = "PDF, DOCX, TXT or MD" if allow_text else "PDF or DOCX"
-    raise UnsupportedFile(f"This file type is not supported. Upload a {kinds} file.")
+    if _decode(content) is not None:
+        return "text"
+    raise UnsupportedFile("This file type is not supported. Upload a PDF, DOCX, TXT or MD file. Save text files as UTF-8.")
 
 
-def extract_text(content: bytes, settings: Settings, *, allow_text: bool = False) -> ExtractedText:
+def extract_text(content: bytes, settings: Settings) -> ExtractedText:
     """Check an upload and return its text, or raise the error the API should show."""
     if len(content) > settings.max_upload_bytes:
         raise FileTooLarge(f"The file is over {settings.max_upload_bytes // (1024 * 1024)} MB.")
     if not content:
         raise BadInput("The file is empty.", code="empty_file")
-    kind = detect_type(content, allow_text)
+    kind = detect_type(content)
     try:
         if kind == "pdf":
             result = _read_pdf(content, settings)
         elif kind == "docx":
             result = _read_docx(content)
         else:
-            result = ExtractedText(text=content.decode("utf-8"))
+            result = _read_text(content, settings)
     except BadInput:
         raise  # already a clear message
     except Exception as error:  # damaged or password-protected files fail in many different ways
         raise BadInput("The file could not be opened. It may be damaged or password-protected.", code="unreadable_file") from error
     if len(result.text.strip()) < settings.min_extracted_chars:
-        raise BadInput("No readable text was found. A scanned CV is a picture: upload a text PDF or DOCX.", code="no_text")
+        raise BadInput("No readable text was found. A scanned CV is a picture: upload a file with real text.", code="no_text")
     return result
 
 
@@ -162,3 +168,24 @@ def _read_docx(content: bytes) -> ExtractedText:
     text = re.sub(r"\n{3,}", "\n\n", "\n".join(parts))
     pages = max(1, round(len(text.split()) / 500))  # DOCX stores no page count, so this is an estimate
     return ExtractedText(text=text, pages=pages, has_tables=bool(document.tables), hidden_text_removed=hidden)
+
+
+# ---------------------------------------------------------------- TXT and MD
+
+_COMMENT = re.compile(r"<!--.*?(?:-->|\Z)", re.DOTALL)  # a reader of the finished page never sees these
+
+
+def _read_text(content: bytes, settings: Settings) -> ExtractedText:
+    """Read plain text and take out the Markdown signs, so "**Python**" becomes "Python"."""
+    text, comments = _COMMENT.subn("", _decode(content) or "")
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    text = re.sub(r"^[ \t]*(?:[-*_=][ \t]*){3,}$", "", text, flags=re.MULTILINE)  # lines drawn with --- or ***
+    text = re.sub(r"^[ \t]*#{1,6}[ \t]+(.*?)[ \t]*#*$", r"\1", text, flags=re.MULTILINE)  # headings
+    text = re.sub(r"^([ \t]*)[*+][ \t]+", r"\1- ", text, flags=re.MULTILINE)  # one sign for every bullet
+    text = re.sub(r"!?\[([^\]\n]*)\]\(([^)\s]*)[^)\n]*\)", r"\1 \2", text)  # links: keep the words and the address
+    text = re.sub(r"(\*\*\*|\*\*|\*|__|`)(?=\S)([^\n]*?\S)\1", r"\2", text)  # bold, italic and code
+    text = re.sub(r"\n{3,}", "\n\n", text).strip()
+    pages = max(1, round(len(text.split()) / 500), round(len(text) / 4000))  # a text file has no pages, so this is an estimate
+    if pages > settings.max_cv_pages:
+        raise BadInput(f"The file has more than {settings.max_cv_pages} pages of text.", code="too_many_pages")
+    return ExtractedText(text=text, pages=pages, hidden_text_removed=bool(comments))

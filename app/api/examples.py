@@ -10,7 +10,7 @@ ERRORS = {
     404: {"code": "not_found", "message": "This session does not exist."},
     409: {"code": "wrong_stage", "message": "Finish the interview before generating the CV."},
     413: {"code": "file_too_large", "message": "The file is over 5 MB."},
-    415: {"code": "unsupported_file", "message": "Please upload a PDF or DOCX file."},
+    415: {"code": "unsupported_file", "message": "This file type is not supported. Upload a PDF, DOCX, TXT or MD file. Save text files as UTF-8."},
     422: {"code": "invalid_request", "message": "action: Input should be 'answer', 'no_experience' or 'finish'"},
     429: {"code": "rate_limited", "message": "Too many requests. Please wait a minute and try again."},
     503: {"code": "ai_unavailable", "message": "The AI model is not responding. Your progress is saved, so please try again."},

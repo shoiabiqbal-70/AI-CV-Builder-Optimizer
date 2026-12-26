@@ -69,7 +69,8 @@ def test_413_file_too_large(flow):
 
 def test_415_type_is_read_from_the_content_not_the_name(flow):
     assert_error(flow.start(cv=b"\x89PNG\r\n\x1a\n" + b"0" * 500, name="cv.pdf"), 415, "unsupported_file")
-    assert_error(flow.start(cv=b"just some text " * 50, name="cv.docx"), 415, "unsupported_file")
+    assert_error(flow.start(cv=b"{\\rtf1 just some text " * 50, name="cv.txt"), 415, "unsupported_file")
+    assert_error(flow.start(cv="Résumé with old Windows letters ".encode("cp1252") * 50, name="cv.txt"), 415, "unsupported_file")
 
 
 def test_422_invalid_data(flow):

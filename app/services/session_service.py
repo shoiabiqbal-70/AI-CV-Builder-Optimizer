@@ -117,7 +117,7 @@ class SessionService:
         await self.delete_expired()
         warnings = []
         if job_file is not None:
-            job_text = extract_text(job_file, self.settings, allow_text=True).text
+            job_text = extract_text(job_file, self.settings).text
         job_text = check_job_text(job_text, self.settings)
         if remove_injection_lines(job_text)[1]:
             warnings.append("The job description contained text that tried to give the AI orders. We ignored it.")

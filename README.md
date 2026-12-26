@@ -6,7 +6,7 @@
 **Live service:** <https://proovita.onrender.com> (free server: the first visit can take about a minute while it wakes up)
 
 - **Build from scratch (Path A):** paste a job description, answer up to 12 questions, check the facts, download the CV.
-- **Improve a CV (Path B):** upload a CV and a job description, see the gaps, answer up to 5 questions, and get a new CV with a change log and the ATS score before and after.
+- **Improve a CV (Path B):** upload a CV (PDF, DOCX, TXT or MD) and a job description, see the gaps, answer up to 5 questions, and get a new CV with a change log and the ATS score before and after.
 
 ## How it works
 
@@ -126,7 +126,7 @@ app/
   guardrails.py      input, output and privacy checks      text_match.py  exact matching of skills and numbers
   api/               routes, session token, rate limits    services/      logic between routes and graph
   agents/            one module per agent                  prompts/       one versioned file per prompt
-  parsing/           PDF and DOCX reading                  rendering/     PDF and DOCX writing
+  parsing/           PDF, DOCX, TXT, MD reading            rendering/     PDF and DOCX writing
   scoring/           ATS score, match level, change log    storage/       database and saved state
   llm/               the AI client and the fake model      observability/ tracing and metrics
 frontend/            React page
