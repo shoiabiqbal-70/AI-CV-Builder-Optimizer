@@ -7,4 +7,10 @@ line-length = 170
 [tool.ruff.lint]
 # Allowed on purpose: broad "except" where one failure must not stop the rest, local times in
 # evaluation reports, typographic dashes in CV text, and small helpers defined inside a loop.
-ignore = ["BLE001", "DTZ005", "RUF001", "B023"]
+# "Any" is allowed where Pydantic hands us raw data before checking it.
+ignore = ["BLE001", "DTZ005", "RUF001", "B023", "ANN401"]
+extend-select = ["ANN"]  # every function needs type hints
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["ANN"]  # test functions only receive fixtures
+"notebooks/*" = ["ANN"]

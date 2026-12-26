@@ -3,7 +3,9 @@
 import operator
 from typing import Annotated, TypedDict
 
+from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import END, START, StateGraph
+from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import interrupt
 
 from app.agents.coach import InterviewCoach, OutreachWriter
@@ -68,7 +70,7 @@ def _count(number: int, noun: str) -> str:
     return f"{number} {noun}" if number == 1 else f"{number} {noun}s"
 
 
-def build_graph(llm: LLMClient, settings: Settings, checkpointer, *, use_fact_checker: bool = True):
+def build_graph(llm: LLMClient, settings: Settings, checkpointer: BaseCheckpointSaver, *, use_fact_checker: bool = True) -> CompiledStateGraph:
     """Connect the agents. use_fact_checker=False exists only for the evaluation's comparison."""
     analyst, parser, interviewer = JobAnalyst(llm), CVParser(llm), Interviewer(llm)
     writer, checker, letter_writer = Writer(llm), FactChecker(llm), CoverLetterWriter(llm)

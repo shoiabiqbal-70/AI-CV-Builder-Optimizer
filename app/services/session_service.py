@@ -6,7 +6,8 @@ import hmac
 import secrets
 from collections import defaultdict
 
-from langgraph.types import Command
+from langgraph.checkpoint.base import BaseCheckpointSaver
+from langgraph.types import Command, StateSnapshot
 
 from app.agents.fact_checker import FactChecker
 from app.agents.interview_policy import Interview
@@ -59,7 +60,7 @@ def _hash(token: str) -> str:
 class SessionService:
     """Creates sessions, moves them forward and reads their results."""
 
-    def __init__(self, settings: Settings, llm: LLMClient, store: Store, checkpointer):
+    def __init__(self, settings: Settings, llm: LLMClient, store: Store, checkpointer: BaseCheckpointSaver) -> None:
         """Connect the graph, the storage and the tracing."""
         self.settings, self.llm, self.store, self.checkpointer = settings, llm, store, checkpointer
         self.graph = build_graph(llm, settings, checkpointer)
@@ -79,12 +80,12 @@ class SessionService:
         await self.store.add_steps(trace)
         await self.exporter.send(trace)
 
-    async def _advance(self, session_id: str, path: str, graph_input) -> None:
+    async def _advance(self, session_id: str, path: str, graph_input: dict | Command) -> None:
         """Run the graph until it pauses or ends."""
         async with start_trace(session_id, path, self._save_trace):
             await self.graph.ainvoke(graph_input, self._config(session_id))
 
-    async def _snapshot(self, session_id: str):
+    async def _snapshot(self, session_id: str) -> StateSnapshot:
         """Read the saved state. `next` names the node the graph is waiting to run."""
         return await self.graph.aget_state(self._config(session_id))
 
@@ -102,7 +103,7 @@ class SessionService:
         return self.locks[session_id]
 
     @staticmethod
-    def _stage(snapshot) -> str:
+    def _stage(snapshot: StateSnapshot) -> str:
         """Turn the next node into the screen the user should see."""
         waiting = snapshot.next[0] if snapshot.next else ""
         if waiting in _WORKING_ON_CV:

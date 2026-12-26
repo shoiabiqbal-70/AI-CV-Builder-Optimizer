@@ -9,7 +9,7 @@ from app.agents.base import load_prompt
 from app.config import Settings
 from app.llm.client import LLMClient
 from app.observability.tracing import step
-from app.schemas import Contact, CVDocument, CVEntry, CVLine, CVSection, JobProfile, VerdictList
+from app.schemas import ATSReport, Contact, CVDocument, CVEntry, CVLine, CVSection, JobProfile, VerdictList
 from app.scoring.ats import score_cv
 from evals.cases import Case
 
@@ -147,6 +147,6 @@ async def run_baseline(llm: LLMClient, judge_llm: LLMClient, case: Case, cv_text
     return cv.to_document(), transcript
 
 
-def gold_score(document: CVDocument, job: JobProfile, pages: int):
+def gold_score(document: CVDocument, job: JobProfile, pages: int) -> ATSReport:
     """Score any CV against the hand-labelled requirements."""
     return score_cv(document.plain_text(), job, pages=pages, has_contact=True, simple_layout=True)

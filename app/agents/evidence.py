@@ -8,7 +8,7 @@ import re
 from dataclasses import dataclass, field
 
 from app.guardrails import output_problem
-from app.schemas import CandidateProfile, Certification, Education, Experience, Fact, Findings, Source
+from app.schemas import CandidateProfile, Certification, Education, Experience, Fact, Findings, FoundCertification, FoundEducation, FoundExperience, FoundFact, Source
 from app.text_match import contains_quote, contains_words, has_term, missing_numbers, normalize, squeeze
 
 _PRESENT = {"present", "current", "currently", "now", "today", "ongoing", "still", "date"}
@@ -76,7 +76,7 @@ def _job_starts(profile: CandidateProfile, text: str) -> dict[str, int]:
     return starts
 
 
-def _owner(profile: CandidateProfile, item, text: str, starts: dict[str, int]) -> str:
+def _owner(profile: CandidateProfile, item: FoundFact, text: str, starts: dict[str, int]) -> str:
     """The id of the job a fact belongs to, or "" if that is unclear. It never guesses between two jobs."""
     jobs = _jobs_at(profile, item.employer)
     if len(jobs) < 2:
@@ -134,7 +134,7 @@ def add_findings(profile: CandidateProfile, found: Findings, *, source_type: str
     result = Added()
     evidence = f"{context}\n{text}"
 
-    def source(item) -> Source:
+    def source(item: FoundExperience | FoundEducation | FoundCertification | FoundFact) -> Source:
         """Say where an item came from, with its quote if the text really contains it."""
         quote = item.quote if contains_quote(text, item.quote) else ""
         return Source(type=source_type, location=item.section or location, quote=quote[:400])

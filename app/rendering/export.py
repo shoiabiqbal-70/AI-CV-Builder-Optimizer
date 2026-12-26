@@ -2,6 +2,7 @@
 
 import json
 import re
+from typing import Any
 
 from app.schemas import CandidateProfile, CVDocument
 
@@ -39,7 +40,7 @@ def iso_date(text: str) -> str:
 def to_json_resume(document: CVDocument, profile: CandidateProfile) -> str:
     """Follow the JSON Resume schema. Empty fields are left out."""
 
-    def clean(value):
+    def clean(value: Any) -> Any:
         """Remove empty values at every level."""
         if isinstance(value, dict):
             return {k: c for k, v in value.items() if (c := clean(v)) not in ("", [], {}, None)}

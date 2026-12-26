@@ -1,6 +1,6 @@
 """Pydantic models: what agents exchange, what the graph stores, and what the API returns."""
 
-from typing import Literal, get_args
+from typing import Any, Literal, get_args
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -12,7 +12,7 @@ class AgentOutput(BaseModel):
 
     @model_validator(mode="before")
     @classmethod
-    def drop_nulls(cls, data):
+    def drop_nulls(cls, data: Any) -> Any:
         """Models often send null for "nothing". Leaving the key out lets the default apply."""
         return {k: v for k, v in data.items() if v is not None} if isinstance(data, dict) else data
 
@@ -28,7 +28,7 @@ class Skill(AgentOutput):
 
     @model_validator(mode="before")
     @classmethod
-    def accept_plain_text(cls, data):
+    def accept_plain_text(cls, data: Any) -> Any:
         """Accept "Python" as well as {"name": "Python"}."""
         return {"name": data} if isinstance(data, str) else data
 
@@ -208,7 +208,7 @@ class FoundFact(AgentOutput):
 
     @field_validator("kind", mode="before")
     @classmethod
-    def unknown_kind_is_other(cls, kind):
+    def unknown_kind_is_other(cls, kind: Any) -> str:
         """A new label such as "tool" should not lose the whole CV."""
         return kind if kind in get_args(FactKind) else "other"
 
@@ -281,7 +281,7 @@ class CVDraft(AgentOutput):
 
     @field_validator("section_order", mode="before")
     @classmethod
-    def known_sections_only(cls, names):
+    def known_sections_only(cls, names: Any) -> Any:
         """Ignore section names that the template does not have."""
         return [n for n in names if n in DEFAULT_ORDER] if isinstance(names, list) else names
 
@@ -320,7 +320,7 @@ class PrepDraft(AgentOutput):
 
     @field_validator("kind", mode="before")
     @classmethod
-    def unknown_kind_is_technical(cls, kind):
+    def unknown_kind_is_technical(cls, kind: Any) -> str:
         """A new label should not lose the question."""
         return kind if kind in ("technical", "behavioural", "motivation", "gap") else "technical"
 

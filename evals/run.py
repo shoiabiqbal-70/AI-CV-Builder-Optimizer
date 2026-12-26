@@ -11,6 +11,7 @@ import csv
 import json
 import statistics
 import time
+from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
 
@@ -23,7 +24,7 @@ from app.guardrails import mask_contacts, remove_injection_lines
 from app.llm.client import HTTPLLMClient, LLMClient
 from app.observability.metrics import percentile
 from app.observability.tracing import LangfuseExporter, start_trace
-from app.parsing.files import extract_text
+from app.parsing.files import ExtractedText, extract_text
 from app.rendering.docx import render_docx
 from app.rendering.pdf import count_pages, render_pdf
 from app.schemas import CandidateProfile, Contact, CVDocument
@@ -43,7 +44,7 @@ CONFIGS = {
 START, END = "<!-- results:start -->", "<!-- results:end -->"
 
 
-async def run_multi_agent(case: Case, llm: LLMClient, user_llm: LLMClient, settings: Settings, cv, use_checker: bool) -> tuple:
+async def run_multi_agent(case: Case, llm: LLMClient, user_llm: LLMClient, settings: Settings, cv: ExtractedText | None, use_checker: bool) -> tuple:
     """Drive the real graph exactly as the API does, with the simulated candidate as the user."""
     graph = build_graph(llm, settings, InMemorySaver(), use_fact_checker=use_checker)
     config = {"configurable": {"thread_id": case.id}, "recursion_limit": 60}
@@ -123,7 +124,7 @@ def summarize(records: list[dict]) -> str:
             continue
         lines += [f"### {name}", "", "| Metric | " + " | ".join(CONFIGS[c] for c in rows) + " |", "|---|" + "---:|" * len(rows)]
 
-        def add(label: str, measure, groups: dict[str, list[dict]] = rows) -> None:
+        def add(label: str, measure: Callable[[list[dict]], str], groups: dict[str, list[dict]] = rows) -> None:
             """Add one table row. Failed runs are left out."""
             good = {c: [x for x in r if "error" not in x] for c, r in groups.items()}
             lines.append(f"| {label} | " + " | ".join(measure(good[c]) if good[c] else "–" for c in groups) + " |")

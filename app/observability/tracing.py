@@ -1,9 +1,11 @@
 """Records every agent step: time, tokens, cost and errors. CV text is never recorded."""
 
+import asyncio
 import json
 import logging
 import secrets
 import time
+from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
@@ -44,7 +46,7 @@ _step: ContextVar[Step | None] = ContextVar("step", default=None)
 
 
 @asynccontextmanager
-async def start_trace(session_id: str, path: str, on_finish=None):
+async def start_trace(session_id: str, path: str, on_finish: Callable[[Trace], Awaitable[None]] | None = None) -> AsyncIterator[Trace]:
     """Collect the steps that run inside this block, then hand them to on_finish."""
     trace = Trace(session_id, path)
     token = _trace.set(trace)
@@ -60,7 +62,7 @@ async def start_trace(session_id: str, path: str, on_finish=None):
 
 
 @asynccontextmanager
-async def step(agent: str):
+async def step(agent: str) -> AsyncIterator[Step]:
     """Time one agent step and attach it to the current trace."""
     current = Step(agent)
     token = _step.set(current)
@@ -91,9 +93,11 @@ def record_usage(model: str, input_tokens: int, output_tokens: int) -> None:
 class LangfuseExporter:
     """Sends steps to Langfuse with OpenTelemetry's JSON format, a plain HTTP request."""
 
-    def __init__(self, settings: Settings):
-        """Read the Langfuse settings. Without them, nothing is sent."""
-        self.enabled = bool(settings.langfuse_secret_key and settings.langfuse_project_id)
+    def __init__(self, settings: Settings, transport: httpx.AsyncBaseTransport | None = None) -> None:
+        """Read the Langfuse settings. Without them, nothing is sent. Tests pass their own transport."""
+        self.settings, self.transport = settings, transport
+        has_keys = bool(settings.langfuse_secret_key and settings.langfuse_project_id)
+        self.enabled = has_keys and settings.llm_provider != "fake"  # practice runs would fill the dashboard with numbers that mean nothing
         self.url = settings.langfuse_base_url.rstrip("/") + "/api/public/otel/v1/traces"
         self.headers = {
             "Authorization": f"Bearer {settings.langfuse_secret_key}",
@@ -136,7 +140,19 @@ class LangfuseExporter:
 
     async def send(self, trace: Trace) -> None:
         """Send one trace. Does nothing until the Langfuse keys are set."""
-        if self.enabled and trace.steps:
-            async with httpx.AsyncClient(timeout=10) as http:
-                response = await http.post(self.url, headers=self.headers, json=self.build_payload(trace))
-                response.raise_for_status()
+        if not self.enabled or not trace.steps:
+            return
+        payload = self.build_payload(trace)  # built once: the same ids stop a repeat from counting twice
+        async with httpx.AsyncClient(timeout=self.settings.langfuse_timeout_seconds, transport=self.transport) as http:
+            for attempts_left in range(self.settings.langfuse_max_retries, -1, -1):
+                try:
+                    response = await http.post(self.url, headers=self.headers, json=payload)
+                except httpx.TransportError:  # includes timeouts
+                    if not attempts_left:
+                        raise
+                else:
+                    busy = response.status_code == 429 or response.status_code >= 500
+                    if not busy or not attempts_left:  # a wrong key will not fix itself, so it is not repeated
+                        response.raise_for_status()
+                        return
+                await asyncio.sleep(0.5)

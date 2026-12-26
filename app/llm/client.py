@@ -54,7 +54,7 @@ def wanted_wait(response: httpx.Response) -> float:
 class HTTPLLMClient:
     """Client for any provider with an OpenAI-style chat endpoint (DeepSeek and Gemini both have one)."""
 
-    def __init__(self, settings: Settings, *, provider: str = "", api_key: str = "", transport=None):
+    def __init__(self, settings: Settings, *, provider: str = "", api_key: str = "", transport: httpx.AsyncBaseTransport | None = None) -> None:
         """Choose the provider and open one shared connection pool. Tests pass their own transport."""
         self.settings = settings
         self.provider = PROVIDERS[provider] if provider else settings.provider  # raises early if misspelled

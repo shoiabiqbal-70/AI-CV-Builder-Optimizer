@@ -10,6 +10,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
 from reportlab.pdfbase.pdfmetrics import stringWidth
+from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import BaseDocTemplate, CondPageBreak, Flowable, Frame, FrameBreak, Image, KeepTogether, NextPageTemplate, PageTemplate, Paragraph, Spacer, Table
 
 from app.parsing.photo import PHOTO_MM
@@ -37,7 +38,7 @@ def _tint(color: Color, strength: float) -> Color:
     return Color(*(1 - strength * (1 - part) for part in (color.red, color.green, color.blue)))
 
 
-def _plain_table(rows: list, widths: list[float], *rules) -> Table:
+def _plain_table(rows: list, widths: list[float], *rules: tuple) -> Table:
     """An invisible table without padding, used only to put things side by side."""
     zero = [(f"{side}PADDING", (0, 0), (-1, -1), 0) for side in ("LEFT", "RIGHT", "TOP", "BOTTOM")]
     return Table(rows, colWidths=widths, style=[*zero, ("VALIGN", (0, 0), (-1, -1), "TOP"), *rules])
@@ -46,7 +47,7 @@ def _plain_table(rows: list, widths: list[float], *rules) -> Table:
 class Heading(Flowable):
     """A section heading with the decoration its template asks for."""
 
-    def __init__(self, text: str, kind: str, font: str, size: float, color: Color, line: Color):
+    def __init__(self, text: str, kind: str, font: str, size: float, color: Color, line: Color) -> None:
         """Keep the text and style of one section heading."""
         super().__init__()
         self.text, self.kind, self.font, self.size, self.color, self.line = text, kind, font, size, color, line
@@ -94,7 +95,7 @@ class Heading(Flowable):
 class Banner(Flowable):
     """The page header on a colored background that reaches the edges of the page."""
 
-    def __init__(self, inner: Flowable, color: Color):
+    def __init__(self, inner: Flowable, color: Color) -> None:
         """Keep the header content and its background color."""
         super().__init__()
         self.inner, self.color, self.spaceAfter = inner, color, 5 * mm
@@ -114,7 +115,7 @@ class Banner(Flowable):
 class Dot(Flowable):
     """The marker on the line of the timeline layout. It takes up no space."""
 
-    def __init__(self, color: Color, offset: float, size: float):
+    def __init__(self, color: Color, offset: float, size: float) -> None:
         """Keep the color, the distance from the text and the size."""
         super().__init__()
         self.color, self.offset, self.size = color, offset, size
@@ -133,7 +134,7 @@ class Dot(Flowable):
 class _Builder:
     """Lays out one CV in one design at one text size."""
 
-    def __init__(self, document: CVDocument, look: Template, photo: bytes | None, scale: float):
+    def __init__(self, document: CVDocument, look: Template, photo: bytes | None, scale: float) -> None:
         """Prepare the fonts, colors and section order of the design."""
         self.contact, self.look, self.photo, self.scale = document.contact, look, photo, scale
         rank = {name: n for n, name in enumerate(look.order)}
@@ -358,7 +359,7 @@ class _Builder:
             main_x = PANEL + 9 * mm if on_left else 14 * mm
             main_width = PAGE_WIDTH - PANEL - 9 * mm - 14 * mm
 
-            def paint(canvas, _) -> None:
+            def paint(canvas: Canvas, _: BaseDocTemplate) -> None:
                 """Draw the colored side panel behind every page."""
                 canvas.setFillColor(HexColor(self.look.panel))
                 canvas.rect(panel_x, 0, PANEL, PAGE_HEIGHT, stroke=0, fill=1)

@@ -10,6 +10,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements-dev.txt
+      - name: Check style, unused code and type hints
+        run: ruff check .
       - run: python -m pytest -v
       - name: Dry run of the evaluation
         run: python -m evals.run

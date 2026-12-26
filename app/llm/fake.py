@@ -29,7 +29,7 @@ _HEADINGS = {
 class FakeLLM:
     """Answers each request type with simple rules instead of a model."""
 
-    def __init__(self, plant_fabrication: bool = False):
+    def __init__(self, plant_fabrication: bool = False) -> None:
         """Set plant_fabrication to test that the Fact-Checker finds a lie."""
         self.plant_fabrication = plant_fabrication  # adds one false bullet to the first draft
         self.calls: list[str] = []  # lets tests check which agents ran

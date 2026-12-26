@@ -94,6 +94,8 @@ Agents call no tools. This is deliberate: an agent without tools cannot be trick
 | Writer and Fact-Checker | 2 rewrites | `after_check()` |
 | Invalid model output | 1 repair | `HTTPLLMClient.complete()` |
 | Network failures | 2 retries, 120 seconds each. A used-up daily limit stops at once | `HTTPLLMClient._call()` |
+| Database connection | 2 retries, 10 seconds each. A query is stopped after 15 seconds | `Store._connect_postgres()` |
+| Sending a trace to Langfuse | 1 retry, 5 seconds each, then it is dropped | `LangfuseExporter.send()` |
 
 The review screen can be saved many times, but each save needs a click, so it cannot run by itself.
 
@@ -121,6 +123,7 @@ The review screen can be saved many times, but each save needs a click, so it ca
 
 - **Two columns:** word positions are used to find an empty strip near the middle. The left column is then read before the right one. A full-width header above the columns is read first.
 - **Tables:** the cells of each DOCX row are joined with " | ". PDF tables come out as lines.
+- **TXT and Markdown:** formatting signs and hidden comments are removed. The length in pages is an estimate.
 - **Scanned files:** fewer than 150 characters of text means a picture, so the file is refused with advice. OCR was rejected: it is heavy for a free server, and a misread date would become a false fact.
 - **Hidden text:** white or tiny characters are ignored, because they are the usual way to hide instructions.
 - **Real type:** decided by the first bytes, not by the name.
@@ -252,7 +255,8 @@ Each agent step records time, tokens, cost and error type. `/metrics` and the Mo
 |---|---|---|
 | Unit | Matching, scoring, evidence, AI client with scripted replies | pytest |
 | Fact-Checker | Nine kinds of planted lies, and a Writer that lies every time | pytest |
-| API | Both paths, every status code, restart, timeout, two sessions | pytest with FastAPI's test client |
+| API | Both paths, every status code, restart, timeout, five users at once | pytest with FastAPI's test client |
+| Outside services | Retries and time limits of the database and Langfuse | pytest with a replaced network |
 | Evaluation code | Known fabrications must be counted | pytest |
 | Real quality | 15 cases with the real model | `evals/` |
 

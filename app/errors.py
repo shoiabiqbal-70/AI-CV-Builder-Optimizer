@@ -7,7 +7,7 @@ class AppError(Exception):
     status = 500
     code = "internal_error"
 
-    def __init__(self, message: str, *, code: str | None = None):
+    def __init__(self, message: str, *, code: str | None = None) -> None:
         """Keep the message, and use a more exact code if one is given."""
         super().__init__(message)
         self.message = message
@@ -52,6 +52,6 @@ class RateLimited(AppError):
 
 
 class ServiceUnavailable(AppError):
-    """503: the AI provider is down, too slow, or returned unusable output."""
+    """503: the AI provider or the database is down or too slow, or the AI returned unusable output."""
 
     status, code = 503, "ai_unavailable"

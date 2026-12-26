@@ -38,7 +38,7 @@ def errors(*codes: int) -> dict:
     }
 
 
-def shows(example, status: int = 200) -> dict:
+def shows(example: dict | list, status: int = 200) -> dict:
     """Add an example of a successful JSON response to the API documentation."""
     return {status: {"content": {"application/json": {"example": example}}}}
 
