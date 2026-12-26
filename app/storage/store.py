@@ -5,12 +5,20 @@ photo is: in the checkpointer it would be copied again at every step.
 """
 
 import asyncio
+import logging
 import sqlite3
 import time
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from app.config import Settings
+from app.errors import ServiceUnavailable
 from app.observability.tracing import Trace
+
+if TYPE_CHECKING:
+    import psycopg
+
+log = logging.getLogger("cv_builder")
 
 _TABLES = [
     "CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, token_hash TEXT NOT NULL, path TEXT NOT NULL, expires_at DOUBLE PRECISION NOT NULL)",
@@ -24,18 +32,32 @@ _TABLES = [
 class Store:
     """Runs short SQL statements in a worker thread, so they never block other requests."""
 
-    def __init__(self, settings: Settings):
+    def __init__(self, settings: Settings) -> None:
         """Use Postgres when a database address is set, and a local SQLite file otherwise."""
-        self.url, self.path = settings.database_url, settings.sqlite_path
+        self.settings, self.url, self.path = settings, settings.database_url, settings.sqlite_path
 
-    def _connect(self):
+    def _connect(self) -> "sqlite3.Connection | psycopg.Connection":
         """Open a new connection. Neon closes idle ones, so keeping one open would fail later."""
         if self.url:
-            import psycopg  # only needed online
-
-            return psycopg.connect(self.url)
+            return self._connect_postgres()
         Path(self.path).parent.mkdir(parents=True, exist_ok=True)
         return sqlite3.connect(self.path, timeout=10)
+
+    def _connect_postgres(self) -> "psycopg.Connection":
+        """Connect with a time limit and try again if it fails. Nothing has run yet, so repeating is safe."""
+        import psycopg  # only needed online
+
+        for attempt in range(self.settings.database_max_retries + 1):
+            if attempt:
+                time.sleep(attempt)  # 1 second, then 2. This runs in a worker thread, so nobody else waits.
+            try:
+                connection = psycopg.connect(self.url, connect_timeout=self.settings.database_connect_timeout_seconds)
+                # The number comes from our own settings, never from a user. Postgres allows no parameter here.
+                connection.execute(f"SET LOCAL statement_timeout = '{self.settings.database_query_timeout_seconds:d}s'")
+                return connection
+            except psycopg.OperationalError as error:
+                log.warning("database connection failed: %s", type(error).__name__)  # the message could name the server
+        raise ServiceUnavailable("The database is not answering. Your progress is saved, so please try again.", code="storage_unavailable")
 
     def _run(self, statements: list[tuple[str, tuple]]) -> list[tuple]:
         """Run statements in one transaction and return the rows of the last one."""

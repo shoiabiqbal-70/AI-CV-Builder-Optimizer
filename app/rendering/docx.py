@@ -3,17 +3,23 @@
 import io
 
 from docx import Document
+from docx.document import Document as WordDocument
 from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT, WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
+from docx.oxml.xmlchemy import BaseOxmlElement
 from docx.shared import Mm, Pt, RGBColor
+from docx.styles.style import ParagraphStyle
+from docx.table import Table, _Cell
+from docx.text.paragraph import Paragraph
 
 from app.parsing.photo import PHOTO_MM
 from app.rendering.pdf import is_dark
 from app.rendering.templates import TEMPLATES, Template, recolor
 from app.schemas import CVDocument, CVEntry, CVSection
 
+Place = WordDocument | _Cell  # text goes straight on the page, or into a table cell
 _FONTS = {"serif": "Georgia", "sans": "Arial", "book": "Times New Roman", "humanist": "Calibri"}
 _BLACK, _WHITE = RGBColor(0, 0, 0), RGBColor(255, 255, 255)
 _WIDTH = 174  # text width in millimetres: A4 without the 18 mm margins
@@ -35,7 +41,7 @@ def _tint(color: str, strength: float) -> str:
     return "".join(f"{round(255 - strength * (255 - part)):02X}" for part in _rgb(color))
 
 
-def _set_font(style, name: str, size: float, color: RGBColor) -> None:
+def _set_font(style: ParagraphStyle, name: str, size: float, color: RGBColor) -> None:
     """Set a style's font. Word headings ignore the simple setting unless the theme font is replaced too."""
     style.font.name, style.font.size, style.font.color.rgb = name, Pt(size), color
     fonts = style.element.get_or_add_rPr().get_or_add_rFonts()
@@ -44,7 +50,7 @@ def _set_font(style, name: str, size: float, color: RGBColor) -> None:
     fonts.set(qn("w:hAnsi"), name)
 
 
-def _shading(color: str):
+def _shading(color: str) -> BaseOxmlElement:
     """A background color for a paragraph or a cell."""
     shade = OxmlElement("w:shd")
     for key, value in (("val", "clear"), ("color", "auto"), ("fill", color.lstrip("#").upper())):
@@ -52,7 +58,7 @@ def _shading(color: str):
     return shade
 
 
-def _borders(tag: str, sides: dict[str, tuple[str, int]], color: str):
+def _borders(tag: str, sides: dict[str, tuple[str, int]], color: str) -> BaseOxmlElement:
     """Border lines. Each side has a style and a width in eighths of a point."""
     box = OxmlElement(tag)
     for side, (kind, width) in sides.items():
@@ -66,7 +72,7 @@ def _borders(tag: str, sides: dict[str, tuple[str, int]], color: str):
 class _Writer:
     """Writes one CV in one design."""
 
-    def __init__(self, document: CVDocument, look: Template, photo: bytes | None):
+    def __init__(self, document: CVDocument, look: Template, photo: bytes | None) -> None:
         """Open a Word file with the fonts, margins and section order of the design."""
         self.contact, self.look, self.photo = document.contact, look, photo
         rank = {name: n for n, name in enumerate(look.order)}
@@ -100,7 +106,9 @@ class _Writer:
 
     # ------------------------------------------------------------ small parts
 
-    def text(self, place, text: str, style: str | None = None, color: RGBColor | None = None, align=None, bold: bool = False, size: float = 0):
+    def text(
+        self, place: Place, text: str, style: str | None = None, color: RGBColor | None = None, align: WD_ALIGN_PARAGRAPH | None = None, bold: bool = False, size: float = 0
+    ) -> Paragraph:
         """Add one paragraph to the page or to a table cell. The first empty line of a cell is used up first."""
         first = place.paragraphs[0] if place is not self.file and len(place.paragraphs) == 1 else None
         if first is not None and not first.runs and not place.tables:
@@ -125,12 +133,12 @@ class _Writer:
             paragraph.alignment = align
         return paragraph
 
-    def picture(self, place, align=WD_ALIGN_PARAGRAPH.LEFT) -> None:
+    def picture(self, place: Place, align: WD_ALIGN_PARAGRAPH = WD_ALIGN_PARAGRAPH.LEFT) -> None:
         """Add the photo at passport size."""
         paragraph = self.text(place, "", align=align)
         paragraph.runs[0].add_picture(io.BytesIO(self.photo), width=Mm(PHOTO_MM[0]), height=Mm(PHOTO_MM[1]))
 
-    def table(self, place, widths: list[float], rows: int = 1):
+    def table(self, place: Place, widths: list[float], rows: int = 1) -> Table:
         """A table without lines, used only to put things side by side."""
         table = place.add_table(rows, len(widths))
         table.autofit = False
@@ -142,7 +150,7 @@ class _Writer:
             column.width = Mm(width)
         return table
 
-    def heading(self, place, section_name: str, title: str, on_dark: bool = False) -> None:
+    def heading(self, place: Place, section_name: str, title: str, on_dark: bool = False) -> None:
         """A section heading with the decoration its template asks for."""
         look = self.look
         text = look.titles.get(section_name, title)
@@ -158,7 +166,7 @@ class _Writer:
         if look.heading == "lines":
             paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
 
-    def lines(self, place, section: CVSection, color: RGBColor | None = None, narrow: bool = False) -> None:
+    def lines(self, place: Place, section: CVSection, color: RGBColor | None = None, narrow: bool = False) -> None:
         """Skills, the summary and projects."""
         texts = [line.text for line in section.lines]
         if texts and section.name == "summary":
@@ -169,7 +177,7 @@ class _Writer:
             for text in texts:
                 self.text(place, text, "List Bullet", color)
 
-    def entry(self, place, entry: CVEntry, color: RGBColor | None = None, width: float = _WIDTH, dates: str = "") -> None:
+    def entry(self, place: Place, entry: CVEntry, color: RGBColor | None = None, width: float = _WIDTH, dates: str = "") -> None:
         """One job, degree or certificate. `dates` can override the design: "below" or "none"."""
         style = dates or self.look.dates
         heading = self.text(place, entry.heading, "Heading 2", color)
@@ -197,7 +205,7 @@ class _Writer:
         color = _WHITE if look.header == "banner" and is_dark(background) else None
         align = WD_ALIGN_PARAGRAPH.CENTER if look.header in ("center", "boxed") else WD_ALIGN_PARAGRAPH.LEFT
 
-        def words(place) -> None:
+        def words(place: Place) -> None:
             """Write the name and details into the page or a table cell."""
             if look.label:
                 self.text(place, look.label, color=self.accent)

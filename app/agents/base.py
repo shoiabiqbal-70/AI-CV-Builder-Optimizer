@@ -25,7 +25,7 @@ class Agent:
     name = "Agent"
     tier = "fast"  # "fast" or "strong"; config.py turns this into a model name
 
-    def __init__(self, llm: LLMClient):
+    def __init__(self, llm: LLMClient) -> None:
         """Keep the model client that every call goes through."""
         self.llm = llm
 

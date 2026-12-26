@@ -72,6 +72,9 @@ class Settings(BaseModel):
     database_url: str = ""  # empty means a local SQLite file
     sqlite_path: str = "data/app.db"
     session_ttl_hours: int = 24
+    database_connect_timeout_seconds: int = 10  # a sleeping Neon database can need several seconds
+    database_query_timeout_seconds: int = 15
+    database_max_retries: int = 2  # for opening a connection
 
     # --- Input limits ---
     max_upload_bytes: int = 5 * 1024 * 1024  # a text CV is far below 5 MB; bigger files are mostly images
@@ -101,6 +104,8 @@ class Settings(BaseModel):
     langfuse_secret_key: str = ""
     langfuse_project_id: str = ""
     langfuse_base_url: str = "https://cloud.langfuse.com"
+    langfuse_timeout_seconds: float = 5.0  # short, because the user waits for it
+    langfuse_max_retries: int = 1
 
     @classmethod
     def from_env(cls) -> "Settings":

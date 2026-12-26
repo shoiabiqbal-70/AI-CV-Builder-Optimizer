@@ -3,13 +3,15 @@
 import logging
 import time
 import uuid
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.base import RequestResponseEndpoint
 
 from app.api.dependencies import RateLimiter
 from app.api.routes import router
@@ -40,7 +42,7 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
     settings = settings or get_settings()
 
     @asynccontextmanager
-    async def lifespan(app: FastAPI):
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         """Open the storage at start-up and close everything at shutdown."""
         store, client = Store(settings), llm or create_client(settings)
         await store.setup()
@@ -60,7 +62,7 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
     request_limiter = RateLimiter(settings.requests_per_minute, 60)
 
     @app.middleware("http")
-    async def handle_request(request: Request, call_next):
+    async def handle_request(request: Request, call_next: RequestResponseEndpoint) -> Response:
         """Give each request an id, apply the rate limit and log the result without any content."""
         request.state.request_id = uuid.uuid4().hex[:12]
         started = time.perf_counter()

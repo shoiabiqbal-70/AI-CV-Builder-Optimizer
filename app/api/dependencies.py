@@ -15,7 +15,7 @@ from app.services.session_service import SessionService
 class RateLimiter:
     """Allows a number of events per client in a sliding time window. Kept in memory, for one server."""
 
-    def __init__(self, limit: int, seconds: int):
+    def __init__(self, limit: int, seconds: int) -> None:
         """Allow `limit` events in any `seconds` long window."""
         self.limit, self.seconds = limit, seconds
         self.events: dict[str, deque[float]] = defaultdict(deque)
