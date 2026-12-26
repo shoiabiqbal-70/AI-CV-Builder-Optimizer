@@ -153,6 +153,19 @@ def has_term(text: str, term: str, synonyms: list[str] | None = None) -> bool:
     return any(name and re.search(rf"(?<![\w+#]){re.escape(name)}(?![\w+#])", haystack) for name in names)
 
 
+_DENIAL = re.compile(r"\b(never|no|not(?! only)|none|without|cannot|\w+n't|lack|lacking)\b")
+_LEARNING = re.compile(r"\b(learn\w*|tutorials?|courses?|stud(y|ied|ying)|interested|hope|want|plan to|beginner|basic\w*)\b")
+
+
+def shows_skill(text: str, skill: str, synonyms: list[str] | None = None, *, used: bool = False) -> bool:
+    """True if the text says the person has a skill. "I have never used Kubernetes" names it but does not show it.
+
+    With used=True, only learning about it is not enough either.
+    """
+    parts = re.split(r"[.!?;](?=\s|$)|\n|\b(?:but|however|although|though)\b", normalize(text))
+    return any(has_term(p, skill, synonyms) and not _DENIAL.search(p) and not (used and _LEARNING.search(p)) for p in parts)
+
+
 def skills_in(text: str, extra: list[str] | None = None) -> list[str]:
     """Every known skill, plus any extra terms, that the text mentions."""
     # "R" is a single letter, so only count it when it is written as a capital.

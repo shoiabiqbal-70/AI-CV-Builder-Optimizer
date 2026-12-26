@@ -3,7 +3,7 @@
 **The CV that proves every line.** An AI CV builder and optimizer: a multi-agent system that writes a CV from scratch, or tailors an existing one to a specific job description, without inventing a single fact.
 
 **Author:** Shoaib Iqbal
-**Live service:** _add the Render address here after deployment_ (free server: the first visit can take about a minute while it wakes up)
+**Live service:** <https://proovita.onrender.com> (free server: the first visit can take about a minute while it wakes up)
 
 - **Build from scratch (Path A):** paste a job description, answer up to 12 questions, check the facts, download the CV.
 - **Improve a CV (Path B):** upload a CV and a job description, see the gaps, answer up to 5 questions, and get a new CV with a change log and the ATS score before and after.

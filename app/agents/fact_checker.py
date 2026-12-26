@@ -5,7 +5,7 @@ from collections.abc import Iterator
 from app.agents.base import Agent
 from app.guardrails import output_problem
 from app.schemas import CandidateProfile, CVDraft, DraftLine, JobProfile, Verdict, VerdictList
-from app.text_match import has_term, missing_numbers, skills_in
+from app.text_match import has_term, missing_numbers, shows_skill, skills_in
 
 
 def claims_in(draft: CVDraft) -> Iterator[tuple[str, DraftLine, str]]:
@@ -45,7 +45,7 @@ class FactChecker(Agent):
             return f"This number is not in the facts: {', '.join(sorted(extra))}."
         synonyms = {s.name: s.synonyms for s in [*job.must_have, *job.nice_to_have]}
         if claim_id.startswith("skill."):
-            return "" if has_term(proof, line.text, synonyms.get(line.text)) else "This skill is not in the facts."
+            return "" if shows_skill(proof, line.text, synonyms.get(line.text)) else "This skill is not in the facts."
         for skill in skills_in(line.text, list(synonyms)):
             if not has_term(proof, skill, synonyms.get(skill)):
                 return f"{skill} is not in the cited facts."

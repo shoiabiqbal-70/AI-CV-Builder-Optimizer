@@ -18,3 +18,5 @@ services:
         sync: false
       - key: LANGFUSE_PROJECT_ID
         sync: false
+      - key: LANGFUSE_BASE_URL  # the region of the Langfuse account; the EU address has no "us."
+        value: https://us.cloud.langfuse.com
