@@ -11,6 +11,12 @@ from app.text_match import shows_skill
 
 _NO = re.compile(r"^\s*(no|nope|none|never|n/a|not really|i don'?t|i do not|i have not|i haven'?t)\b[^.!?]{0,60}[.!?]?\s*$", re.IGNORECASE)
 
+# Only a whole answer counts. "I have never had a job, but I volunteered" holds a fact, so the model reads it.
+_NEVER_WORKED = re.compile(
+    r"^\s*(?:no,?\s+)?i(?:'ve| have)?(?: never| not|n't|haven't| haven't) (?:(?:had|held) (?:a|any) (?:\w+ ){0,2}(?:jobs?|work|position)|worked)(?: before| yet)?[.!]?\s*$",
+    re.IGNORECASE,
+)
+
 
 class Interviewer(Agent):
     """Finds what is missing and collects it. When to stop is decided by interview_policy.py."""
@@ -70,7 +76,7 @@ class Interviewer(Agent):
             return "off_topic", Added()  # never reaches a model
         if topic.kind == "conflict":
             return self._settle_conflict(topic, answer, profile), Added()
-        if _NO.match(answer):
+        if _NO.match(answer) or (topic.kind == "work_history" and _NEVER_WORKED.match(answer.replace("’", "'"))):
             return "no_experience", Added()
         payload = {
             "question": question,

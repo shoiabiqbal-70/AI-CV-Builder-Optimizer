@@ -76,7 +76,7 @@ async def create_session(
     service: Service,
     job_description: Annotated[str, Form(description="The job description as text.", examples=[examples.JOB_TEXT])] = "",
     job_file: Annotated[UploadFile | None, File(description="Or the job description as a PDF, DOCX, TXT or MD file.")] = None,
-    cv_file: Annotated[UploadFile | None, File(description="Your current CV as a PDF or DOCX file. Leave it out to build a CV from scratch.")] = None,
+    cv_file: Annotated[UploadFile | None, File(description="Your current CV as a PDF, DOCX, TXT or MD file. A LinkedIn profile saved as PDF works too. Leave it out to build a CV from scratch.")] = None,
 ) -> SessionCreated:
     """Send a job description to build a CV from scratch, or add a CV to optimize it.
 

@@ -52,8 +52,8 @@ function StartForm({ onStart, busy }) {
       </fieldset>
       {hasCv && (
         <label className="field">
-          Your CV (PDF or DOCX, up to 5 MB)
-          <input type="file" accept=".pdf,.docx" onChange={(e) => setCvFile(e.target.files[0] ?? null)} />
+          Your CV (PDF, DOCX, TXT or MD, up to 5 MB)
+          <input type="file" accept=".pdf,.docx,.txt,.md" onChange={(e) => setCvFile(e.target.files[0] ?? null)} />
         </label>
       )}
       <label className="field">

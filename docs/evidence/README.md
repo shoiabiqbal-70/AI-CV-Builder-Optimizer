@@ -25,16 +25,17 @@ Each guardrail and edge case has an automated test. The screenshots in `ui_fake_
 | Scanned CV without text | `test_400_cv_without_text` |
 | Two-column CV | `test_two_column_pdf_is_read_column_by_column`, `test_every_word_of_a_two_column_cv_survives` |
 | CV built with tables | `test_docx_table_is_read` |
-| Job post without clear requirements | `test_weak_match_is_said_plainly` |
-| Very long job post | `test_400_bad_job_description` |
+| CV as plain text or Markdown | `test_text_cv_goes_through_path_b`, `test_markdown_signs_and_hidden_comments_are_removed`, `test_endless_text_file_is_refused` |
+| Job post without clear requirements | `test_job_post_without_requirements_still_gives_a_cv_and_an_honest_match` |
+| Very long job post | `test_very_long_job_post_works_up_to_the_limit`, `test_400_bad_job_description` |
 | Missing most must-haves | `test_weak_match_is_said_plainly` |
 | Refuses, or gives one-word answers | `test_interview_always_stops_at_the_limit`, `test_vague_answer_gets_one_follow_up` |
 | Contradicting dates | `test_conflicting_dates_are_settled_by_the_user` |
 | Long CV cut to two pages | `test_long_cv_is_cut_to_two_pages` |
-| Fresh graduate | Evaluation case `a3_fresh_graduate` |
+| Fresh graduate | `test_fresh_graduate_gets_a_cv_without_an_invented_job`, evaluation case `a3_fresh_graduate` |
 | Model times out in the interview | `test_session_resumes_after_the_model_times_out` |
 | Server restarts in the interview | `test_session_survives_a_restart` |
-| Several sessions at once | `test_sessions_do_not_mix` |
+| Several users at the same moment | `test_users_working_at_the_same_moment_get_only_their_own_cv`, `test_sessions_do_not_mix` |
 
 ## Still to add
 
