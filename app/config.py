@@ -44,7 +44,7 @@ PROMPT_VERSIONS: dict[str, str] = {
     "gap_analysis": "v1",
     "interviewer_ask": "v2",
     "interviewer_extract": "v2",
-    "writer": "v1",
+    "writer": "v2",
     "fact_checker": "v1",
     "cover_letter": "v1",
     "interview_coach": "v1",

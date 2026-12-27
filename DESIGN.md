@@ -192,6 +192,8 @@ If a job post has no nice-to-haves, for example, that part is left out and the r
 
 **Rejected:** WeasyPrint and LibreOffice need system packages and memory a free server lacks. Making the PDF from the DOCX would need LibreOffice too.
 
+**Dates:** they are printed as the user wrote them. Only when a CV mixes styles, such as "March 2021" and "01/2019", does code print all of them as "Mar 2021". It never adds a month.
+
 **Length:** if the CV passes two pages, code removes one bullet at a time from the job with the most, oldest first. No job is ever removed. The limit is measured on Classic. If another design needs more room, its text shrinks by up to 20%. A very full CV can still reach a third page in a two-column design, because nothing is cut silently.
 
 **Trade-off:** sidebars look better to people, but some ATS software reads columns badly. The page says so beside the designs, and Classic stays the default.

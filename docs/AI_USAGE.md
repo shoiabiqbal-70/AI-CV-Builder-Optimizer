@@ -73,6 +73,9 @@ An AI assistant wrote the first version of the plan, code, tests and documents i
 57. (Only the guardrails and evaluation sections of the brief were pasted.)
 58. "Push and merge it"
 59. "commit them, push the branch"
+60. "Merge when green"
+61. (Only the functional requirements, evaluation and guardrails sections of the brief were pasted, with the grading note.)
+62. "commit these fixes, push the branch"
 
 The prompts are copied word for word, including spelling mistakes. Only what is marked in brackets was left out.
 
