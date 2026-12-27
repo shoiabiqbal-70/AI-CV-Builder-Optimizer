@@ -1,5 +1,7 @@
 """Every error returns the right status code and the same JSON shape."""
 
+import sqlite3
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -127,3 +129,17 @@ def test_metrics_report(flow, client, cv_file):
     report = client.get("/api/v1/metrics").json()
     assert report["by_agent"]["CV Parser"]["steps"] == 1
     assert {"p50_ms", "p95_ms", "input_tokens", "cost_usd", "error_rate"} <= set(report["by_path"]["optimize"])
+
+
+def test_cost_per_cv_survives_deleting_the_session(flow, client, cv_file, settings):
+    flow.start(cv=cv_file)
+    assert client.get("/api/v1/metrics").json()["by_path"]["optimize"]["cvs"] == 0
+    flow.answer(action="finish")
+    flow.call("POST", "/generate")
+    before = client.get("/api/v1/metrics").json()["by_path"]["optimize"]
+    assert before["cvs"] == 1 and before["cost_per_cv_usd"] is not None
+    assert flow.call("DELETE").status_code == 204
+    assert client.get("/api/v1/metrics").json()["by_path"]["optimize"] == before
+    with sqlite3.connect(settings.sqlite_path) as database:
+        names = {row[0] for row in database.execute("SELECT session_id FROM agent_steps")}
+    assert len(names) == 1 and flow.id not in names  # the numbers stay together, but the session's id is gone

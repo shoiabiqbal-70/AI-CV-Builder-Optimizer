@@ -9,7 +9,7 @@ import pytest
 from app.config import Settings
 from app.errors import ServiceUnavailable
 from app.llm.client import HTTPLLMClient, build_messages
-from app.observability.metrics import percentile
+from app.observability.metrics import cost_per_cv, percentile
 from app.observability.tracing import LangfuseExporter, start_trace, step
 from app.schemas import CVDraft, Findings, JobProfile, Question, Skill
 from app.scoring.ats import WEIGHTS, judge_match, score_cv
@@ -214,3 +214,19 @@ def test_a_subject_alone_is_not_a_degree():
     profile = CandidateProfile()
     result = add_findings(profile, Findings(education=found), source_type="interview", location="Answer 1", text=said)
     assert [d.degree for d in profile.education] == ["BSc in Economics", "Fine Art"] and result.dropped == ["statistics"]
+
+
+def test_cost_per_cv_counts_only_finished_cvs():
+    def row(session, agent, cost, error=""):
+        return (session, "build", agent, 100, 10, 10, cost, error)
+
+    rows = [
+        *(row("a", agent, 0.002) for agent in ("Job Analyst", "Writer", "Fact-Checker")),
+        row("a", "Cover Letter Writer", 0.5),  # an extra, not part of the CV
+        *(row("b", agent, 0.004) for agent in ("Job Analyst", "Writer", "Fact-Checker")),
+        row("c", "Job Analyst", 0.9),  # stopped during the interview
+        row("d", "Fact-Checker", 0.9, "ServiceUnavailable"),  # failed before the CV was finished
+        row(None, "Fact-Checker", 0.9),  # saved by an older version, without a session
+    ]
+    assert cost_per_cv(rows) == (2, 0.009)
+    assert cost_per_cv([]) == (0, None)

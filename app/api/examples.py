@@ -195,7 +195,7 @@ ACTIVITY = [
 FILES = [{"format": f, "filename": f"CV.{f}", "url": f"/api/v1/sessions/{SESSION_ID}/files/{f}"} for f in ("pdf", "docx", "txt", "json")]
 TEMPLATE_LIST = [{"id": "classic", "name": "Classic", "about": "Centered and traditional. Suits any job.", "group": "ATS-safe", "ats_safe": True}]
 _NUMBERS = {"steps": 12, "p50_ms": 2100, "p95_ms": 5300, "input_tokens": 18200, "output_tokens": 6400, "cost_usd": 0.0142, "error_rate": 0.0}
-METRICS = {"by_agent": {"Writer": _NUMBERS}, "by_path": {"optimize": {**_NUMBERS, "cost_per_session_usd": 0.0071}}}
+METRICS = {"by_agent": {"Writer": _NUMBERS}, "by_path": {"optimize": {**_NUMBERS, "cvs": 2, "cost_per_cv_usd": 0.0071}}}
 HEALTH = {"status": "ok"}
 
 # Swagger UI shows these as a list to choose from.
