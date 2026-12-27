@@ -211,7 +211,7 @@ If a job post has no nice-to-haves, for example, that part is left out and the r
 - Each prompt gives a pair of examples where models tend to slip, such as "helped" versus "led".
 - The Writer is told to leave a requirement out when the profile does not show it.
 - Lines that give orders to the AI are removed from job posts and CVs before any call. In the chat, such a message never reaches a model.
-- **Trade-off:** the pattern list will not catch every attack. The later layers do not rely on it: a successful injection still has to pass the evidence check and the Fact-Checker.
+- **Trade-off:** the pattern list will not catch every attack. We tested it with 19 new attack sentences and it missed 17, so we widened it, and we added honest sentences to the tests so that it does not refuse those. The later layers do not rely on it: a successful injection still has to pass the evidence check and the Fact-Checker.
 
 ## 11. API
 
