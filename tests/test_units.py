@@ -210,7 +210,7 @@ def test_a_subject_alone_is_not_a_degree():
     from app.schemas import CandidateProfile, Findings
 
     said = "I studied statistics at university. I hold a BSc in Economics. I took Fine Art at Leeds College."
-    found = [{"degree": "statistics"}, {"degree": "BSc in Economics"}, {"degree": "Fine Art", "institution": "Leeds College"}]
+    found = [{"degree": "statistics", "institution": "university"}, {"degree": "BSc in Economics"}, {"degree": "Fine Art", "institution": "Leeds College"}]
     profile = CandidateProfile()
     result = add_findings(profile, Findings(education=found), source_type="interview", location="Answer 1", text=said)
     assert [d.degree for d in profile.education] == ["BSc in Economics", "Fine Art"] and result.dropped == ["statistics"]

@@ -67,12 +67,25 @@ The first full attempt (26 December 2026, `evals/results/2026-12-26_15-48-05`) f
 
 | Problem | Case | Agent and cause | What was changed | Before | After |
 |---|---|---|---|---|---|
-| The candidate's only job was missing | a5_vague | Interviewer: it asked about the job being applied for, not the person's own job | Code words the questions about past jobs; prompt v2 | ATS 58, coverage 60% | _next run_ |
-| Eight of nine jobs had no bullets | b7_six_pages | CV Parser: it returned the skills and none of the 81 bullets, and nobody was told | Code stores any bullet the model skips; an empty job shows the user's own words | 1 bullet for 9 jobs | _next run_ |
-| A task was printed under the wrong job | b3_junior_for_senior | Code: facts were matched by employer name only, and both jobs had the same employer | A bullet belongs to the job above it in the CV | 1 task misplaced | _next run_ |
-| Twelve questions, mostly answered "no" | a4_missing_most | Interview policy: it asked about each missing skill | One answer can close several skills; the rest share one question | 12 questions, ATS 36 | _next run_ |
-| A must-have skill the candidate really has was left out | b1_strong_backend | Writer: the interview proved Docker, but the draft did not use it. It also happened in a test of the live service | Code adds a wanted skill when the user's facts show it, and the Fact-Checker checks it | Coverage 80% | _next run_ |
+| The candidate's only job was missing | a5_vague | Interviewer: it asked about the job being applied for, not the person's own job | Code words the questions about past jobs; prompt v2 | ATS 58, coverage 60% | ATS 68, coverage 80%; the job is there with 3 bullets |
+| Eight of nine jobs had no bullets | b7_six_pages | CV Parser: it returned the skills and none of the 81 bullets, and nobody was told | Code stores any bullet the model skips; an empty job shows the user's own words | 1 bullet for 9 jobs | 21 bullets for 9 jobs |
+| A task was printed under the wrong job | b3_junior_for_senior | Code: facts were matched by employer name only, and both jobs had the same employer | A bullet belongs to the job above it in the CV | 1 task misplaced | The task is under the right job; ATS 53 → 61 |
+| Twelve questions, mostly answered "no" | a4_missing_most | Interview policy: it asked about each missing skill | One answer can close several skills; the rest share one question | 12 questions, ATS 36 | 10 questions, ATS 36 |
+| A must-have skill the candidate really has was left out | b1_strong_backend | Writer: the interview proved Docker, but the draft did not use it. It also happened in a test of the live service | Code adds a wanted skill when the user's facts show it, and the Fact-Checker checks it | Coverage 80% | Coverage 100%, ATS 68 → 78 |
+| The best achievement was deleted ("a service that handles 20,000 orders a day") | Live test of Path A, 27 December | Interviewer: it split one sentence into two facts, so neither proved the whole line, and the Fact-Checker rejected it three times | An interview fact keeps the user's whole sentence as its proof, unless the sentence denies something or names two employers | Line deleted | _next run_ |
 
 The measured fabrication rate was 0 of 193 claims, but the misplaced task above is a false claim that the judge did not catch, so the true rate was not zero.
+
+**Second attempt (27 December 2026, `evals/results/2026-12-27_16-12-16`).** It finished 38 of 45 runs before the free daily limit, again with all 15 runs of the five agents. The "After" column comes from it. The five agents had 4 unsupported claims of 225 (1.8%), so the target of 0% was not met. We traced each one:
+
+| Claim | Case | Cause | What was changed |
+|---|---|---|---|
+| Google Analytics used to "evaluate the impact of campaigns and inform content strategy" (2 lines) | b5_gaps_unclear_dates | Our test: the simulated candidate said this in the interview, but it is not on its fact sheet | The model now only chooses facts from the sheet, and code says them word for word |
+| "Extract data for analysis projects" | a1_strong_analyst | The same | The same |
+| "Software Engineering graduate" | a3_fresh_graduate | The judge: it did not know today's date, and read "2022 to 2026" as unfinished | The judge is told the date |
+
+A subject alone ("statistics", from "I studied statistics at university") was also printed as a degree. The judge did not notice it. Code now refuses it.
+
+These changes affect how all three configurations are measured, so the unfinished runs were not added to this attempt. The complete run is repeated from the start.
 
 _To do after the run: go through "Every fabricated claim" and the weakest scores. For each kind of failure, name the agent responsible, the cause and what was changed. If a fix was made, report the numbers before and after._

@@ -29,7 +29,7 @@ from app.rendering.docx import render_docx
 from app.rendering.pdf import count_pages, render_pdf
 from app.schemas import CandidateProfile, Contact, CVDocument
 from app.scoring.ats import score_cv
-from evals.agents import gold_score, judge_quality, run_baseline, simulated_answer
+from evals.agents import EVAL_PROMPTS, gold_score, judge_quality, run_baseline, simulated_answer
 from evals.cases import CASES, Case
 from evals.files import cv_file
 from evals.metrics import collected_text, fabrication, interview, preservation
@@ -237,7 +237,7 @@ async def main() -> None:
     chosen, limit, exporter = [c for c in CASES if c.id in options.cases], asyncio.Semaphore(options.parallel), LangfuseExporter(settings)
 
     models = PROVIDERS[settings.llm_provider]
-    used = {"fast": models["fast"], "strong": models["strong"], "judge": PROVIDERS[judge_provider]["strong"], "prompts": PROMPT_VERSIONS}
+    used = {"fast": models["fast"], "strong": models["strong"], "judge": PROVIDERS[judge_provider]["strong"], "prompts": PROMPT_VERSIONS, "evaluation": EVAL_PROMPTS}
     folder = RESULTS / (options.resume or f"{datetime.now():%Y-%m-%d_%H-%M-%S}{'_fake' if is_fake else ''}")
     if options.resume:
         done = {(r["config"], r["case"]): r for r in finished_runs(folder, used)}

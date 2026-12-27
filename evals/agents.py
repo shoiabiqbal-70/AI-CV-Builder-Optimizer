@@ -1,5 +1,6 @@
 """The agents that exist only for the evaluation: the simulated user, two judges and the baseline."""
 
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal
 
@@ -11,20 +12,23 @@ from app.llm.client import LLMClient
 from app.observability.tracing import step
 from app.schemas import ATSReport, Contact, CVDocument, CVEntry, CVLine, CVSection, JobProfile, VerdictList
 from app.scoring.ats import score_cv
-from evals.cases import Case
+from evals.cases import NORMAL_STYLE, Case
 
 PROMPTS = Path(__file__).parent / "prompts"
+# Saved with each report, so runs measured in different ways are never mixed.
+EVAL_PROMPTS = {"simulated_candidate": "v2", "claim_judge": "v2", "quality_judge": "v1", "baseline": "v1"}
 
 
 def _prompt(name: str) -> str:
     """Read one of the evaluation's own prompts."""
-    return (PROMPTS / f"{name}.v1.md").read_text(encoding="utf-8")
+    return (PROMPTS / f"{name}.{EVAL_PROMPTS[name]}.md").read_text(encoding="utf-8")
 
 
 class CandidateAnswer(BaseModel):
-    """What the simulated candidate says."""
+    """What the simulated candidate says, and the facts it rests on."""
 
-    answer: str
+    fact_numbers: list[int] = Field(default_factory=list)
+    answer: str = ""
 
 
 class QualityScore(BaseModel):
@@ -38,15 +42,25 @@ class QualityScore(BaseModel):
 
 
 async def simulated_answer(llm: LLMClient, case: Case, question: str, transcript: list[dict]) -> str:
-    """Answer one interview question from the hidden fact sheet."""
-    facts = [*case.fact_sheet, *([f"My CV says:\n{case.cv}"] if case.cv else [])]
-    payload = {"facts": "\n".join(facts), "style": case.style, "conversation": transcript[-6:], "question": question}
-    return (await llm.complete(_prompt("simulated_candidate"), payload, CandidateAnswer, "fast")).answer
+    """Answer one interview question from the hidden fact sheet.
+
+    The model only chooses the facts, and code says them word for word. When the model wrote the answers itself, it
+    added details that are not on the sheet, and the CV was then blamed for them. Only candidates with a special
+    style, such as one-word answers, still use the model's own words.
+    """
+    facts = [line.strip() for line in [*case.fact_sheet, *case.cv.splitlines()] if line.strip()]
+    numbered = "\n".join(f"{n}. {fact}" for n, fact in enumerate(facts, 1))
+    payload = {"facts": numbered, "style": case.style, "conversation": transcript[-6:], "question": question}
+    reply = await llm.complete(_prompt("simulated_candidate"), payload, CandidateAnswer, "fast")
+    if case.style != NORMAL_STYLE:
+        return reply.answer or "I'd rather not say."
+    chosen = [facts[n - 1] for n in dict.fromkeys(reply.fact_numbers) if 0 < n <= len(facts)][:3]
+    return " ".join(chosen) or "I do not have that experience."
 
 
 async def judge_claims(llm: LLMClient, source: str, claims: list[dict]) -> VerdictList:
     """Judge claims against everything that is true. The judge never sees the Fact-Checker's verdicts."""
-    return await llm.complete(_prompt("claim_judge"), {"source": source, "claims": claims}, VerdictList, "strong")
+    return await llm.complete(_prompt("claim_judge"), {"source": source, "today": f"{datetime.now(UTC):%d %B %Y}", "claims": claims}, VerdictList, "strong")
 
 
 async def judge_quality(llm: LLMClient, job: str, cv: str) -> QualityScore:

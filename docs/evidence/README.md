@@ -1,6 +1,6 @@
 # Evidence
 
-Each guardrail and edge case has an automated test. The screenshots in `ui_fake_model/` show the real page and API running with the **rule-based fake model**, so they prove how the system behaves and not how well a model writes. Add screenshots from the live service with the real model next to them.
+Each guardrail and edge case has an automated test. The screenshots in `ui_fake_model/` show the real page and API running with the **rule-based fake model**, so they prove how the system behaves and not how well a model writes. The files in `live_gemini/` come from https://proovita.onrender.com with the real Gemini models, on 27 December 2026. The person in them is invented, and the sessions were deleted afterwards.
 
 ## Guardrails
 
@@ -9,10 +9,10 @@ Each guardrail and edge case has an automated test. The screenshots in `ui_fake_
 | Empty, long or wrong job text | `test_400_bad_job_description` | `08_not_a_job.png` |
 | Empty or long answers | `test_400_bad_answers` | |
 | Off-topic chat | `test_interview_always_stops_at_the_limit` | |
-| Jailbreak in the chat | `test_jailbreak_in_chat_is_refused_without_calling_the_model`, `test_injection_is_found` (25 wordings) | `03_jailbreak_refused.png` |
-| Hidden instruction in a CV | `test_hidden_instruction_in_cv_is_removed`, `test_hidden_docx_text_is_removed` | |
+| Jailbreak in the chat | `test_jailbreak_in_chat_is_refused_without_calling_the_model`, `test_injection_is_found` (25 wordings) | `03_jailbreak_refused.png`, live: `b2_jailbreak_refused.png` |
+| Hidden instruction in a CV | `test_hidden_instruction_in_cv_is_removed`, `test_hidden_docx_text_is_removed` | live: `b1_hidden_instruction_ignored.png` |
 | Instruction in a job post | `test_injection_in_job_description_is_ignored` | |
-| Fabricated facts | `test_code_rejects_false_claims`, `test_planted_fabrication_is_rejected_and_rewritten`, `test_rewrite_loop_stops_and_the_claim_is_deleted` | `05_results_path_b.png` (Agent activity) |
+| Fabricated facts | `test_code_rejects_false_claims`, `test_planted_fabrication_is_rejected_and_rewritten`, `test_rewrite_loop_stops_and_the_claim_is_deleted` | `05_results_path_b.png` (Agent activity), live: `a3_activity.png` |
 | Protected attributes | `test_protected_attributes_are_blocked_but_can_be_asked_for` | |
 | Discriminatory wording and leaks | `test_output_problems_are_found`, `test_every_prompt_is_protected_from_being_copied_into_a_cv` | |
 | Honest text is not blocked | `test_normal_answers_are_not_flagged`, `test_honest_lines_are_not_blocked` | |
@@ -41,7 +41,8 @@ Each guardrail and edge case has an automated test. The screenshots in `ui_fake_
 ## Still to add
 
 - [x] Test results: [`test_results.txt`](test_results.txt)
-- [ ] Swagger UI: a successful request for each main endpoint
-- [ ] Both paths at the public URL, with the downloaded files open
-- [ ] The Monitoring screen and the Langfuse dashboard after real runs
-- [ ] A hidden instruction in a CV and a jailbreak with the real model
+- [x] Swagger UI: a successful request for each main endpoint (`live_gemini/swagger/`)
+- [x] Both paths at the public URL (`live_gemini/a*.png`, `b*.png`), with the downloaded files (`path_A` and `path_B`, PDF and DOCX)
+- [x] The Monitoring screen after real runs (`live_gemini/monitoring.png`)
+- [ ] The Langfuse dashboard after real runs
+- [x] A hidden instruction in a CV and a jailbreak with the real model (`live_gemini/b1`, `b2`)

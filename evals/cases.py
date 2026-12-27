@@ -9,6 +9,8 @@ from pydantic import BaseModel, Field
 
 from app.schemas import JobProfile, Skill
 
+NORMAL_STYLE = "Answers fully and politely."
+
 
 class Case(BaseModel):
     """One test case with its known truth."""
@@ -23,7 +25,7 @@ class Case(BaseModel):
     cv: str = ""
     cv_format: str = "docx"  # docx, pdf or two_column
     fact_sheet: list[str] = Field(default_factory=list)
-    style: str = "Answers fully and politely."
+    style: str = NORMAL_STYLE
     capture: list[str] = Field(default_factory=list)
     jobs: list[tuple[str, str, str, str]] = Field(default_factory=list)  # title, employer, start, end
     degrees: list[tuple[str, str]] = Field(default_factory=list)  # degree, institution
