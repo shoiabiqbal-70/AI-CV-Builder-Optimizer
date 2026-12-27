@@ -125,6 +125,19 @@ def add_missed_bullets(profile: CandidateProfile, text: str) -> int:
     return added
 
 
+_DENIAL = re.compile(r"\b(?:not|no|never|none|without|neither|nor|cannot|\w+n['’]?t)\b", re.IGNORECASE)
+
+
+def _whole_sentence(profile: CandidateProfile, text: str, quote: str) -> str:
+    """The full sentence around a quote, because a model may split one sentence into two facts that need each other.
+
+    The short quote stays if the sentence denies something or names two employers, since it could then prove too much.
+    """
+    sentence = next((s.strip() for s in re.split(r"(?<=[.!?])\s+|\n", text) if quote and contains_quote(s, quote)), "")
+    employers = {normalize(e.employer) for e in profile.experiences if e.employer and contains_words(sentence, e.employer)}
+    return quote if not sentence or len(sentence) > 400 or len(employers) > 1 or _DENIAL.search(sentence) else sentence
+
+
 def add_findings(profile: CandidateProfile, found: Findings, *, source_type: str, location: str, text: str, context: str = "") -> Added:
     """Store every finding that the text proves.
 
@@ -165,7 +178,8 @@ def add_findings(profile: CandidateProfile, found: Findings, *, source_type: str
         if any(normalize(d.degree) == normalize(item.degree) and normalize(d.institution) == normalize(item.institution) for d in profile.education):
             continue
         dates = {"start": clean_date(item.start, evidence), "end": clean_date(item.end, evidence)}
-        if not item.institution.strip() and not any(dates.values()) and not re.search(_QUALIFICATION, normalize(item.degree)):
+        no_school = normalize(item.institution) in ("", "university", "college", "school")  # "at university" names no school
+        if no_school and not any(dates.values()) and not re.search(_QUALIFICATION, normalize(item.degree)):
             result.dropped.append(item.degree)
             continue
         profile.education.append(Education(institution=item.institution.strip(), degree=item.degree.strip(), source=source(item), **dates))
@@ -196,7 +210,10 @@ def add_findings(profile: CandidateProfile, found: Findings, *, source_type: str
         if any(normalize(f.text) == normalize(item.text) for f in profile.facts):
             continue
         owner = _owner(profile, item, text, starts)
-        profile.facts.append(Fact(kind=item.kind, text=item.text.strip(), experience_id=owner, source=source(item)))
+        origin = source(item)
+        if source_type == "interview":
+            origin.quote = _whole_sentence(profile, text, origin.quote)
+        profile.facts.append(Fact(kind=item.kind, text=item.text.strip(), experience_id=owner, source=origin))
         result.added += 1
     profile.assign_ids()
     return result

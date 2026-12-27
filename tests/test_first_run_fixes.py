@@ -6,6 +6,7 @@ import io
 from docx import Document
 
 from app.agents.cv_parser import CVParser
+from app.agents.evidence import add_findings
 from app.agents.fact_checker import FactChecker
 from app.agents.interview_policy import after_answer, choose_next, close_named_gaps, plan_build
 from app.agents.interviewer import Interviewer
@@ -15,7 +16,7 @@ from app.guardrails import output_problem
 from app.llm.fake import FakeLLM
 from app.parsing.files import extract_text
 from app.rendering.document import build_document
-from app.schemas import CandidateProfile, CVDraft, DraftLine, Experience, Fact, JobProfile, Skill, Source
+from app.schemas import CandidateProfile, CVDraft, DraftLine, Experience, Fact, Findings, FoundFact, JobProfile, Skill, Source
 from app.scoring.changelog import build_change_log
 from app.text_match import shows_skill
 
@@ -178,3 +179,23 @@ def test_fact_checker_rejects_a_skill_the_user_denied():
     check = lambda name: FactChecker(FakeLLM()).check_with_code("skill.0", DraftLine(text=name, fact_ids=["F1"]), "", profile, BACKEND)
     assert check("Docker") == "" and check("Kubernetes") == "This skill is not in the facts."
     assert shows_skill("Not only Docker, also Podman", "Docker") and not shows_skill("I haven't used Docker", "Docker")
+
+
+def _proof_after(answer, *quotes):
+    """Store facts from one interview answer, and return the proof that the first one keeps."""
+    profile = CandidateProfile(experiences=[Experience(id=f"E{n}", employer=e, title="Developer", source=Source(type="interview", location="Answer 1")) for n, e in enumerate(("Northwind Labs", "Bluebird Studio"), 1)])
+    add_findings(profile, Findings(facts=[FoundFact(text=q, quote=q) for q in quotes]), source_type="interview", location="Answer 2", text=answer)
+    return profile.evidence()[profile.facts[-1].id]
+
+
+def test_a_split_sentence_still_proves_both_halves():
+    # The live service once deleted the best achievement, because "handles 20,000 orders" no longer said who built it.
+    answer = "I like Python. I built a Python service with FastAPI that handles 20,000 orders a day. It runs on Linux."
+    proof = _proof_after(answer, "built a Python service with FastAPI", "handles 20,000 orders a day")
+    assert "I built a Python service with FastAPI that handles 20,000 orders a day." in proof
+    assert "Linux" not in proof
+
+
+def test_a_whole_sentence_is_not_used_when_it_could_prove_too_much():
+    assert "Docker" not in _proof_after("I used Python every day but not Docker.", "used Python every day")
+    assert "Bluebird" not in _proof_after("At Northwind Labs I fixed bugs and at Bluebird Studio I led a team.", "I fixed bugs")

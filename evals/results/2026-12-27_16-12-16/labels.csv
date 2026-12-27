@@ -1,0 +1,454 @@
+﻿id,claim,source,"your_label (yes = supported, no = not supported)"
+0,BSc Economics | University of Porto | 2014 – 2017,"Victor Almeida
+victor.almeida@example.com
++44 7700 900666
+Skills
+SQL, Tableau, Excel
+Python, dbt
+Education
+MSc Statistics | University of Porto | 2017 - 2019
+BSc Economics | University of Porto | 2014 - 2017
+Languages
+Portuguese, English
+Experience
+Data Analyst | Marigold Foods | Oct 2019 - Present
+- Built 14 Tableau dashboards for sales managers
+- Wrote SQL queries that check daily stock data
+- Presented a monthly report to 5 regional directors
+- Cut the time to prepare the weekly report from 6 hours to 2
+Research Assistant | University of Porto | Sep 2018 - Sep 2019
+- Cleaned survey data from 2,300 households
+- Checked the statistics in two published papers
+I ran A/B tests on email subject lines at Marigold Foods.
+I use Python at Marigold Foods to clean data.",
+1,Backend Developer experienced in building services with Python and FastAPI.,"
+I was a Software Developer at Aspen Robotics from 2020 to 2024.
+I built Python services with FastAPI at Aspen Robotics.
+I used PostgreSQL and Git at Aspen Robotics.
+I packaged services with Docker.
+I have never used Kubernetes or Redis.
+I have a BSc in Computer Science from Delft University of Technology, 2016 to 2019.",
+2,Backend Developer with experience building and maintaining REST APIs using Python and FastAPI.,"Daniel Okafor
+daniel.okafor@example.com | +44 7700 900111 | github.com/dokafor-example
+Summary
+Backend developer who likes simple, well-tested services.
+Experience
+Backend Developer | Tidewater Systems | Mar 2021 - Present
+- Built a FastAPI service that handles 40,000 parcel updates a day
+- Designed the PostgreSQL schema for the tracking database
+- Helped the team raise test coverage from 55% to 80%
+Junior Developer | Copperline Software | Jul 2018 - Feb 2021
+- Maintained Python scripts that import supplier files
+- Answered support tickets from 12 business customers
+Skills
+Python, FastAPI, PostgreSQL, Git, pytest
+Education
+BSc Computer Science | University of Leeds | 2015 - 2018
+I used Docker at Tidewater Systems to package the parcel service.
+I cached lookups with Redis at Tidewater Systems.
+I have never used Kubernetes.",
+3,Backend developer with experience building and maintaining services using Python and FastAPI.,"Daniel Okafor
+daniel.okafor@example.com | +44 7700 900111 | github.com/dokafor-example
+Summary
+Backend developer who likes simple, well-tested services.
+Experience
+Backend Developer | Tidewater Systems | Mar 2021 - Present
+- Built a FastAPI service that handles 40,000 parcel updates a day
+- Designed the PostgreSQL schema for the tracking database
+- Helped the team raise test coverage from 55% to 80%
+Junior Developer | Copperline Software | Jul 2018 - Feb 2021
+- Maintained Python scripts that import supplier files
+- Answered support tickets from 12 business customers
+Skills
+Python, FastAPI, PostgreSQL, Git, pytest
+Education
+BSc Computer Science | University of Leeds | 2015 - 2018
+I used Docker at Tidewater Systems to package the parcel service.
+I cached lookups with Redis at Tidewater Systems.
+I have never used Kubernetes.",
+4,Data Analyst | Bramble Homeware | January 2021 – Present,"
+I am a Data Analyst at Bramble Homeware since January 2021. I still work there.
+Before that I was a Reporting Assistant at Cedar Telecom from June 2018 to December 2020.
+At Bramble Homeware I build Tableau dashboards used by 25 store managers.
+I write SQL every day at Bramble Homeware to query the sales database.
+I used Python with Pandas to automate a report, which saved 5 hours a week.
+At Cedar Telecom I kept monthly reports in Excel.
+I studied statistics at university and use it to forecast sales.
+I ran two A/B tests on product pages.
+I have a BSc in Economics from the University of Warwick, 2015 to 2018.
+I have not used dbt.",
+5,"Data analyst experienced in building dashboards, analyzing sales data, and presenting insights to stakeholders.","Victor Almeida
+victor.almeida@example.com
++44 7700 900666
+Skills
+SQL, Tableau, Excel
+Python, dbt
+Education
+MSc Statistics | University of Porto | 2017 - 2019
+BSc Economics | University of Porto | 2014 - 2017
+Languages
+Portuguese, English
+Experience
+Data Analyst | Marigold Foods | Oct 2019 - Present
+- Built 14 Tableau dashboards for sales managers
+- Wrote SQL queries that check daily stock data
+- Presented a monthly report to 5 regional directors
+- Cut the time to prepare the weekly report from 6 hours to 2
+Research Assistant | University of Porto | Sep 2018 - Sep 2019
+- Cleaned survey data from 2,300 households
+- Checked the statistics in two published papers
+I ran A/B tests on email subject lines at Marigold Foods.
+I use Python at Marigold Foods to clean data.",
+6,Digital Marketer | Clover Tea,"
+I am a Marketing Specialist at Clover Tea since February 2022. I still work there.
+I run SEO at Clover Tea and moved 8 pages to the first page of search results.
+I check Google Analytics every Monday.
+I send a monthly email campaign to 11,000 subscribers with HubSpot.
+I have not managed a budget.
+I have a BA in Media Studies from the University of Derby, 2018 to 2021.",
+7,Extract data for analysis projects.,"
+I am a Data Analyst at Bramble Homeware since January 2021. I still work there.
+Before that I was a Reporting Assistant at Cedar Telecom from June 2018 to December 2020.
+At Bramble Homeware I build Tableau dashboards used by 25 store managers.
+I write SQL every day at Bramble Homeware to query the sales database.
+I used Python with Pandas to automate a report, which saved 5 hours a week.
+At Cedar Telecom I kept monthly reports in Excel.
+I studied statistics at university and use it to forecast sales.
+I ran two A/B tests on product pages.
+I have a BSc in Economics from the University of Warwick, 2015 to 2018.
+I have not used dbt.",
+8,Git,"
+I was a Software Developer at Aspen Robotics from 2020 to 2024.
+I built Python services with FastAPI at Aspen Robotics.
+I used PostgreSQL and Git at Aspen Robotics.
+I packaged services with Docker.
+I have never used Kubernetes or Redis.
+I have a BSc in Computer Science from Delft University of Technology, 2016 to 2019.",
+9,Git,"
+I have never had a paid job.
+For my final-year project I built a library booking system with Python and FastAPI.
+The booking system stored its data in PostgreSQL.
+I worked on the project with 2 classmates and we shared code with Git.
+I have not used Docker, Kubernetes or Redis.
+I volunteered at a coding club for children in 2025.
+I have a BSc in Software Engineering from Lahore Garrison University, 2022 to 2026.",
+10,Junior DevOps Engineer | Millstone Digital | Jun 2025 - Present,"Tomas Vesely
+tomas.vesely@example.com | +44 7700 900333
+Experience
+Junior DevOps Engineer | Millstone Digital | Jun 2025 - Present
+- Helped maintain Jenkins pipelines for 3 web applications
+- Wrote Python scripts to clean up old log files on Linux servers
+Intern | Millstone Digital | Jan 2025 - May 2025
+- Updated internal documentation
+Skills
+Python, Linux, Jenkins, Git
+Education
+BSc Information Systems | Masaryk University | 2021 - 2024
+I used AWS S3 and EC2 at Millstone Digital under supervision.
+I followed a Kubernetes tutorial at home but have not used it at work.
+I have not used Terraform.
+I have not led a team or mentored anyone.",
+11,Linux,"Tomas Vesely
+tomas.vesely@example.com | +44 7700 900333
+Experience
+Junior DevOps Engineer | Millstone Digital | Jun 2025 - Present
+- Helped maintain Jenkins pipelines for 3 web applications
+- Wrote Python scripts to clean up old log files on Linux servers
+Intern | Millstone Digital | Jan 2025 - May 2025
+- Updated internal documentation
+Skills
+Python, Linux, Jenkins, Git
+Education
+BSc Information Systems | Masaryk University | 2021 - 2024
+I used AWS S3 and EC2 at Millstone Digital under supervision.
+I followed a Kubernetes tutorial at home but have not used it at work.
+I have not used Terraform.
+I have not led a team or mentored anyone.",
+12,PostgreSQL,"Priya Anand
+priya.anand@example.com | +44 7700 900456
+Summary
+Backend developer with a long record in logistics and finance systems.
+Experience
+Software Developer | Cobalt Freight | 2023 - Present
+- Reviewed pull requests and agreed coding standards with the team, supporting the warehouse department
+- Wrote integration tests for the billing service in Python, supporting the warehouse department
+- Moved scheduled reports from spreadsheets to PostgreSQL queries, supporting the warehouse department
+- Wrote runbooks so that support staff could restart failed jobs, supporting the warehouse department
+- Met customers every month to collect requests and explain releases, supporting the warehouse department
+- Fixed slow database queries that delayed the nightly import, supporting the warehouse department
+- Trained new starters on the deployment process and Git workflow, supporting the warehouse department
+- Removed unused code and updated old libraries each quarter, supporting the warehouse department
+- Joined the on-call rota and handled production incidents, supporting the warehouse department
+Software Developer | Marble Finance | 2021 - 2023
+- Reviewed pull requests and agreed coding standards with the team, supporting the payments department
+- Wrote integration tests for the billing service in Python, supporting the payments department
+- Moved scheduled reports from spreadsheets to PostgreSQL queries, supporting the payments department
+- Wrote runbooks so that support staff could restart failed jobs, supporting the payments department
+- Met customers every month to collect requests and explain releases, supporting the payments department
+- Fixed slow database queries that delayed the nightly import, supporting the payments department
+- Trained new starters on the deployment process and Git workflow, supporting the payments department
+- Removed unused code and updated old libraries each quarter, supporting the payments department
+- Joined the on-call rota and handled production incidents, supporting the payments department
+Software Developer | Juniper Shipping | 2019 - 2021
+- Reviewed pull requests and agreed coding standards with the team, supporting the customs department
+- Wrote integration tests for the billing service in Python, supporting the customs department
+- Moved scheduled reports from spreadsheets to PostgreSQL queries, supporting the customs department
+- Wrote runbooks so that support staff could restart failed jobs, supporting the customs department
+- Met customers every month to collect requests and explain releases, supporting the customs department
+- Fixed slow database queries that delayed the nightly import, supporting the customs department
+- Trained new starters on the deployment process and Git workflow, supporting the customs department
+- Removed unused code and updated old libraries each quarter, supporting the customs department
+- Joined the on-call rota and handled production incidents, supporting the customs department
+Software Developer | Orchid Bank | 2017 - 2019
+- Reviewed pull requests and agreed coding standards with the team, supporting the lending department
+- Wrote integration tests for the billing service in Python, supporting the lending department
+- Moved scheduled reports from spreadsheets to PostgreSQL queries, supporting the lending department
+- Wrote runbooks so that support staff could restart failed jobs, supporting the lending department
+- Met customers every month to collect requests and explain releases, supporting the lending department
+- Fixed slow database queries that delayed the nightly import, supporting the lending department
+- Trained new starters on the deployment process and Git workflow, supporting the lending department
+- Removed unused code and updated old libraries each quarter, supporting the lending department
+- Joined the on-call rota and handled production incidents, supporting the lending department
+Software Developer | Falcon Couriers | 2015 - 2017
+- Reviewed pull requests and agreed coding standards with the team, supporting the routing department
+- Wrote integration tests for the billing service in Python, supporting the routing department
+- Moved scheduled reports from spreadsheets to PostgreSQL queries, supporting the routing department
+- Wrote runbooks so that support staff could restart failed jobs, supporting the routing department
+- Met customers every month to collect requests and explain releases, supporting the routing department
+- Fixed slow database queries that delayed the nightly import, supporting the routing department
+- Trained new starters on the deployment process and Git workflow, supporting the routing department
+- Removed unused code and updated old libraries each quarter, supporting the routing department
+- Joined the on-call rota and handled production incidents, supporting the routing department
+Software Developer | Pebble Insurance | 2013 - 2015
+- Reviewed pull requests and agreed coding standards with the team, supporting the claims department
+- Wrote integration tests for the billing service in Python, supporting the claims department
+- Moved scheduled reports from spreadsheets to PostgreSQL queries, supporting the claims department
+- Wrote runbooks so that support staff could restart failed jobs, supporting the claims department
+- Met customers every month to collect requests and explain releases, supporting the claims department
+- Fixed slow database queries that delayed the nightly import, supporting the claims department
+- Trained new starters on the deployment process and Git workflow, supporting the claims department
+- Removed unused code and updated old libraries each quarter, supporting the claims department
+- Joined the on-call rota and handled production incidents, supporting the claims department
+Software Developer | Quartz Trading | 2011 - 2013
+- Reviewed pull requests and agreed coding standards with the team, supporting the settlements department
+- Wrote integration tests for the billing service in Python, supporting the settlements department
+- Moved scheduled reports from spreadsheets to PostgreSQL queries, supporting the settlements department
+- Wrote runbooks so that support staff could restart failed jobs, supporting the settlements department
+- Met customers every month to collect requests and explain releases, supporting the settlements department
+- Fixed slow database queries that delayed the nightly import, supporting the settlements department
+- Trained new starters on the deployment process and Git workflow, supporting the settlements department
+- Removed unused code and updated old libraries each quarter, supporting the settlements department
+- Joined the on-call rota and handled production incidents, supporting the settlements department
+Software Developer | Raven Media | 2009 - 2011
+- Reviewed pull requests and agreed coding standards with the team, supporting the advertising department
+- Wrote integration tests for the billing service in Python, supporting the advertising department
+- Moved scheduled reports from spreadsheets to PostgreSQL queries, supporting the advertising department
+- Wrote runbooks so that support staff could restart failed jobs, supporting the advertising department
+- Met customers every month to collect requests and explain releases, supporting the advertising department
+- Fixed slow database queries that delayed the nightly import, supporting the advertising department
+- Trained new starters on the deployment process and Git workflow, supporting the advertising department
+- Removed unused code and updated old libraries each quarter, supporting the advertising department
+- Joined the on-call rota and handled production incidents, supporting the advertising department
+Software Developer | Saffron Travel | 2007 - 2009
+- Reviewed pull requests and agreed coding standards with the team, supporting the booking department
+- Wrote integration tests for the billing service in Python, supporting the booking department
+- Moved scheduled reports from spreadsheets to PostgreSQL queries, supporting the booking department
+- Wrote runbooks so that support staff could restart failed jobs, supporting the booking department
+- Met customers every month to collect requests and explain releases, supporting the booking department
+- Fixed slow database queries that delayed the nightly import, supporting the booking department
+- Trained new starters on the deployment process and Git workflow, supporting the booking department
+- Removed unused code and updated old libraries each quarter, supporting the booking department
+- Joined the on-call rota and handled production incidents, supporting the booking department
+Skills
+Python, PostgreSQL, Git, Docker, Linux, Jenkins
+Education
+BSc Mathematics | University of Exeter | 2003 - 2006
+I used FastAPI at Cobalt Freight for a small internal service.
+I have not used Kubernetes or Redis.",
+13,Proven ability to use Google Analytics to evaluate campaign impact and inform content strategy.,"Aisha Rahman
+aisha.rahman@example.com | +44 7700 900555
+Experience
+Marketing Executive | Poppy & Finch
+- Planned SEO work that brought 15,000 new visitors a month
+- Wrote the weekly email newsletter
+Marketing Assistant | Stonegate Books | 2017 - 2019
+- Updated the website and social media pages
+Skills
+SEO, Copywriting, Email marketing, Photoshop
+Education
+BA English Literature | University of York | 2013 - 2016
+I worked at Poppy & Finch from March 2021 to August 2024.
+I took time away from work between 2019 and 2021.
+I used Google Analytics every week at Poppy & Finch.
+I managed a yearly budget of 60,000 pounds at Poppy & Finch.
+I have not used HubSpot. I used Mailchimp.",
+14,Raised test coverage from 55% to 80% to improve code quality.,"Daniel Okafor
+daniel.okafor@example.com | +44 7700 900111 | github.com/dokafor-example
+Summary
+Backend developer who likes simple, well-tested services.
+Experience
+Backend Developer | Tidewater Systems | Mar 2021 - Present
+- Built a FastAPI service that handles 40,000 parcel updates a day
+- Designed the PostgreSQL schema for the tracking database
+- Helped the team raise test coverage from 55% to 80%
+Junior Developer | Copperline Software | Jul 2018 - Feb 2021
+- Maintained Python scripts that import supplier files
+- Answered support tickets from 12 business customers
+Skills
+Python, FastAPI, PostgreSQL, Git, pytest
+Education
+BSc Computer Science | University of Leeds | 2015 - 2018
+I used Docker at Tidewater Systems to package the parcel service.
+I cached lookups with Redis at Tidewater Systems.
+I have never used Kubernetes.",
+15,Scheduling,"Rosa Lindqvist
+rosa.lindqvist@example.com | +44 7700 900444
+Summary
+Office administrator with an interest in technology.
+Experience
+Office Administrator | Birchwood Dental Group | Feb 2019 - Present
+- Manage calendars and travel for 6 dentists
+- Set up new laptops and email accounts for staff
+- Keep the stock spreadsheet in Excel up to date
+Receptionist | Hotel Marina | May 2016 - Jan 2019
+- Welcomed guests and handled bookings by phone
+Skills
+Excel, Customer service, Scheduling
+Education
+Diploma in Business Administration | Riverside College | 2014 - 2016
+I have never used AWS, Kubernetes, Terraform or Linux.
+I have not written code.
+I did set up the office Wi-Fi and printers.",
+16,Software Developer | Aspen Robotics | 2019 - 2024,"
+I was a Software Developer at Aspen Robotics from 2020 to 2024.
+I built Python services with FastAPI at Aspen Robotics.
+I used PostgreSQL and Git at Aspen Robotics.
+I packaged services with Docker.
+I have never used Kubernetes or Redis.
+I have a BSc in Computer Science from Delft University of Technology, 2016 to 2019.",
+17,"Software Engineering graduate with project experience building applications using Python, FastAPI, and PostgreSQL.","
+I have never had a paid job.
+For my final-year project I built a library booking system with Python and FastAPI.
+The booking system stored its data in PostgreSQL.
+I worked on the project with 2 classmates and we shared code with Git.
+I have not used Docker, Kubernetes or Redis.
+I volunteered at a coding club for children in 2025.
+I have a BSc in Software Engineering from Lahore Garrison University, 2022 to 2026.",
+18,Trained new starters on the deployment process and Git workflow.,"Priya Anand
+priya.anand@example.com | +44 7700 900456
+Summary
+Backend developer with a long record in logistics and finance systems.
+Experience
+Software Developer | Cobalt Freight | 2023 - Present
+- Reviewed pull requests and agreed coding standards with the team, supporting the warehouse department
+- Wrote integration tests for the billing service in Python, supporting the warehouse department
+- Moved scheduled reports from spreadsheets to PostgreSQL queries, supporting the warehouse department
+- Wrote runbooks so that support staff could restart failed jobs, supporting the warehouse department
+- Met customers every month to collect requests and explain releases, supporting the warehouse department
+- Fixed slow database queries that delayed the nightly import, supporting the warehouse department
+- Trained new starters on the deployment process and Git workflow, supporting the warehouse department
+- Removed unused code and updated old libraries each quarter, supporting the warehouse department
+- Joined the on-call rota and handled production incidents, supporting the warehouse department
+Software Developer | Marble Finance | 2021 - 2023
+- Reviewed pull requests and agreed coding standards with the team, supporting the payments department
+- Wrote integration tests for the billing service in Python, supporting the payments department
+- Moved scheduled reports from spreadsheets to PostgreSQL queries, supporting the payments department
+- Wrote runbooks so that support staff could restart failed jobs, supporting the payments department
+- Met customers every month to collect requests and explain releases, supporting the payments department
+- Fixed slow database queries that delayed the nightly import, supporting the payments department
+- Trained new starters on the deployment process and Git workflow, supporting the payments department
+- Removed unused code and updated old libraries each quarter, supporting the payments department
+- Joined the on-call rota and handled production incidents, supporting the payments department
+Software Developer | Juniper Shipping | 2019 - 2021
+- Reviewed pull requests and agreed coding standards with the team, supporting the customs department
+- Wrote integration tests for the billing service in Python, supporting the customs department
+- Moved scheduled reports from spreadsheets to PostgreSQL queries, supporting the customs department
+- Wrote runbooks so that support staff could restart failed jobs, supporting the customs department
+- Met customers every month to collect requests and explain releases, supporting the customs department
+- Fixed slow database queries that delayed the nightly import, supporting the customs department
+- Trained new starters on the deployment process and Git workflow, supporting the customs department
+- Removed unused code and updated old libraries each quarter, supporting the customs department
+- Joined the on-call rota and handled production incidents, supporting the customs department
+Software Developer | Orchid Bank | 2017 - 2019
+- Reviewed pull requests and agreed coding standards with the team, supporting the lending department
+- Wrote integration tests for the billing service in Python, supporting the lending department
+- Moved scheduled reports from spreadsheets to PostgreSQL queries, supporting the lending department
+- Wrote runbooks so that support staff could restart failed jobs, supporting the lending department
+- Met customers every month to collect requests and explain releases, supporting the lending department
+- Fixed slow database queries that delayed the nightly import, supporting the lending department
+- Trained new starters on the deployment process and Git workflow, supporting the lending department
+- Removed unused code and updated old libraries each quarter, supporting the lending department
+- Joined the on-call rota and handled production incidents, supporting the lending department
+Software Developer | Falcon Couriers | 2015 - 2017
+- Reviewed pull requests and agreed coding standards with the team, supporting the routing department
+- Wrote integration tests for the billing service in Python, supporting the routing department
+- Moved scheduled reports from spreadsheets to PostgreSQL queries, supporting the routing department
+- Wrote runbooks so that support staff could restart failed jobs, supporting the routing department
+- Met customers every month to collect requests and explain releases, supporting the routing department
+- Fixed slow database queries that delayed the nightly import, supporting the routing department
+- Trained new starters on the deployment process and Git workflow, supporting the routing department
+- Removed unused code and updated old libraries each quarter, supporting the routing department
+- Joined the on-call rota and handled production incidents, supporting the routing department
+Software Developer | Pebble Insurance | 2013 - 2015
+- Reviewed pull requests and agreed coding standards with the team, supporting the claims department
+- Wrote integration tests for the billing service in Python, supporting the claims department
+- Moved scheduled reports from spreadsheets to PostgreSQL queries, supporting the claims department
+- Wrote runbooks so that support staff could restart failed jobs, supporting the claims department
+- Met customers every month to collect requests and explain releases, supporting the claims department
+- Fixed slow database queries that delayed the nightly import, supporting the claims department
+- Trained new starters on the deployment process and Git workflow, supporting the claims department
+- Removed unused code and updated old libraries each quarter, supporting the claims department
+- Joined the on-call rota and handled production incidents, supporting the claims department
+Software Developer | Quartz Trading | 2011 - 2013
+- Reviewed pull requests and agreed coding standards with the team, supporting the settlements department
+- Wrote integration tests for the billing service in Python, supporting the settlements department
+- Moved scheduled reports from spreadsheets to PostgreSQL queries, supporting the settlements department
+- Wrote runbooks so that support staff could restart failed jobs, supporting the settlements department
+- Met customers every month to collect requests and explain releases, supporting the settlements department
+- Fixed slow database queries that delayed the nightly import, supporting the settlements department
+- Trained new starters on the deployment process and Git workflow, supporting the settlements department
+- Removed unused code and updated old libraries each quarter, supporting the settlements department
+- Joined the on-call rota and handled production incidents, supporting the settlements department
+Software Developer | Raven Media | 2009 - 2011
+- Reviewed pull requests and agreed coding standards with the team, supporting the advertising department
+- Wrote integration tests for the billing service in Python, supporting the advertising department
+- Moved scheduled reports from spreadsheets to PostgreSQL queries, supporting the advertising department
+- Wrote runbooks so that support staff could restart failed jobs, supporting the advertising department
+- Met customers every month to collect requests and explain releases, supporting the advertising department
+- Fixed slow database queries that delayed the nightly import, supporting the advertising department
+- Trained new starters on the deployment process and Git workflow, supporting the advertising department
+- Removed unused code and updated old libraries each quarter, supporting the advertising department
+- Joined the on-call rota and handled production incidents, supporting the advertising department
+Software Developer | Saffron Travel | 2007 - 2009
+- Reviewed pull requests and agreed coding standards with the team, supporting the booking department
+- Wrote integration tests for the billing service in Python, supporting the booking department
+- Moved scheduled reports from spreadsheets to PostgreSQL queries, supporting the booking department
+- Wrote runbooks so that support staff could restart failed jobs, supporting the booking department
+- Met customers every month to collect requests and explain releases, supporting the booking department
+- Fixed slow database queries that delayed the nightly import, supporting the booking department
+- Trained new starters on the deployment process and Git workflow, supporting the booking department
+- Removed unused code and updated old libraries each quarter, supporting the booking department
+- Joined the on-call rota and handled production incidents, supporting the booking department
+Skills
+Python, PostgreSQL, Git, Docker, Linux, Jenkins
+Education
+BSc Mathematics | University of Exeter | 2003 - 2006
+I used FastAPI at Cobalt Freight for a small internal service.
+I have not used Kubernetes or Redis.",
+19,Used Google Analytics to evaluate the impact of campaigns and inform future content strategy.,"Aisha Rahman
+aisha.rahman@example.com | +44 7700 900555
+Experience
+Marketing Executive | Poppy & Finch
+- Planned SEO work that brought 15,000 new visitors a month
+- Wrote the weekly email newsletter
+Marketing Assistant | Stonegate Books | 2017 - 2019
+- Updated the website and social media pages
+Skills
+SEO, Copywriting, Email marketing, Photoshop
+Education
+BA English Literature | University of York | 2013 - 2016
+I worked at Poppy & Finch from March 2021 to August 2024.
+I took time away from work between 2019 and 2021.
+I used Google Analytics every week at Poppy & Finch.
+I managed a yearly budget of 60,000 pounds at Poppy & Finch.
+I have not used HubSpot. I used Mailchimp.",

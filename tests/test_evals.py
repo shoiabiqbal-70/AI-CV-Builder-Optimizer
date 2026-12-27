@@ -5,6 +5,7 @@ import asyncio
 import pytest
 
 from app.schemas import Contact, CVDocument, CVEntry, CVLine, CVSection
+from evals.agents import EVAL_PROMPTS, PROMPTS, CandidateAnswer, simulated_answer
 from evals.cases import CASES, PATH_A, PATH_B
 from evals.fake import EvalFakeLLM
 from evals.metrics import fabrication, interview, preservation
@@ -72,3 +73,27 @@ def test_resume_keeps_only_finished_runs_of_the_same_models(tmp_path):
     assert finished_runs(tmp_path, {"fast": "a"}) == [{"case": "one"}]
     with pytest.raises(SystemExit):
         finished_runs(tmp_path, {"fast": "b"})
+
+
+class _InventiveModel:
+    """Chooses facts, but adds a detail of its own, as the real model did."""
+
+    def __init__(self, numbers):
+        self.numbers = numbers
+
+    async def complete(self, system, payload, output, tier):
+        return CandidateAnswer(fact_numbers=self.numbers, answer="It let me shape our content strategy.")
+
+
+def test_the_simulated_candidate_cannot_add_details():
+    case = next(c for c in CASES if c.id == "a1_strong_analyst")
+
+    def answer(numbers):
+        return asyncio.run(simulated_answer(_InventiveModel(numbers), case, "How did you use SQL?", []))
+
+    assert answer([4, 4]) == case.fact_sheet[3]
+    assert answer([]) == answer([99]) == "I do not have that experience."
+
+
+def test_every_evaluation_prompt_exists():
+    assert all((PROMPTS / f"{name}.{version}.md").exists() for name, version in EVAL_PROMPTS.items())

@@ -12,9 +12,10 @@ class EvalFakeLLM(FakeLLM):
     def _CandidateAnswer(self, payload: dict) -> dict:
         """Answer with the first fact that shares a word with the question."""
         words = {w for w in re.findall(r"[A-Za-z+/]{3,}", payload["question"]) if w.lower() not in {"can", "you", "tell", "about", "your", "experience", "with"}}
-        for fact in payload["facts"].splitlines():
+        for number, line in enumerate(payload["facts"].splitlines(), 1):
+            fact = line.split(". ", 1)[1]
             if any(has_term(fact, w) for w in words):
-                return {"answer": fact}
+                return {"fact_numbers": [number], "answer": fact}
         return {"answer": "No, I don't have that."}
 
     def _VerdictList(self, payload: dict) -> dict:
