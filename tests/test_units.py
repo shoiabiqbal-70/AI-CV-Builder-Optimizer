@@ -230,3 +230,29 @@ def test_cost_per_cv_counts_only_finished_cvs():
     ]
     assert cost_per_cv(rows) == (2, 0.009)
     assert cost_per_cv([]) == (0, None)
+
+
+def test_mixed_date_styles_become_one_style():
+    from app.rendering.document import one_date_style
+
+    assert one_date_style(["March 2021", "Present", "01/2019", "Sept 2018", "2016"]) == {
+        "March 2021": "Mar 2021",
+        "Present": "Present",
+        "01/2019": "Jan 2019",
+        "Sept 2018": "Sep 2018",
+        "2016": "2016",  # no month was given, so none is added
+    }
+    for same in (["March 2021", "May 2020", "June 2019"], ["Mar 2021", "May 2020", "Jun 2019"], ["01/2019", "12/2020"], ["2019", ""], ["Summer 2019", "Marathon 2021", "March 2020"]):
+        assert one_date_style(same) == {d: d for d in same}  # one style already, so nothing is touched
+
+
+def test_a_job_bullet_is_not_repeated_under_projects():
+    from app.rendering.document import build_document
+    from app.schemas import CandidateProfile, CVDraft
+
+    profile = CandidateProfile(experiences=[{"id": "E1", "employer": "Cobalt", "title": "Developer", "start": "March 2021", "end": "01/2023", "source": {"type": "cv", "location": "Experience"}}])
+    lines = [{"text": "Used FastAPI for a service.", "fact_ids": ["F1"]}]
+    draft = CVDraft(experiences=[{"experience_id": "E1", "bullets": lines}], projects=[*lines, {"text": "Built a chess app", "fact_ids": ["F2"]}])
+    document = build_document(draft, profile, set())
+    assert [line.text for s in document.sections if s.name == "projects" for line in s.lines] == ["Built a chess app"]
+    assert [e.dates for s in document.sections for e in s.entries] == ["Mar 2021 – Jan 2023"]

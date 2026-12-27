@@ -38,7 +38,7 @@ Practise until you can find each one in under a minute.
 | where private details are hidden | `mask_contacts()` in `app/guardrails.py` |
 | where the AI's answer is checked | `complete()` in `app/llm/client.py` |
 | where the score is calculated | `score_cv()` in `app/scoring/ats.py` |
-| a prompt | `app/prompts/writer.v1.md` |
+| a prompt | `app/prompts/writer.v2.md` |
 | the test for a planted lie | `tests/test_fact_checker.py` |
 
 ## "What happens if..."
