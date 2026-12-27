@@ -6,6 +6,7 @@ photo is: in the checkpointer it would be copied again at every step.
 
 import asyncio
 import logging
+import secrets
 import sqlite3
 import time
 from pathlib import Path
@@ -92,11 +93,12 @@ class Store:
         return rows[0] if rows else None
 
     async def delete_session(self, session_id: str) -> None:
-        """Forget a session. Its metrics stay, but are no longer linked to it."""
+        """Forget a session. Its metrics stay together under a new random name, which nobody can link to the session."""
+        nameless = f"deleted-{secrets.token_hex(8)}"
         await self._execute(
             ("DELETE FROM sessions WHERE id = ?", (session_id,)),
             ("DELETE FROM photos WHERE session_id = ?", (session_id,)),
-            ("UPDATE agent_steps SET session_id = NULL WHERE session_id = ?", (session_id,)),
+            ("UPDATE agent_steps SET session_id = ? WHERE session_id = ?", (nameless, session_id)),
         )
 
     async def save_photo(self, session_id: str, image: bytes) -> None:

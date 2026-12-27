@@ -56,6 +56,19 @@ An AI assistant wrote the first version of the plan, code, tests and documents i
 40. "now you should check the pdf and see everything is completed now?"
 41. "Add my prompts"
 42. "Correct and push"
+43. "Merge it"
+44. "please check these are all completed?" (The bonus features section of the brief was pasted here.)
+45. "Yes, add them"
+46. "Push and merge it"
+47. (Only the testing section of the brief was pasted.)
+48. "done"
+49. (Only the Git and GitHub section of the brief was pasted.)
+50. (Only the code quality and AI usage policy sections of the brief were pasted.)
+51. "Yes, fix them"
+52. "yes commit this and push and merge it"
+53. (Only the sections of the brief on error handling, API documentation, deployment and monitoring were pasted.)
+54. "continue and complete everything"
+55. "Push and merge it"
 
 The prompts are copied word for word, including spelling mistakes. Only what is marked in brackets was left out.
 

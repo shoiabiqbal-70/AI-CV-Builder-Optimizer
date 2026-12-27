@@ -1,10 +1,23 @@
 """Turns saved agent steps into the numbers on the Monitoring screen."""
 
+_EXTRAS = {"Cover Letter Writer", "Interview Coach", "Outreach Writer"}  # made after the CV, so not part of its cost
+
 
 def percentile(values: list[float], share: float) -> float:
     """The value that `share` of the list is at or below. 0.5 is the median, 0.95 a slow case."""
     ordered = sorted(values)
     return ordered[min(len(ordered) - 1, round(share * (len(ordered) - 1)))] if ordered else 0.0
+
+
+def cost_per_cv(rows: list[tuple]) -> tuple[int, float | None]:
+    """How many CVs were finished, and what one cost on average. Sessions that made no CV do not count."""
+    sessions: dict[str, list[tuple]] = {}
+    for row in rows:
+        if row[0] and row[2] not in _EXTRAS:
+            sessions.setdefault(row[0], []).append(row)
+    # A CV is finished once the Fact-Checker has checked it without an error.
+    costs = [sum(r[6] for r in steps) for steps in sessions.values() if any(r[2] == "Fact-Checker" and not r[7] for r in steps)]
+    return len(costs), round(sum(costs) / len(costs), 5) if costs else None
 
 
 def summarize(rows: list[tuple]) -> dict:
@@ -31,8 +44,5 @@ def summarize(rows: list[tuple]) -> dict:
     paths = {}
     for path, group in by_path.items():
         paths[path] = describe(group)
-        # Cost per session uses sessions that still exist, because deleted ones are no longer linked.
-        linked = [r for r in group if r[0]]
-        sessions = {r[0] for r in linked}
-        paths[path]["cost_per_session_usd"] = round(sum(r[6] for r in linked) / len(sessions), 5) if sessions else 0.0
+        paths[path]["cvs"], paths[path]["cost_per_cv_usd"] = cost_per_cv(group)
     return {"by_agent": {name: describe(group) for name, group in sorted(by_agent.items())}, "by_path": paths}

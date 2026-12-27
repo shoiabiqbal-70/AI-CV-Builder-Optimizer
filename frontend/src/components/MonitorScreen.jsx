@@ -41,7 +41,7 @@ export default function MonitorScreen({ run }) {
           <Table caption="By agent" first="Agent" rows={data.by_agent} />
           <Table caption="By path" first="Path" rows={data.by_path} />
           <p>
-            Cost per session: {Object.entries(data.by_path).map(([p, r]) => `${p === 'build' ? 'build from scratch' : 'improve a CV'} $${r.cost_per_session_usd.toFixed(4)}`).join(', ')}
+            Cost per CV: {Object.entries(data.by_path).map(([p, r]) => `${p === 'build' ? 'build from scratch' : 'improve a CV'} ${r.cvs ? `$${r.cost_per_cv_usd.toFixed(4)} (average of ${r.cvs})` : 'no finished CV yet'}`).join(', ')}
           </p>
         </>
       )}
