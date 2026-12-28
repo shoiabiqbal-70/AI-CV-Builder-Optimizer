@@ -1,11 +1,22 @@
 """Agent 5: checks every claim against the user's facts, independently of the Writer."""
 
+import re
 from collections.abc import Iterator
 
 from app.agents.base import Agent
 from app.guardrails import output_problem
 from app.schemas import CandidateProfile, CVDraft, DraftLine, JobProfile, Verdict, VerdictList
-from app.text_match import has_term, missing_numbers, shows_skill, skills_in
+from app.text_match import has_term, missing_numbers, normalize, shows_skill, skills_in
+
+# Words that raise the user's level, and purposes that sound good. Both are fine only if the user said them.
+_LEVEL = r"\b(proficien|expert|extensive|highly|advanced|seasoned|proven|in-depth|accomplished|master(?:y|ed))"
+_PURPOSE = r"\bto (support|drive|inform|improve|enhance|optimi[sz]e|ensure|boost|increase|enable|facilitate|streamline|maximi[sz]e|strengthen)\b"
+
+
+def overstated(claim: str, proof: str) -> str:
+    """The first word that promises more than the facts say, or an empty string."""
+    words, proof = normalize(claim), normalize(proof)
+    return next((m[1] for pattern in (_LEVEL, _PURPOSE) for m in re.finditer(pattern, words) if not re.search(rf"\b{re.escape(m[1])}", proof)), "")
 
 
 def claims_in(draft: CVDraft) -> Iterator[tuple[str, DraftLine, str]]:
@@ -46,6 +57,8 @@ class FactChecker(Agent):
         synonyms = {s.name: s.synonyms for s in [*job.must_have, *job.nice_to_have]}
         if claim_id.startswith("skill."):
             return "" if shows_skill(proof, line.text, synonyms.get(line.text)) else "This skill is not in the facts."
+        if word := overstated(line.text, proof):
+            return f'"{word}" claims more than the facts say. State only what the facts say.'
         for skill in skills_in(line.text, list(synonyms)):
             if not has_term(proof, skill, synonyms.get(skill)):
                 return f"{skill} is not in the cited facts."

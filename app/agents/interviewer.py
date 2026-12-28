@@ -3,7 +3,7 @@
 import re
 
 from app.agents.base import Agent
-from app.agents.evidence import Added, add_findings, clean_date
+from app.agents.evidence import Added, add_findings, add_missed_skills, clean_date, dates_that_disagree
 from app.agents.interview_policy import Mode, Topic
 from app.guardrails import find_injection, output_problem
 from app.schemas import AnswerFindings, CandidateProfile, GapAnalysis, GapItem, JobProfile, Question
@@ -87,6 +87,12 @@ class Interviewer(Agent):
         if topic.kind == "dates":
             return self._fill_dates(topic, found, answer, profile), Added()
         added = add_findings(profile, found, source_type="interview", location=f"Answer {number}", text=answer, context=question)
+        # The model sometimes skips a sentence, so code looks for skills and dates it left out.
+        if found.quality in ("clear", "vague"):
+            asked_about = topic.label if topic.kind == "requirement" else ""
+            added.added += add_missed_skills(profile, answer, location=f"Answer {number}", asked_about=asked_about).added
+        known = {(c["experience_id"], c["field"]) for c in added.conflicts}
+        added.conflicts += [c for c in dates_that_disagree(profile, answer) if (c["experience_id"], c["field"]) not in known]
         return found.quality, added
 
     @staticmethod

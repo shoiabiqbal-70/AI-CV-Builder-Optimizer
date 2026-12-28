@@ -7,9 +7,9 @@ so nothing becomes a fact until code has found it in the source text.
 import re
 from dataclasses import dataclass, field
 
-from app.guardrails import output_problem
+from app.guardrails import find_injection, output_problem
 from app.schemas import CandidateProfile, Certification, Education, Experience, Fact, Findings, FoundCertification, FoundEducation, FoundExperience, FoundFact, Source
-from app.text_match import contains_quote, contains_words, has_term, missing_numbers, normalize, squeeze
+from app.text_match import contains_quote, contains_words, has_term, missing_numbers, normalize, shows_skill, skills_in, squeeze
 
 _PRESENT = {"present", "current", "currently", "now", "today", "ongoing", "still", "date"}
 # Words that name a qualification. "I studied statistics" has none, so it is a subject and not a degree.
@@ -217,3 +217,59 @@ def add_findings(profile: CandidateProfile, found: Findings, *, source_type: str
         result.added += 1
     profile.assign_ids()
     return result
+
+
+_WISH = re.compile(r"\b(want|hope|wish|would like|i'd like|i'd love|would love|interested|plan to|going to|if i|learn)\b|\?")
+
+
+def _about_the_user(words: str, known: list[str]) -> bool:
+    """True for "I" and "we", and for "the booking system ..." once the user has said the booking system is theirs."""
+    subject = re.match(r"(?:the|this|my|our) (\w+ \w+)", words)
+    return bool(re.search(r"\b(i|we)\b", words) or (subject and any(subject[1] in normalize(k) for k in known)))
+
+
+def add_missed_skills(profile: CandidateProfile, text: str, *, location: str, asked_about: str = "") -> Added:
+    """Store a sentence in which the user says they have a skill, if the model left that skill out.
+
+    The fact is the user's own sentence, so nothing is added to what they said. Denials, wishes and
+    sentences that are not about the user are left alone.
+    """
+    result = Added()
+    for sentence in (s.strip() for s in re.split(r"(?<=[.!?])\s+|\n", text)):
+        words = normalize(sentence)
+        known = list(profile.evidence().values())
+        if not _about_the_user(words, known) or _WISH.search(words) or len(sentence) > 400 or find_injection(sentence):
+            continue
+        skills = [s for s in skills_in(sentence, [asked_about] if asked_about else None) if shows_skill(sentence, s)]
+        if all(any(shows_skill(fact, s) for fact in known) for s in skills):
+            continue  # nothing is missing
+        employers = [e.employer for e in profile.experiences if contains_words(sentence, e.employer)]
+        fact = FoundFact(kind="responsibility", text=sentence, quote=sentence, employer=employers[0] if len(set(employers)) == 1 else "")
+        result.added += add_findings(profile, Findings(facts=[fact]), source_type="interview", location=location, text=sentence).added
+    return result
+
+
+_DATE = r"(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? )?(?:19|20)\d{2}"
+_PERIOD = re.compile(rf"\b(?P<start>{_DATE}) ?(?:to|until|till|-) ?(?P<end>{_DATE}|present|now|today)\b|\bsince (?P<since>{_DATE})", re.IGNORECASE)
+
+
+def dates_that_disagree(profile: CandidateProfile, text: str) -> list[dict]:
+    """Find a sentence that gives a known job other dates than before. The user is then asked which date is right.
+
+    A period that lies inside the job, with another start and another end, is more likely a project, so it is ignored.
+    """
+    clashes = []
+    for sentence in re.split(r"(?<=[.!?])\s+|\n", text):
+        jobs = [e for e in profile.experiences if e.employer and contains_words(sentence, e.employer)]
+        period = _PERIOD.search(re.sub(r"[‐-―]", "-", sentence))
+        if len(jobs) != 1 or not period:
+            continue
+        said = {"start": period["start"] or period["since"], "end": clean_date(period["end"], sentence) if period["end"] else ""}
+        found = [
+            {"experience_id": jobs[0].id, "field": name, "old": getattr(jobs[0], name), "new": new}
+            for name, new in said.items()
+            if new and _dates_conflict(getattr(jobs[0], name), new)
+        ]
+        if len(found) == 1 and found[0] not in clashes:
+            clashes += found
+    return clashes
