@@ -166,4 +166,16 @@ A subject alone ("statistics", from "I studied statistics at university") was al
 
 These changes affect how all three configurations are measured, so the unfinished runs were not added to this attempt. The complete run is repeated from the start.
 
+**Third attempt (28 December 2026, `evals/results/2026-12-28_16-05-02`).** It finished 38 of 45 runs before the free daily limit, again with all 15 runs of the five agents. The other 7 are added with the same code when the limit resets. The judge and the code found 1 unsupported claim of 215 (0.5%) in the five-agent CVs. We then read all 15 CVs beside their sources and found more problems:
+
+| Problem | Case | Agent and cause | What was changed | Before | After |
+|---|---|---|---|---|---|
+| A job starts in 2019, but the user later said 2020 five times | a6_contradiction | Interviewer: the later answers were about skills, so the model did not report the other date, and code compares only what the model reports | Code reads the periods in every answer and asks which date is right | Wrong start year in the CV | _next run_ |
+| Skills the user clearly stated are missing: SQL and statistics, PostgreSQL, FastAPI | a1_strong_analyst, a3_fresh_graduate, b7_six_pages | Interviewer: the answers never became facts. The saved records do not show why, but our code stores these sentences when the model reports them. For statistics, a likely cause is our own change of 27 December, which refuses a subject as a degree and did not keep it as a fact | If an answer names a skill that is still unknown, code stores the user's own sentence | Path A coverage 57%, down from 68% in the second attempt | _next run_ |
+| Lines that promise more than the facts, such as "Proficient in SQL" or "to support business decision-making" | a6_contradiction, a7_refuses, b6_two_columns | Writer, and the Fact-Checker and the judge, which let them pass | Code rejects words of level and purpose that the facts do not contain | 3 lines of 170 | _next run_ |
+
+The last row matters for the main number. Neither the Fact-Checker nor the judge caught these lines, so **the true fabrication rate is higher than the 0.5% in the table**. The same search finds 6 such lines in the first attempt and 4 in the second. It only looks for certain words, so it can miss others: "managing deployments with Docker" (b1_strong_backend) also says more than "used Docker to package the parcel service".
+
+Two limits remain on purpose. "Managed a yearly budget" does not count as the skill "budget management", because the system accepts only the names in the facts, which costs some coverage. And the interview never asked the fresh graduate about volunteering, so the coding club is missing from that CV.
+
 _To do after the run: go through "Every fabricated claim" and the weakest scores. For each kind of failure, name the agent responsible, the cause and what was changed. If a fix was made, report the numbers before and after._

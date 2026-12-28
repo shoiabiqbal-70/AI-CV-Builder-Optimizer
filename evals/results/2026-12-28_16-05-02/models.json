@@ -1,0 +1,23 @@
+{
+ "fast": "gemini-3.1-flash-lite",
+ "strong": "gemini-3.5-flash-lite",
+ "judge": "gemini-3.5-flash-lite",
+ "prompts": {
+  "job_analyst": "v1",
+  "cv_parser": "v1",
+  "gap_analysis": "v1",
+  "interviewer_ask": "v2",
+  "interviewer_extract": "v2",
+  "writer": "v2",
+  "fact_checker": "v1",
+  "cover_letter": "v1",
+  "interview_coach": "v1",
+  "outreach": "v1"
+ },
+ "evaluation": {
+  "simulated_candidate": "v2",
+  "claim_judge": "v2",
+  "quality_judge": "v1",
+  "baseline": "v1"
+ }
+}
