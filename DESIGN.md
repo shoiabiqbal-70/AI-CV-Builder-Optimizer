@@ -134,6 +134,14 @@ The review screen can be saved many times, but each save needs a click, so it ca
 
 **Trade-off:** three-column or very artistic layouts may be read in the wrong order. The review screen lets the user fix this.
 
+### Job post from a link (bonus)
+
+`POST /job-post` opens the page and returns its text. The user sees it in the form before anything starts, so a badly read page is noticed. Code looks first at the description that job sites write for search engines (schema.org `JobPosting`), because it has no menus in it, then at the visible text. No AI model is used.
+
+A server that opens any address can be used to reach private systems. So every address, and the target of every redirect, is looked up first and must be public. The connection then goes to exactly the checked IP address. Only normal web ports are allowed, with limits for time, size and the number of redirects.
+
+**Trade-off:** pages that need a sign-in or build their text with JavaScript cannot be read. A hidden browser could open some of them, but it would not fit into the free server, and many sites forbid it. The user is told to paste the text.
+
 ## 6. Interview strategy
 
 - **What to ask.** Path A starts with work history, because every later answer needs a job to belong to. Then come must-haves, education, results and nice-to-haves. Path B asks only about missing must-haves that this person may plausibly have, and about dates the CV leaves out.
@@ -202,9 +210,13 @@ If a job post has no nice-to-haves, for example, that part is left out and the r
 
 - **Interview state:** LangGraph's checkpointer, in SQLite on a computer and in Postgres (Neon) online. Render's free disk is wiped when the server sleeps, and its free Postgres expires after 30 days.
 - **Resume:** the page keeps the session id and token in the browser tab. `GET /sessions/{id}` returns the current screen.
-- **Access:** the token is random and only its hash is stored. A wrong token gives 404, the same as an unknown session.
+- **Guests:** the session token is random and only its hash is stored. A wrong token gives 404, the same as an unknown session.
+- **Accounts (bonus):** signing in returns a JWT, signed with HS256 and valid for 7 days. A session in an account opens only with its owner's JWT, and its session token stops working. Someone else's session gives 404. A guest who signs in keeps the CV they are working on.
+- **Passwords:** scrypt with a random salt for each one (N=2^14, r=8, p=5, which OWASP recommends and which fits into the free server's 512 MB). A wrong email and a wrong password give the same answer in about the same time. Ten tries in 15 minutes, counted per address and per email.
+- **Trade-off, login is optional:** a visitor can try the app at once, which suits a CV that is needed one time. The price is two kinds of access to test.
+- **Trade-off, JWT in the browser's local storage:** simple, and safe from requests forged by other sites. A script injected into the page could read it, so the page loads no scripts from other sites and React escapes all text. A single token cannot be cancelled before it ends; deleting the account does cancel it.
 - **After a failure:** the answer is already saved. The next request continues from the failed step, so nothing is stored twice.
-- **Deletion:** `DELETE` removes the state, the photo and the session. Sessions expire after 24 hours and are removed when the next session starts. Metrics stay, without a link to the session.
+- **Deletion:** `DELETE` removes the state, the photo and the session. Sessions expire after 24 hours, or after 30 days in an account, and are removed when the next session starts. Metrics stay, without a link to the session.
 
 ## 10. Prompt design
 
@@ -221,7 +233,8 @@ All routes are under `/api/v1`. Bodies are JSON, except the first request, which
 
 | Route | Purpose | Codes |
 |---|---|---|
-| `POST /sessions` | Start. The router picks the path: with a CV it is Path B | 201, 400, 413, 415, 422, 429, 503 |
+| `POST /job-post` | Read a job post from a link | 200, 400, 422, 429 |
+| `POST /sessions` | Start. The router picks the path: with a CV it is Path B | 201, 400, 401, 413, 415, 422, 429, 503 |
 | `GET /sessions/{id}` | Current screen and data | 200, 404 |
 | `POST /sessions/{id}/answers` | `answer`, `no_experience` or `finish` | 200, 400, 404, 409, 422, 503 |
 | `PUT /sessions/{id}/profile` | Save reviewed facts | 200, 400, 404, 409, 422 |
@@ -235,6 +248,10 @@ All routes are under `/api/v1`. Bodies are JSON, except the first request, which
 | `POST /sessions/{id}/reopen` | Go back to the facts | 200, 404, 409 |
 | `GET /sessions/{id}/files` and `/files/{pdf, docx, txt or json}` | List and download | 200, 404, 409, 422 |
 | `DELETE /sessions/{id}` | Delete everything | 204, 404 |
+| `PUT /sessions/{id}/owner` | Save a guest's CV to the account | 204, 401, 404 |
+| `POST /account`, `POST /account/login` | Create an account; sign in. Both return a JWT | 201 or 200, 400, 401, 409, 422, 429 |
+| `GET /account`, `GET /account/sessions` | Who is signed in; their CVs | 200, 401 |
+| `DELETE /account` | Delete the account and its CVs | 204, 401 |
 | `GET /metrics`, `GET /health` | Monitoring | 200 |
 
 Every error has `code`, `message` and `request_id`. There is no separate path field, so a request cannot contradict itself.
@@ -258,6 +275,8 @@ Each agent step records time, tokens, cost and error type. `/metrics` and the Mo
 | Unit | Matching, scoring, evidence, AI client with scripted replies | pytest |
 | Fact-Checker | Nine kinds of planted lies, and a Writer that lies every time | pytest |
 | API | Both paths, every status code, restart, timeout, five users at once | pytest with FastAPI's test client |
+| Accounts | Forged and old tokens, other users' CVs on every route, guessing | pytest |
+| Links | Private addresses, redirects, broken pages | pytest with a pretend internet |
 | Outside services | Retries and time limits of the database and Langfuse | pytest with a replaced network |
 | Evaluation code | Known fabrications must be counted | pytest |
 | Real quality | 15 cases with the real model | `evals/` |
@@ -269,4 +288,5 @@ Tests use a rule-based fake model, so they are free, fast and always give the sa
 - Rate limits are counted in memory, which is right for one server but not for several.
 - Skills outside the job post and the built-in list are checked by the model only, not by a rule.
 - A user can type something untrue on the review screen. The system trusts the user about their own life, and marks it as their edit.
-- There is no login. The session token protects each CV instead.
+- A forgotten password cannot be reset, and email addresses are not verified, because the app sends no emails.
+- Job posts behind a sign-in cannot be read from a link.

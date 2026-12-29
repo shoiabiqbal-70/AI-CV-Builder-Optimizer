@@ -22,10 +22,32 @@ export function saveSession(session) {
   }
 }
 
+// The login is kept until it ends or the user signs out, so "My CVs" works on the next visit.
+const ACCOUNT = 'account'
+let account = null // { email, token }
+try {
+  account = JSON.parse(localStorage.getItem(ACCOUNT))
+} catch {
+  // Signing in still works. It is only not remembered.
+}
+
+export const savedAccount = () => account
+
+export function saveAccount(next) {
+  account = next
+  try {
+    if (next) localStorage.setItem(ACCOUNT, JSON.stringify(next))
+    else localStorage.removeItem(ACCOUNT)
+  } catch {
+    // See above.
+  }
+}
+
 // Send a request and turn every failure into an Error with a message we can show.
 async function send(method, path, { session, json, form } = {}) {
   const headers = {}
-  if (session) headers['X-Session-Token'] = session.token
+  if (session?.token) headers['X-Session-Token'] = session.token
+  if (account) headers.Authorization = `Bearer ${account.token}`
   if (json) headers['Content-Type'] = 'application/json'
   let response
   try {
@@ -49,6 +71,13 @@ const query = (look) => new URLSearchParams(look).toString()
 export const api = {
   health: () => send('GET', '/health'),
   metrics: () => read(send('GET', '/metrics')),
+  jobPost: (link) => read(send('POST', '/job-post', { json: { link } })),
+
+  signUp: (email, password) => read(send('POST', '/account', { json: { email, password } })),
+  signIn: (email, password) => read(send('POST', '/account/login', { json: { email, password } })),
+  deleteAccount: () => send('DELETE', '/account'),
+  savedSessions: () => read(send('GET', '/account/sessions')),
+  saveToAccount: (session) => send('PUT', at(session, '/owner'), { session }),
 
   create({ jobText, jobFile, cvFile }) {
     const form = new FormData()

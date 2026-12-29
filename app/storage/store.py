@@ -27,6 +27,9 @@ _TABLES = [
         session_id TEXT, path TEXT, agent TEXT, latency_ms INTEGER, input_tokens INTEGER,
         output_tokens INTEGER, cost DOUBLE PRECISION, error TEXT, created_at DOUBLE PRECISION)""",
     "CREATE TABLE IF NOT EXISTS photos (session_id TEXT PRIMARY KEY, image BYTEA NOT NULL)",  # SQLite accepts this type name too
+    "CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL, created_at DOUBLE PRECISION NOT NULL)",
+    # A table of its own, so a database that already has sessions needs no change. No row means a guest's session.
+    "CREATE TABLE IF NOT EXISTS session_owners (session_id TEXT PRIMARY KEY, user_id TEXT NOT NULL, title TEXT NOT NULL, created_at DOUBLE PRECISION NOT NULL)",
 ]
 
 
@@ -87,9 +90,10 @@ class Store:
         values = (session_id, token_hash, path, time.time() + ttl_hours * 3600)
         await self._execute(("INSERT INTO sessions (id, token_hash, path, expires_at) VALUES (?, ?, ?, ?)", values))
 
-    async def get_session(self, session_id: str) -> tuple[str, str] | None:
-        """Return (token hash, path) for a session that has not expired."""
-        rows = await self._execute(("SELECT token_hash, path FROM sessions WHERE id = ? AND expires_at > ?", (session_id, time.time())))
+    async def get_session(self, session_id: str) -> tuple[str, str, str | None] | None:
+        """Return (token hash, path, owner's id or None) for a session that has not expired."""
+        sql = "SELECT s.token_hash, s.path, o.user_id FROM sessions s LEFT JOIN session_owners o ON o.session_id = s.id WHERE s.id = ? AND s.expires_at > ?"
+        rows = await self._execute((sql, (session_id, time.time())))
         return rows[0] if rows else None
 
     async def delete_session(self, session_id: str) -> None:
@@ -98,8 +102,46 @@ class Store:
         await self._execute(
             ("DELETE FROM sessions WHERE id = ?", (session_id,)),
             ("DELETE FROM photos WHERE session_id = ?", (session_id,)),
+            ("DELETE FROM session_owners WHERE session_id = ?", (session_id,)),
             ("UPDATE agent_steps SET session_id = ? WHERE session_id = ?", (nameless, session_id)),
         )
+
+    # ------------------------------------------------------------ accounts
+
+    async def add_user(self, user_id: str, email: str, password_hash: str) -> bool:
+        """Record a new account. Returns False if the email is taken, even when two requests arrive together."""
+        sql = "INSERT INTO users (id, email, password_hash, created_at) VALUES (?, ?, ?, ?) ON CONFLICT (email) DO NOTHING RETURNING id"
+        return bool(await self._execute((sql, (user_id, email, password_hash, time.time()))))
+
+    async def find_user(self, email: str) -> tuple[str, str] | None:
+        """Return (id, password hash) for an email."""
+        rows = await self._execute(("SELECT id, password_hash FROM users WHERE email = ?", (email,)))
+        return rows[0] if rows else None
+
+    async def user_email(self, user_id: str) -> str | None:
+        """Return the email of an account that still exists."""
+        rows = await self._execute(("SELECT email FROM users WHERE id = ?", (user_id,)))
+        return rows[0][0] if rows else None
+
+    async def delete_user(self, user_id: str) -> None:
+        """Forget the account. Its sessions are deleted first, by the session service."""
+        await self._execute(("DELETE FROM users WHERE id = ?", (user_id,)))
+
+    async def own_session(self, session_id: str, user_id: str, title: str, ttl_hours: int) -> None:
+        """Give a session to an account and keep it longer. The first owner stays the owner."""
+        now = time.time()
+        await self._execute(
+            ("INSERT INTO session_owners (session_id, user_id, title, created_at) VALUES (?, ?, ?, ?) ON CONFLICT (session_id) DO NOTHING", (session_id, user_id, title, now)),
+            ("UPDATE sessions SET expires_at = ? WHERE id = ?", (now + ttl_hours * 3600, session_id)),
+        )
+
+    async def sessions_of(self, user_id: str) -> list[tuple]:
+        """List an account's sessions that have not expired, newest first."""
+        sql = """SELECT s.id, s.path, o.title, o.created_at, s.expires_at FROM session_owners o JOIN sessions s ON s.id = o.session_id
+                 WHERE o.user_id = ? AND s.expires_at > ? ORDER BY o.created_at DESC"""
+        return await self._execute((sql, (user_id, time.time())))
+
+    # ------------------------------------------------------------ photos
 
     async def save_photo(self, session_id: str, image: bytes) -> None:
         """Save the photo for a session, replacing any earlier one."""

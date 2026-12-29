@@ -79,6 +79,9 @@ An AI assistant wrote the first version of the plan, code, tests and documents i
 63. "Merge when green"
 64. "continue"
 65. "Push both branches"
+66. "Commit and push"
+67. "is there anything remaining now?"
+68. "you can finish these two, "login, reading a job post from a URL""
 
 The prompts are copied word for word, including spelling mistakes. Only what is marked in brackets was left out.
 

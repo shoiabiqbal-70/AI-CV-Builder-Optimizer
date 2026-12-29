@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { api, savedSession, saveSession } from './api.js'
+import { api, saveAccount, savedAccount, savedSession, saveSession } from './api.js'
+import AccountScreen from './components/AccountScreen.jsx'
 import InterviewScreen from './components/InterviewScreen.jsx'
 import Logo from './components/Logo.jsx'
 import { AnswersView, JobView } from './components/LookBack.jsx'
@@ -17,6 +18,8 @@ const STEPS = [
   ['completed', 'Your CV'],
 ]
 
+const pageInAddress = () => ({ '#monitoring': 'monitoring', '#account': 'account' })[window.location.hash] ?? ''
+
 export default function App() {
   const [session, setSession] = useState(savedSession) // { id, token }
   const [state, setState] = useState(null) // the latest SessionState from the backend
@@ -25,12 +28,13 @@ export default function App() {
   const [error, setError] = useState('')
   const [waking, setWaking] = useState(false)
   const [theme, setTheme] = useState(savedTheme)
-  const [monitoring, setMonitoring] = useState(window.location.hash === '#monitoring')
+  const [account, setAccount] = useState(savedAccount) // { email, token }, or null for a guest
+  const [page, setPage] = useState(pageInAddress) // a page beside the CV: 'monitoring', 'account' or ''
 
   useEffect(() => applyTheme(theme), [theme])
 
   useEffect(() => {
-    const onHash = () => setMonitoring(window.location.hash === '#monitoring')
+    const onHash = () => setPage(pageInAddress())
     window.addEventListener('hashchange', onHash)
     // The free server sleeps when nobody uses it. Say so if it does not answer quickly.
     const timer = setTimeout(() => setWaking(true), 2500)
@@ -39,7 +43,7 @@ export default function App() {
       .then(() => session && api.state(session).then(setState))
       .catch((problem) => {
         if (problem.status === 404) leave() // the saved session has expired
-        else setError(problem.message)
+        else report(problem)
       })
       .finally(() => {
         clearTimeout(timer)
@@ -48,6 +52,12 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHash)
   }, []) // run once, when the page opens
 
+  // A login ends after some days. Then the page goes back to a guest, and the message says why.
+  function report(problem) {
+    if (problem.status === 401 && savedAccount()) forgetLogin()
+    setError(problem.message)
+  }
+
   // Run one request: show a message, block double clicks and catch errors in a single place.
   async function run(message, task) {
     setBusy(message)
@@ -55,7 +65,7 @@ export default function App() {
     try {
       return await task()
     } catch (problem) {
-      setError(problem.message)
+      report(problem)
     } finally {
       setBusy('')
     }
@@ -65,6 +75,47 @@ export default function App() {
     saveSession(null)
     setSession(null)
     setState(null)
+  }
+
+  function forgetLogin() {
+    saveAccount(null)
+    setAccount(null)
+    leave() // the open CV belongs to the account
+  }
+
+  // Returns true when it worked, so the form knows whether to clear the password.
+  const signIn = (isNew, email, password) =>
+    run(isNew ? 'Creating your account…' : 'Signing in…', async () => {
+      const { email: name, access_token: token } = await (isNew ? api.signUp : api.signIn)(email, password)
+      saveAccount({ email: name, token })
+      if (session) {
+        await api.saveToAccount(session).catch((problem) => {
+          if (problem.status === 404) leave() // it has expired, or belongs to another account
+          else setError(`You are signed in, but the open CV was not saved to your account. ${problem.message}`)
+        })
+      }
+      setAccount({ email: name, token })
+      return true
+    })
+
+  const openSaved = (id) =>
+    run('Opening your CV…', async () => {
+      const next = { id, token: '' } // the login opens it
+      const saved = await api.state(next)
+      saveSession(next)
+      setSession(next)
+      setState(saved)
+      setView('')
+      window.location.hash = ''
+    })
+
+  async function deleteAccount() {
+    if (!window.confirm('Delete your account and every CV in it? This cannot be undone.')) return
+    await run('Deleting your account…', async () => {
+      await api.deleteAccount()
+      forgetLogin()
+      window.location.hash = ''
+    })
   }
 
   const start = (input) =>
@@ -87,12 +138,12 @@ export default function App() {
   // These two stages mean that a step failed half-way. Show the screen that can try it again.
   const screens = { reading_answer: 'interview', writing: 'review' }
   const stage = state ? (screens[state.stage] ?? state.stage) : 'start'
-  const landing = stage === 'start' && !monitoring
+  const landing = stage === 'start' && !page
 
   // A new screen starts at its top.
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
-  }, [stage, monitoring, view])
+  }, [stage, page, view])
 
   useEffect(() => setView(''), [stage]) // moving on always shows the new screen
 
@@ -118,7 +169,7 @@ export default function App() {
 
   // The steps at the top. An earlier step opens for reading; the facts open for editing.
   function openStep(key) {
-    if (monitoring) window.location.hash = ''
+    if (page) window.location.hash = ''
     if (key === stage) setView('')
     else if (key === 'review') stage === 'completed' ? changeFacts() : finishInterview()
     else setView(key)
@@ -149,6 +200,7 @@ export default function App() {
             })}
           </ol>
         )}
+        <a className="button small" href={page === 'account' ? '#' : '#account'}>{page === 'account' ? 'Close' : account ? 'My CVs' : 'Sign in'}</a>
         <button className="small" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? 'Light' : 'Dark'}<span className="wide-only"> mode</span></button>
         {session && <button className="quiet" onClick={remove} disabled={!!busy}>Delete my data</button>}
       </header>
@@ -163,11 +215,14 @@ export default function App() {
       {busy && <p className="working" role="status"><span className="orbit" aria-hidden="true" />{busy}</p>}
 
       <main>
-        {monitoring && <MonitorScreen run={run} />}
-        {!monitoring && view === 'start' && <JobView job={state?.job} back={stageLabel} onBack={() => setView('')} onNew={startOver} />}
-        {!monitoring && view === 'interview' && <AnswersView transcript={state?.transcript ?? []} back={stageLabel} onBack={() => setView('')} />}
+        {page === 'monitoring' && <MonitorScreen run={run} />}
+        {page === 'account' && (
+          <AccountScreen account={account} session={session} run={run} busy={busy} onSignIn={signIn} onOpen={openSaved} onDeleted={(id) => id === session?.id && leave()} onSignOut={forgetLogin} onDeleteAccount={deleteAccount} />
+        )}
+        {!page && view === 'start' && <JobView job={state?.job} back={stageLabel} onBack={() => setView('')} onNew={startOver} />}
+        {!page && view === 'interview' && <AnswersView transcript={state?.transcript ?? []} back={stageLabel} onBack={() => setView('')} />}
         {/* The current screen is hidden, not removed, so text that is not saved yet stays in it. */}
-        <div hidden={monitoring || !!view}>
+        <div hidden={!!page || !!view} key={session?.id ?? 'new'}>
           {stage === 'start' && <StartScreen onStart={start} busy={busy} />}
           {stage === 'interview' && <InterviewScreen {...shared} />}
           {stage === 'review' && <ReviewScreen {...shared} />}
@@ -176,8 +231,8 @@ export default function App() {
       </main>
 
       <footer>
-        <p>Sessions are deleted after 24 hours. Your name, email and phone number are never sent to the AI model.</p>
-        <a href={monitoring ? '#' : '#monitoring'}>{monitoring ? 'Back to the CV' : 'Monitoring'}</a>
+        <p>CVs are deleted after 24 hours, or after 30 days if you sign in. Your name, email and phone number are never sent to the AI model.</p>
+        <a href={page === 'monitoring' ? '#' : '#monitoring'}>{page === 'monitoring' ? 'Back to the CV' : 'Monitoring'}</a>
       </footer>
     </div>
   )

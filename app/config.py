@@ -72,6 +72,7 @@ class Settings(BaseModel):
     database_url: str = ""  # empty means a local SQLite file
     sqlite_path: str = "data/app.db"
     session_ttl_hours: int = 24
+    saved_session_ttl_hours: int = 30 * 24  # for a CV that is saved to an account
     database_connect_timeout_seconds: int = 10  # a sleeping Neon database can need several seconds
     database_query_timeout_seconds: int = 15
     database_max_retries: int = 2  # for opening a connection
@@ -84,6 +85,11 @@ class Settings(BaseModel):
     min_job_chars: int = 200
     max_job_chars: int = 15_000
     max_answer_chars: int = 2_000
+
+    # --- Job post from a link ---
+    job_page_timeout_seconds: float = 15.0  # for the whole page, with its redirects
+    max_job_page_bytes: int = 3 * 1024 * 1024
+    max_job_page_redirects: int = 4
 
     # --- Loop limits: every loop in the graph stops because of one of these ---
     max_questions_build: int = 12
@@ -99,6 +105,12 @@ class Settings(BaseModel):
     # --- Rate limits, per client address ---
     requests_per_minute: int = 60
     sessions_per_hour: int = 20
+    job_pages_per_hour: int = 30
+    logins_per_quarter_hour: int = 10  # per address, and also per email, against guessing passwords
+
+    # --- Accounts (optional for users) ---
+    jwt_secret: str = ""  # signs the login tokens; without it, a restart signs everyone out
+    login_days: int = 7
 
     # --- Tracing (optional) ---
     langfuse_secret_key: str = ""

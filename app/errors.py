@@ -21,6 +21,12 @@ class BadInput(AppError):
     status, code = 400, "bad_input"
 
 
+class NotSignedIn(AppError):
+    """401: no valid login, or a wrong email or password."""
+
+    status, code = 401, "not_signed_in"
+
+
 class NotFound(AppError):
     """404: unknown session or file. A wrong token also gives 404, so ids cannot be guessed."""
 
