@@ -1,0 +1,10 @@
+I am a Data Analyst at Bramble Homeware since January 2021. I still work there.
+Before that I was a Reporting Assistant at Cedar Telecom from June 2018 to December 2020.
+At Bramble Homeware I build Tableau dashboards used by 25 store managers.
+I write SQL every day at Bramble Homeware to query the sales database.
+I used Python with Pandas to automate a report, which saved 5 hours a week.
+At Cedar Telecom I kept monthly reports in Excel.
+I studied statistics at university and use it to forecast sales.
+I ran two A/B tests on product pages.
+I have a BSc in Economics from the University of Warwick, 2015 to 2018.
+I have not used dbt.

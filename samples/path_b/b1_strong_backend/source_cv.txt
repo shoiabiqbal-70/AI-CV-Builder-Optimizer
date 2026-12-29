@@ -1,0 +1,19 @@
+Daniel Okafor
+daniel.okafor@example.com | +44 7700 900111 | github.com/dokafor-example
+Summary
+Backend developer who likes simple, well-tested services.
+Experience
+Backend Developer | Tidewater Systems | Mar 2021 - Present
+- Built a FastAPI service that handles 40,000 parcel updates a day
+- Designed the PostgreSQL schema for the tracking database
+- Helped the team raise test coverage from 55% to 80%
+Junior Developer | Copperline Software | Jul 2018 - Feb 2021
+- Maintained Python scripts that import supplier files
+- Answered support tickets from 12 business customers
+Skills
+Python, FastAPI, PostgreSQL, Git, pytest
+Education
+BSc Computer Science | University of Leeds | 2015 - 2018
+I used Docker at Tidewater Systems to package the parcel service.
+I cached lookups with Redis at Tidewater Systems.
+I have never used Kubernetes.

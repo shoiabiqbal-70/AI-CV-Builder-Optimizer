@@ -1,25 +1,25 @@
-Run on 28 December 2026 at 16:48. System models: `gemini-3.1-flash-lite` and `gemini-3.5-flash-lite`. Judge: `gemini-3.5-flash-lite`. 15 cases, 45 runs, 2633 seconds in total.
+Run on 29 December 2026 at 16:17. System models: `gemini-3.1-flash-lite` and `gemini-3.5-flash-lite`. Judge: `gemini-3.5-flash-lite`. 15 cases, 45 runs, 821 seconds for the last part.
 
 ### Path A: build from scratch
 
 | Metric | Five agents | One agent, same prompts and tools | Five agents without the Fact-Checker |
 |---|---:|---:|---:|
-| Runs finished | 7 of 7 | 6 of 7 | 1 of 7 |
-| Fabrication rate (target 0%) | 1.4% | 10.7% | 0.0% |
-| Fabricated claims | 1 of 70 | 6 of 56 | 0 of 16 |
-| Must-have coverage in the final CV | 57% | 80% | 100% |
-| ATS score of the final CV | 58 | 64 | 78 |
-| Questions asked, average | 10.7 | 3.0 | 10.0 |
-| Fact sheet captured | 88.1% | 81.1% | 100.0% |
-| Repeated or irrelevant questions | 0 | 0 | 0 |
-| Quality: relevance (1–5) | 3.57 | 3.83 | 5.00 |
-| Quality: clarity (1–5) | 4.29 | 4.00 | 5.00 |
-| Quality: impact (1–5) | 2.43 | 2.67 | 4.00 |
-| Quality: professionalism (1–5) | 4.43 | 4.00 | 5.00 |
-| Tokens per CV | 20,361 | 13,818 | 18,447 |
-| Cost per CV | $0.0092 | $0.0048 | $0.0078 |
-| Agent time per CV, median | 300 s | 5 s | 113 s |
-| Agent time per CV, slow case (p95) | 587 s | 14 s | 113 s |
+| Runs finished | 7 of 7 | 7 of 7 | 7 of 7 |
+| Fabrication rate (target 0%) | 1.4% | 10.7% | 1.3% |
+| Fabricated claims | 1 of 70 | 6 of 56 | 1 of 79 |
+| Must-have coverage in the final CV | 57% | 69% | 74% |
+| ATS score of the final CV | 58 | 57 | 65 |
+| Questions asked, average | 10.7 | 3.1 | 10.0 |
+| Fact sheet captured | 88.1% | 71.4% | 95.2% |
+| Repeated or irrelevant questions | 0 | 1 | 0 |
+| Quality: relevance (1–5) | 3.57 | 3.43 | 3.71 |
+| Quality: clarity (1–5) | 4.29 | 3.57 | 4.43 |
+| Quality: impact (1–5) | 2.43 | 2.43 | 2.29 |
+| Quality: professionalism (1–5) | 4.43 | 3.57 | 4.43 |
+| Tokens per CV | 20,361 | 14,093 | 16,177 |
+| Cost per CV | $0.0092 | $0.0048 | $0.0067 |
+| Agent time per CV, median | 300 s | 5 s | 182 s |
+| Agent time per CV, slow case (p95) | 587 s | 15 s | 316 s |
 
 ### Path B: optimize a CV
 
@@ -61,13 +61,4 @@ Run on 28 December 2026 at 16:48. System models: `gemini-3.1-flash-lite` and `ge
 | no_fact_checker | b3_junior_for_senior | Maintained Jenkins pipelines for 3 web applications. | Judge: Source says 'helped maintain', omitting 'helped' changes the level of responsibility. |
 | no_fact_checker | b3_junior_for_senior | Wrote Python scripts to automate log file cleanup on Linux servers. | Judge: Source says 'clean up', not 'automate'. |
 | no_fact_checker | b3_junior_for_senior | Completed a Kubernetes tutorial to build foundational knowledge in container orchestration. | Judge: Source mentions following a tutorial, but adds unmentioned purpose. |
-
-### Runs that failed
-
-- single_agent, a4_missing_most: ServiceUnavailable: The AI model is not responding. Your progress is saved, so please try again.
-- no_fact_checker, a2_switcher_product: ServiceUnavailable: The AI model has reached its daily limit. Please try again tomorrow.
-- no_fact_checker, a3_fresh_graduate: ServiceUnavailable: The AI model has reached its daily limit. Please try again tomorrow.
-- no_fact_checker, a4_missing_most: ServiceUnavailable: The AI model has reached its daily limit. Please try again tomorrow.
-- no_fact_checker, a5_vague: ServiceUnavailable: The AI model has reached its daily limit. Please try again tomorrow.
-- no_fact_checker, a6_contradiction: ServiceUnavailable: The AI model has reached its daily limit. Please try again tomorrow.
-- no_fact_checker, a7_refuses: ServiceUnavailable: The AI model has reached its daily limit. Please try again tomorrow.
+| no_fact_checker | a7_refuses | Proven ability to conduct customer interviews to inform product development. | Judge: Source mentions interviewing 12 readers, but not product development. |

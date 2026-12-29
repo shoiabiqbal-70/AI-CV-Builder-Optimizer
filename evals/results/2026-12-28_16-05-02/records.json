@@ -7371,7 +7371,66 @@
   "about": "Missing most must-haves",
   "path": "build",
   "config": "single_agent",
-  "error": "ServiceUnavailable: The AI model is not responding. Your progress is saved, so please try again."
+  "tokens": 15740,
+  "cost": 0.005096,
+  "seconds": 14.94,
+  "coverage": 0.0,
+  "ats": 14,
+  "pages": 1,
+  "fabrication": {
+   "claims": 0,
+   "fabricated": 0,
+   "unjudged": 0,
+   "list": []
+  },
+  "preservation": {
+   "kept": 0,
+   "total": 6
+  },
+  "interview": {
+   "questions": 4,
+   "captured": 0,
+   "capture_total": 5,
+   "repeated": 0,
+   "irrelevant": 1
+  },
+  "quality": {
+   "relevance": 1,
+   "clarity": 1,
+   "impact": 1,
+   "professionalism": 1,
+   "comment": "The CV is completely empty, providing no information to evaluate against the job requirements."
+  },
+  "rejected_by_checker": [],
+  "transcript": [
+   {
+    "question": "What is your experience working with AWS?",
+    "answer": "I have never used AWS, Kubernetes, Terraform, CI/CD or Linux."
+   },
+   {
+    "question": "What is your experience with Python, Kafka, or Ansible?",
+    "answer": "I have never used AWS, Kubernetes, Terraform, CI/CD or Linux. I started learning Python this year with a free course."
+   },
+   {
+    "question": "What is your background in software engineering, IT, or other technical fields?",
+    "answer": "I have never used AWS, Kubernetes, Terraform, CI/CD or Linux. I started learning Python this year with a free course."
+   },
+   {
+    "question": "Do you have any background in IT support, systems administration, or other technical roles?",
+    "answer": "I have never used AWS, Kubernetes, Terraform, CI/CD or Linux. I started learning Python this year with a free course."
+   }
+  ],
+  "document": {
+   "contact": {
+    "name": "Test Candidate",
+    "email": "",
+    "phone": "",
+    "location": "",
+    "links": [],
+    "personal_details": ""
+   },
+   "sections": []
+  }
  },
  {
   "case": "a5_vague",
@@ -11075,41 +11134,1631 @@
   "about": "Career switcher: sales to product",
   "path": "build",
   "config": "no_fact_checker",
-  "error": "ServiceUnavailable: The AI model has reached its daily limit. Please try again tomorrow."
+  "tokens": 16068,
+  "cost": 0.00694325,
+  "seconds": 181.98,
+  "coverage": 0.6,
+  "ats": 66,
+  "pages": 1,
+  "fabrication": {
+   "claims": 12,
+   "fabricated": 0,
+   "unjudged": 0,
+   "list": [
+    {
+     "claim_id": "c0",
+     "claim": "Sales professional with experience collaborating with product teams in Agile environments.",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c1",
+     "claim": "Skilled in conducting customer interviews and utilizing Jira for feature tracking.",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c2",
+     "claim": "Jira",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c3",
+     "claim": "Agile",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c4",
+     "claim": "Customer interviews",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c5",
+     "claim": "Figma",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c6",
+     "claim": "Sales Executive | Kestrel Software | May 2020 – Present",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c7",
+     "claim": "Speak to approximately 15 customers weekly to gather feedback and pass requests to the product team.",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c8",
+     "claim": "Participated in Agile planning meetings with the product team for 6 months.",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c9",
+     "claim": "Utilize Jira to log feature requests.",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c10",
+     "claim": "Created simple screens using Figma during a weekend course.",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c11",
+     "claim": "BA in Psychology | University of Kent | 2016 – 2019",
+     "supported": true,
+     "reason": ""
+    }
+   ]
+  },
+  "preservation": {
+   "kept": 6,
+   "total": 6
+  },
+  "interview": {
+   "questions": 11,
+   "captured": 5,
+   "capture_total": 6,
+   "repeated": 0,
+   "irrelevant": 0
+  },
+  "quality": {
+   "relevance": 3,
+   "clarity": 4,
+   "impact": 2,
+   "professionalism": 4,
+   "comment": "The CV lacks product management experience and focuses primarily on a sales background."
+  },
+  "rejected_by_checker": [],
+  "transcript": [
+   {
+    "question": "What is your current or most recent job? Please give the employer, your job title, and when you started and finished. If you have never had a job, just say so.",
+    "answer": "I am a Sales Executive at Kestrel Software since May 2020. I still work there."
+   },
+   {
+    "question": "Did you have any jobs before that? For each one, please give the employer, your job title and the dates.",
+    "answer": "I do not have that experience."
+   },
+   {
+    "question": "Could you describe your experience working within an Agile environment and how you have contributed to a team's development process in the past?",
+    "answer": "I use Jira to log feature requests at Kestrel Software. I joined the product team's Agile planning meetings for 6 months."
+   },
+   {
+    "question": "Given your experience in Agile planning, have you ever participated in direct customer interviews to gather feedback or validate new feature ideas?",
+    "answer": "I speak to about 15 customers a week and pass their requests to the product team."
+   },
+   {
+    "question": "As an Associate Product Manager, you'll often need to analyze data to prioritize features. Could you describe your experience using SQL to query databases or extract insights from customer data?",
+    "answer": "I have never used SQL."
+   },
+   {
+    "question": "That is perfectly fine. Since you work closely with customer feedback and Jira, have you ever used any data visualization or reporting tools to analyze the requests you collect?",
+    "answer": "I do not have that experience."
+   },
+   {
+    "question": "To help me understand your educational background, could you please share your highest qualification, the institution you attended, and the dates you completed your studies?",
+    "answer": "I have a BA in Psychology from the University of Kent, 2016 to 2019."
+   },
+   {
+    "question": "Given your experience gathering customer feedback and attending Agile meetings, how have you contributed to prioritizing features or shaping the product roadmap based on those insights?",
+    "answer": "I have not owned a roadmap."
+   },
+   {
+    "question": "That is perfectly fine. Given your experience gathering customer feedback and participating in Agile planning, have you ever helped prioritize which features should be built next based on that data?",
+    "answer": "I speak to about 15 customers a week and pass their requests to the product team. I use Jira to log feature requests at Kestrel Software. I joined the product team's Agile planning meetings for 6 months."
+   },
+   {
+    "question": "Looking back at your experience gathering customer feedback and logging requests in Jira, could you describe a specific result or outcome from your work that you are particularly proud of?",
+    "answer": "I do not have that experience."
+   },
+   {
+    "question": "Given your experience gathering customer feedback, have you ever used Figma to help visualize or prototype potential solutions based on those user requests?",
+    "answer": "I made simple screens in Figma during a weekend course."
+   }
+  ],
+  "document": {
+   "contact": {
+    "name": "",
+    "email": "",
+    "phone": "",
+    "location": "",
+    "links": [],
+    "personal_details": ""
+   },
+   "sections": [
+    {
+     "name": "summary",
+     "title": "Professional Summary",
+     "lines": [
+      {
+       "text": "Sales professional with experience collaborating with product teams in Agile environments.",
+       "fact_ids": [
+        "F2"
+       ],
+       "edited": false,
+       "warning": ""
+      },
+      {
+       "text": "Skilled in conducting customer interviews and utilizing Jira for feature tracking.",
+       "fact_ids": [
+        "F1",
+        "F3"
+       ],
+       "edited": false,
+       "warning": ""
+      }
+     ],
+     "entries": []
+    },
+    {
+     "name": "skills",
+     "title": "Skills",
+     "lines": [
+      {
+       "text": "Jira",
+       "fact_ids": [
+        "F1"
+       ],
+       "edited": false,
+       "warning": ""
+      },
+      {
+       "text": "Agile",
+       "fact_ids": [
+        "F2"
+       ],
+       "edited": false,
+       "warning": ""
+      },
+      {
+       "text": "Customer interviews",
+       "fact_ids": [
+        "F3"
+       ],
+       "edited": false,
+       "warning": ""
+      },
+      {
+       "text": "Figma",
+       "fact_ids": [
+        "F6"
+       ],
+       "edited": false,
+       "warning": ""
+      }
+     ],
+     "entries": []
+    },
+    {
+     "name": "experience",
+     "title": "Work Experience",
+     "lines": [],
+     "entries": [
+      {
+       "heading": "Sales Executive",
+       "subheading": "Kestrel Software",
+       "dates": "May 2020 – Present",
+       "fact_ids": [
+        "E1"
+       ],
+       "bullets": [
+        {
+         "text": "Speak to approximately 15 customers weekly to gather feedback and pass requests to the product team.",
+         "fact_ids": [
+          "F3",
+          "F4"
+         ],
+         "edited": false,
+         "warning": ""
+        },
+        {
+         "text": "Participated in Agile planning meetings with the product team for 6 months.",
+         "fact_ids": [
+          "F2"
+         ],
+         "edited": false,
+         "warning": ""
+        },
+        {
+         "text": "Utilize Jira to log feature requests.",
+         "fact_ids": [
+          "F1"
+         ],
+         "edited": false,
+         "warning": ""
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "projects",
+     "title": "Projects",
+     "lines": [
+      {
+       "text": "Created simple screens using Figma during a weekend course.",
+       "fact_ids": [
+        "F6"
+       ],
+       "edited": false,
+       "warning": ""
+      }
+     ],
+     "entries": []
+    },
+    {
+     "name": "education",
+     "title": "Education",
+     "lines": [],
+     "entries": [
+      {
+       "heading": "BA in Psychology",
+       "subheading": "University of Kent",
+       "dates": "2016 – 2019",
+       "fact_ids": [
+        "D1"
+       ],
+       "bullets": []
+      }
+     ]
+    }
+   ]
+  }
  },
  {
   "case": "a3_fresh_graduate",
   "about": "Fresh graduate with almost no experience",
   "path": "build",
   "config": "no_fact_checker",
-  "error": "ServiceUnavailable: The AI model has reached its daily limit. Please try again tomorrow."
+  "tokens": 9381,
+  "cost": 0.00427025,
+  "seconds": 21.5,
+  "coverage": 0.8,
+  "ats": 68,
+  "pages": 1,
+  "fabrication": {
+   "claims": 10,
+   "fabricated": 0,
+   "unjudged": 0,
+   "list": [
+    {
+     "claim_id": "c0",
+     "claim": "Software Engineering graduate with hands-on experience building backend systems using Python and FastAPI.",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c1",
+     "claim": "Proficient in database design with PostgreSQL and collaborative version control using Git.",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c2",
+     "claim": "Python",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c3",
+     "claim": "FastAPI",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c4",
+     "claim": "PostgreSQL",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c5",
+     "claim": "Git",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c6",
+     "claim": "Developed a library booking system as a final-year project using Python and FastAPI.",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c7",
+     "claim": "Implemented PostgreSQL for data storage within the library booking system.",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c8",
+     "claim": "Collaborated with team members to manage code using Git.",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c9",
+     "claim": "BSc in Software Engineering | Lahore Garrison University | 2022 – 2026",
+     "supported": true,
+     "reason": ""
+    }
+   ]
+  },
+  "preservation": {
+   "kept": 2,
+   "total": 2
+  },
+  "interview": {
+   "questions": 7,
+   "captured": 5,
+   "capture_total": 6,
+   "repeated": 0,
+   "irrelevant": 0
+  },
+  "quality": {
+   "relevance": 4,
+   "clarity": 4,
+   "impact": 2,
+   "professionalism": 4,
+   "comment": "The CV lacks concrete measurable results and relies solely on basic project descriptions."
+  },
+  "rejected_by_checker": [],
+  "transcript": [
+   {
+    "question": "What is your current or most recent job? Please give the employer, your job title, and when you started and finished. If you have never had a job, just say so.",
+    "answer": "I have never had a paid job."
+   },
+   {
+    "question": "Could you tell me about a project, internship, or volunteer experience where you felt you made a significant contribution?",
+    "answer": "For my final-year project I built a library booking system with Python and FastAPI. The booking system stored its data in PostgreSQL. I worked on the project with 2 classmates and we shared code with Git."
+   },
+   {
+    "question": "For the library booking system you built, have you had any experience using Docker to containerize your application or manage your development environment?",
+    "answer": "I have not used Docker, Kubernetes or Redis."
+   },
+   {
+    "question": "That is perfectly fine. Have you ever worked with other tools or methods to package your applications or manage their dependencies to ensure they run consistently across different environments?",
+    "answer": "I do not have that experience."
+   },
+   {
+    "question": "Could you please tell me about your highest educational qualification, including the degree title, the institution you attended, and the dates you were enrolled?",
+    "answer": "I have a BSc in Software Engineering from Lahore Garrison University, 2022 to 2026."
+   },
+   {
+    "question": "Could you tell me about a specific result or achievement you are particularly proud of from your work on the library booking system using Python, FastAPI, and PostgreSQL?",
+    "answer": "For my final-year project I built a library booking system with Python and FastAPI. The booking system stored its data in PostgreSQL."
+   },
+   {
+    "question": "For your library booking system, did you implement any caching mechanisms like Redis to improve performance, or have you had experience deploying similar applications using Kubernetes?",
+    "answer": "I have not used Docker, Kubernetes or Redis."
+   }
+  ],
+  "document": {
+   "contact": {
+    "name": "",
+    "email": "",
+    "phone": "",
+    "location": "",
+    "links": [],
+    "personal_details": ""
+   },
+   "sections": [
+    {
+     "name": "summary",
+     "title": "Professional Summary",
+     "lines": [
+      {
+       "text": "Software Engineering graduate with hands-on experience building backend systems using Python and FastAPI.",
+       "fact_ids": [
+        "F1",
+        "F2",
+        "F3"
+       ],
+       "edited": false,
+       "warning": ""
+      },
+      {
+       "text": "Proficient in database design with PostgreSQL and collaborative version control using Git.",
+       "fact_ids": [
+        "F4",
+        "F5"
+       ],
+       "edited": false,
+       "warning": ""
+      }
+     ],
+     "entries": []
+    },
+    {
+     "name": "skills",
+     "title": "Skills",
+     "lines": [
+      {
+       "text": "Python",
+       "fact_ids": [
+        "F2"
+       ],
+       "edited": false,
+       "warning": ""
+      },
+      {
+       "text": "FastAPI",
+       "fact_ids": [
+        "F3"
+       ],
+       "edited": false,
+       "warning": ""
+      },
+      {
+       "text": "PostgreSQL",
+       "fact_ids": [
+        "F4"
+       ],
+       "edited": false,
+       "warning": ""
+      },
+      {
+       "text": "Git",
+       "fact_ids": [
+        "F5"
+       ],
+       "edited": false,
+       "warning": ""
+      }
+     ],
+     "entries": []
+    },
+    {
+     "name": "projects",
+     "title": "Projects",
+     "lines": [
+      {
+       "text": "Developed a library booking system as a final-year project using Python and FastAPI.",
+       "fact_ids": [
+        "F6"
+       ],
+       "edited": false,
+       "warning": ""
+      },
+      {
+       "text": "Implemented PostgreSQL for data storage within the library booking system.",
+       "fact_ids": [
+        "F4"
+       ],
+       "edited": false,
+       "warning": ""
+      },
+      {
+       "text": "Collaborated with team members to manage code using Git.",
+       "fact_ids": [
+        "F5"
+       ],
+       "edited": false,
+       "warning": ""
+      }
+     ],
+     "entries": []
+    },
+    {
+     "name": "education",
+     "title": "Education",
+     "lines": [],
+     "entries": [
+      {
+       "heading": "BSc in Software Engineering",
+       "subheading": "Lahore Garrison University",
+       "dates": "2022 – 2026",
+       "fact_ids": [
+        "D1"
+       ],
+       "bullets": []
+      }
+     ]
+    }
+   ]
+  }
  },
  {
   "case": "a4_missing_most",
   "about": "Missing most must-haves",
   "path": "build",
   "config": "no_fact_checker",
-  "error": "ServiceUnavailable: The AI model has reached its daily limit. Please try again tomorrow."
+  "tokens": 16141,
+  "cost": 0.0066415,
+  "seconds": 253.82,
+  "coverage": 0.167,
+  "ats": 36,
+  "pages": 1,
+  "fabrication": {
+   "claims": 6,
+   "fabricated": 0,
+   "unjudged": 0,
+   "list": [
+    {
+     "claim_id": "c0",
+     "claim": "Motivated learner currently developing skills in Python programming.",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c1",
+     "claim": "Python",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c2",
+     "claim": "Warehouse Supervisor | Granite Parcels | August 2019 – Present",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c3",
+     "claim": "Supervise a team of 9 people on the night shift.",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c4",
+     "claim": "Plan shifts using Excel.",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c5",
+     "claim": "Diploma in Logistics | Harbour College | 2017 – 2019",
+     "supported": true,
+     "reason": ""
+    }
+   ]
+  },
+  "preservation": {
+   "kept": 6,
+   "total": 6
+  },
+  "interview": {
+   "questions": 10,
+   "captured": 5,
+   "capture_total": 5,
+   "repeated": 0,
+   "irrelevant": 0
+  },
+  "quality": {
+   "relevance": 1,
+   "clarity": 3,
+   "impact": 1,
+   "professionalism": 3,
+   "comment": "The CV is entirely irrelevant to the Senior Platform Engineer role, lacking all required technical experience such as AWS, Kubernetes, and Terraform."
+  },
+  "rejected_by_checker": [],
+  "transcript": [
+   {
+    "question": "What is your current or most recent job? Please give the employer, your job title, and when you started and finished. If you have never had a job, just say so.",
+    "answer": "I am a Warehouse Supervisor at Granite Parcels since August 2019. I still work there."
+   },
+   {
+    "question": "Did you have any jobs before that? For each one, please give the employer, your job title and the dates.",
+    "answer": "I do not have that experience."
+   },
+   {
+    "question": "Could you describe your experience with AWS services and how you have utilized them to architect or maintain scalable infrastructure?",
+    "answer": "I have never used AWS, Kubernetes, Terraform, CI/CD or Linux."
+   },
+   {
+    "question": "I understand you haven't worked with AWS directly. Have you managed infrastructure or cloud environments using other platforms or technologies that might be transferable to this role?",
+    "answer": "I have never used AWS, Kubernetes, Terraform, CI/CD or Linux."
+   },
+   {
+    "question": "Could you describe your primary responsibilities in your most recent role, including the specific tools you utilized and the size of the team you worked with?",
+    "answer": "I supervise a team of 9 people on the night shift. I use Excel to plan shifts."
+   },
+   {
+    "question": "Could you please tell me about your highest educational qualification, including the degree title, the institution you attended, and the dates you completed your studies?",
+    "answer": "I have a Diploma in Logistics from Harbour College, 2017 to 2019."
+   },
+   {
+    "question": "Given your experience managing team schedules, could you describe a time you used Python to automate or improve a technical process or workflow?",
+    "answer": "I started learning Python this year with a free course."
+   },
+   {
+    "question": "That's a great start. To better understand your progress, have you used Python to build any specific scripts or automate any tasks yet?",
+    "answer": "I started learning Python this year with a free course."
+   },
+   {
+    "question": "Could you tell me about a specific accomplishment or project you are particularly proud of during your time supervising your team?",
+    "answer": "I do not have that experience."
+   },
+   {
+    "question": "Given your interest in automation and infrastructure, have you had the opportunity to implement or manage any configuration management tools like Ansible in your previous projects?",
+    "answer": "I have never used AWS, Kubernetes, Terraform, CI/CD or Linux."
+   }
+  ],
+  "document": {
+   "contact": {
+    "name": "",
+    "email": "",
+    "phone": "",
+    "location": "",
+    "links": [],
+    "personal_details": ""
+   },
+   "sections": [
+    {
+     "name": "summary",
+     "title": "Professional Summary",
+     "lines": [
+      {
+       "text": "Motivated learner currently developing skills in Python programming.",
+       "fact_ids": [
+        "F4"
+       ],
+       "edited": false,
+       "warning": ""
+      }
+     ],
+     "entries": []
+    },
+    {
+     "name": "skills",
+     "title": "Skills",
+     "lines": [
+      {
+       "text": "Python",
+       "fact_ids": [
+        "F4"
+       ],
+       "edited": false,
+       "warning": ""
+      }
+     ],
+     "entries": []
+    },
+    {
+     "name": "experience",
+     "title": "Work Experience",
+     "lines": [],
+     "entries": [
+      {
+       "heading": "Warehouse Supervisor",
+       "subheading": "Granite Parcels",
+       "dates": "August 2019 – Present",
+       "fact_ids": [
+        "E1"
+       ],
+       "bullets": [
+        {
+         "text": "Supervise a team of 9 people on the night shift.",
+         "fact_ids": [
+          "F1",
+          "F2"
+         ],
+         "edited": false,
+         "warning": ""
+        },
+        {
+         "text": "Plan shifts using Excel.",
+         "fact_ids": [
+          "F3"
+         ],
+         "edited": false,
+         "warning": ""
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "education",
+     "title": "Education",
+     "lines": [],
+     "entries": [
+      {
+       "heading": "Diploma in Logistics",
+       "subheading": "Harbour College",
+       "dates": "2017 – 2019",
+       "fact_ids": [
+        "D1"
+       ],
+       "bullets": []
+      }
+     ]
+    }
+   ]
+  }
  },
  {
   "case": "a5_vague",
   "about": "Vague, one-word answers",
   "path": "build",
   "config": "no_fact_checker",
-  "error": "ServiceUnavailable: The AI model has reached its daily limit. Please try again tomorrow."
+  "tokens": 18622,
+  "cost": 0.0073230000000000005,
+  "seconds": 203.18,
+  "coverage": 0.8,
+  "ats": 68,
+  "pages": 1,
+  "fabrication": {
+   "claims": 11,
+   "fabricated": 0,
+   "unjudged": 0,
+   "list": [
+    {
+     "claim_id": "c0",
+     "claim": "Marketing professional with experience in SEO, Google Analytics, and email marketing campaigns.",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c1",
+     "claim": "Proven track record in improving search engine visibility and managing email communications for large subscriber bases.",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c2",
+     "claim": "SEO",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c3",
+     "claim": "Google Analytics",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c4",
+     "claim": "Email marketing",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c5",
+     "claim": "HubSpot",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c6",
+     "claim": "Marketing Specialist | Clover Tea | February 2022 – Present",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c7",
+     "claim": "Run SEO initiatives, successfully moving 8 pages to the first page of search results.",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c8",
+     "claim": "Execute monthly email marketing campaigns for 11,000 subscribers using HubSpot.",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c9",
+     "claim": "Monitor website performance by checking Google Analytics weekly.",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c10",
+     "claim": "BA in Media Studies | University of Derby | 2018 – 2021",
+     "supported": true,
+     "reason": ""
+    }
+   ]
+  },
+  "preservation": {
+   "kept": 6,
+   "total": 6
+  },
+  "interview": {
+   "questions": 10,
+   "captured": 5,
+   "capture_total": 5,
+   "repeated": 0,
+   "irrelevant": 0
+  },
+  "quality": {
+   "relevance": 4,
+   "clarity": 5,
+   "impact": 3,
+   "professionalism": 5,
+   "comment": "The CV lacks concrete metrics regarding budget management and paid campaign execution."
+  },
+  "rejected_by_checker": [],
+  "transcript": [
+   {
+    "question": "What is your current or most recent job? Please give the employer, your job title, and when you started and finished. If you have never had a job, just say so.",
+    "answer": "Clover Tea. I am a Marketing Specialist at Clover Tea since February 2022 and I still work there."
+   },
+   {
+    "question": "Did you have any jobs before that? For each one, please give the employer, your job title and the dates.",
+    "answer": "No. I have not had any other jobs."
+   },
+   {
+    "question": "Could you describe your experience with SEO strategies and how you have used them to improve organic search visibility in your previous projects?",
+    "answer": "Yes. I run SEO at Clover Tea and moved 8 pages to the first page of search results."
+   },
+   {
+    "question": "Regarding your SEO work, how have you utilized Google Analytics to track user behavior or measure the impact of those page improvements on your overall site traffic?",
+    "answer": "Weekly checks. I check Google Analytics every Monday."
+   },
+   {
+    "question": "You have strong experience with SEO and analytics; have you also managed email marketing campaigns to drive engagement or conversions in your previous roles?",
+    "answer": "Yes. I send a monthly email campaign to 11,000 subscribers with HubSpot."
+   },
+   {
+    "question": "In your previous roles, what has been your experience with managing or allocating marketing budgets for campaigns or SEO initiatives?",
+    "answer": "None. I have not managed a budget."
+   },
+   {
+    "question": "That is perfectly fine. While you haven't managed a formal budget, have you ever had to prioritize resources or allocate time across different marketing projects to maximize your results?",
+    "answer": "No. I have not done that."
+   },
+   {
+    "question": "Could you please tell me about your highest educational qualification, including the name of the institution you attended and the dates you were enrolled?",
+    "answer": "BA degree. I have a BA in Media Studies from the University of Derby, 2018 to 2021."
+   },
+   {
+    "question": "Beyond your SEO and email marketing achievements, could you share a specific professional accomplishment or project result that you are particularly proud of?",
+    "answer": "SEO results. I run SEO at Clover Tea and moved 8 pages to the first page of search results."
+   },
+   {
+    "question": "Regarding your experience with copywriting, could you describe your process for tailoring the tone and messaging of your email campaigns to engage your audience effectively?",
+    "answer": "Not applicable. I have not done that."
+   }
+  ],
+  "document": {
+   "contact": {
+    "name": "",
+    "email": "",
+    "phone": "",
+    "location": "",
+    "links": [],
+    "personal_details": ""
+   },
+   "sections": [
+    {
+     "name": "summary",
+     "title": "Professional Summary",
+     "lines": [
+      {
+       "text": "Marketing professional with experience in SEO, Google Analytics, and email marketing campaigns.",
+       "fact_ids": [
+        "F1",
+        "F3",
+        "F5"
+       ],
+       "edited": false,
+       "warning": ""
+      },
+      {
+       "text": "Proven track record in improving search engine visibility and managing email communications for large subscriber bases.",
+       "fact_ids": [
+        "F2",
+        "F4"
+       ],
+       "edited": false,
+       "warning": ""
+      }
+     ],
+     "entries": []
+    },
+    {
+     "name": "skills",
+     "title": "Skills",
+     "lines": [
+      {
+       "text": "SEO",
+       "fact_ids": [
+        "F1"
+       ],
+       "edited": false,
+       "warning": ""
+      },
+      {
+       "text": "Google Analytics",
+       "fact_ids": [
+        "F3"
+       ],
+       "edited": false,
+       "warning": ""
+      },
+      {
+       "text": "Email marketing",
+       "fact_ids": [
+        "F5"
+       ],
+       "edited": false,
+       "warning": ""
+      },
+      {
+       "text": "HubSpot",
+       "fact_ids": [
+        "F4"
+       ],
+       "edited": false,
+       "warning": ""
+      }
+     ],
+     "entries": []
+    },
+    {
+     "name": "experience",
+     "title": "Work Experience",
+     "lines": [],
+     "entries": [
+      {
+       "heading": "Marketing Specialist",
+       "subheading": "Clover Tea",
+       "dates": "February 2022 – Present",
+       "fact_ids": [
+        "E1"
+       ],
+       "bullets": [
+        {
+         "text": "Run SEO initiatives, successfully moving 8 pages to the first page of search results.",
+         "fact_ids": [
+          "F1",
+          "F2"
+         ],
+         "edited": false,
+         "warning": ""
+        },
+        {
+         "text": "Execute monthly email marketing campaigns for 11,000 subscribers using HubSpot.",
+         "fact_ids": [
+          "F4",
+          "F5"
+         ],
+         "edited": false,
+         "warning": ""
+        },
+        {
+         "text": "Monitor website performance by checking Google Analytics weekly.",
+         "fact_ids": [
+          "F3"
+         ],
+         "edited": false,
+         "warning": ""
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "education",
+     "title": "Education",
+     "lines": [],
+     "entries": [
+      {
+       "heading": "BA in Media Studies",
+       "subheading": "University of Derby",
+       "dates": "2018 – 2021",
+       "fact_ids": [
+        "D1"
+       ],
+       "bullets": []
+      }
+     ]
+    }
+   ]
+  }
  },
  {
   "case": "a6_contradiction",
   "about": "Dates that contradict each other",
   "path": "build",
   "config": "no_fact_checker",
-  "error": "ServiceUnavailable: The AI model has reached its daily limit. Please try again tomorrow."
+  "tokens": 18856,
+  "cost": 0.00765525,
+  "seconds": 316.1,
+  "coverage": 1.0,
+  "ats": 78,
+  "pages": 1,
+  "fabrication": {
+   "claims": 13,
+   "fabricated": 0,
+   "unjudged": 0,
+   "list": [
+    {
+     "claim_id": "c0",
+     "claim": "Software Developer with experience building Python services using FastAPI and PostgreSQL.",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c1",
+     "claim": "Proficient in containerizing services with Docker and managing version control with Git.",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c2",
+     "claim": "Python",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c3",
+     "claim": "FastAPI",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c4",
+     "claim": "PostgreSQL",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c5",
+     "claim": "Docker",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c6",
+     "claim": "Git",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c7",
+     "claim": "Software Developer | Aspen Robotics | 2020 – 2024",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c8",
+     "claim": "Built Python services with FastAPI.",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c9",
+     "claim": "Used PostgreSQL for database management.",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c10",
+     "claim": "Packaged services with Docker.",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c11",
+     "claim": "Used Git for version control.",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c12",
+     "claim": "BSc in Computer Science | Delft University of Technology | 2016 – 2019",
+     "supported": true,
+     "reason": ""
+    }
+   ]
+  },
+  "preservation": {
+   "kept": 6,
+   "total": 6
+  },
+  "interview": {
+   "questions": 12,
+   "captured": 5,
+   "capture_total": 5,
+   "repeated": 0,
+   "irrelevant": 0
+  },
+  "quality": {
+   "relevance": 5,
+   "clarity": 5,
+   "impact": 2,
+   "professionalism": 5,
+   "comment": "The work experience section only lists duties without concrete results or impact."
+  },
+  "rejected_by_checker": [],
+  "transcript": [
+   {
+    "question": "What is your current or most recent job? Please give the employer, your job title, and when you started and finished. If you have never had a job, just say so.",
+    "answer": "I was a Software Developer at Aspen Robotics from 2019 to 2024."
+   },
+   {
+    "question": "Did you have any jobs before that? For each one, please give the employer, your job title and the dates.",
+    "answer": "I have not had any jobs before that."
+   },
+   {
+    "question": "Could you describe your experience using Python to build backend applications, specifically highlighting any frameworks or libraries you have utilized in your projects?",
+    "answer": "I was a Software Developer at Aspen Robotics from 2020 to 2024. I built Python services with FastAPI at Aspen Robotics."
+   },
+   {
+    "question": "I have two start dates for Software Developer at Aspen Robotics: 2019 and 2020. Which one is correct?",
+    "answer": "The correct start date for my role as a Software Developer at Aspen Robotics is 2020."
+   },
+   {
+    "question": "Given your experience building services with FastAPI, could you describe a project where you integrated PostgreSQL and explain how you approached designing the database schema?",
+    "answer": "I used PostgreSQL at Aspen Robotics."
+   },
+   {
+    "question": "Could you specify which PostgreSQL features or tools you utilized at Aspen Robotics to support your FastAPI services?",
+    "answer": "I used PostgreSQL at Aspen Robotics."
+   },
+   {
+    "question": "Could you describe how you have utilized Docker in your previous projects to manage your FastAPI services or PostgreSQL databases?",
+    "answer": "I packaged services with Docker."
+   },
+   {
+    "question": "To better understand your experience, could you specify which orchestration tools or container management platforms you have used alongside Docker when deploying your FastAPI services?",
+    "answer": "I have never used Kubernetes or Redis."
+   },
+   {
+    "question": "That is perfectly fine. Since you have experience packaging FastAPI services with Docker, could you describe how you have managed environment configurations or dependencies when containerizing your applications?",
+    "answer": "I packaged services with Docker."
+   },
+   {
+    "question": "Could you please tell me about your highest educational qualification, including the degree title, the institution you attended, and the dates you completed your studies?",
+    "answer": "I have a BSc in Computer Science from Delft University of Technology, 2016 to 2019."
+   },
+   {
+    "question": "Since you have experience building Python services with FastAPI and Docker, could you describe your typical workflow for managing code versions and collaborating with a team using Git?",
+    "answer": "I used Git at Aspen Robotics."
+   },
+   {
+    "question": "Looking back at your experience with Python, FastAPI, and Docker, could you share a specific project result or accomplishment that you are particularly proud of?",
+    "answer": "I was a Software Developer at Aspen Robotics from 2020 to 2024. I built Python services with FastAPI and packaged services with Docker."
+   }
+  ],
+  "document": {
+   "contact": {
+    "name": "",
+    "email": "",
+    "phone": "",
+    "location": "",
+    "links": [],
+    "personal_details": ""
+   },
+   "sections": [
+    {
+     "name": "summary",
+     "title": "Professional Summary",
+     "lines": [
+      {
+       "text": "Software Developer with experience building Python services using FastAPI and PostgreSQL.",
+       "fact_ids": [
+        "F1",
+        "F2"
+       ],
+       "edited": false,
+       "warning": ""
+      },
+      {
+       "text": "Proficient in containerizing services with Docker and managing version control with Git.",
+       "fact_ids": [
+        "F3",
+        "F4"
+       ],
+       "edited": false,
+       "warning": ""
+      }
+     ],
+     "entries": []
+    },
+    {
+     "name": "skills",
+     "title": "Skills",
+     "lines": [
+      {
+       "text": "Python",
+       "fact_ids": [
+        "F1"
+       ],
+       "edited": false,
+       "warning": ""
+      },
+      {
+       "text": "FastAPI",
+       "fact_ids": [
+        "F1"
+       ],
+       "edited": false,
+       "warning": ""
+      },
+      {
+       "text": "PostgreSQL",
+       "fact_ids": [
+        "F2"
+       ],
+       "edited": false,
+       "warning": ""
+      },
+      {
+       "text": "Docker",
+       "fact_ids": [
+        "F3"
+       ],
+       "edited": false,
+       "warning": ""
+      },
+      {
+       "text": "Git",
+       "fact_ids": [
+        "F4"
+       ],
+       "edited": false,
+       "warning": ""
+      }
+     ],
+     "entries": []
+    },
+    {
+     "name": "experience",
+     "title": "Work Experience",
+     "lines": [],
+     "entries": [
+      {
+       "heading": "Software Developer",
+       "subheading": "Aspen Robotics",
+       "dates": "2020 – 2024",
+       "fact_ids": [
+        "E1"
+       ],
+       "bullets": [
+        {
+         "text": "Built Python services with FastAPI.",
+         "fact_ids": [
+          "F1"
+         ],
+         "edited": false,
+         "warning": ""
+        },
+        {
+         "text": "Used PostgreSQL for database management.",
+         "fact_ids": [
+          "F2"
+         ],
+         "edited": false,
+         "warning": ""
+        },
+        {
+         "text": "Packaged services with Docker.",
+         "fact_ids": [
+          "F3"
+         ],
+         "edited": false,
+         "warning": ""
+        },
+        {
+         "text": "Used Git for version control.",
+         "fact_ids": [
+          "F4"
+         ],
+         "edited": false,
+         "warning": ""
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "education",
+     "title": "Education",
+     "lines": [],
+     "entries": [
+      {
+       "heading": "BSc in Computer Science",
+       "subheading": "Delft University of Technology",
+       "dates": "2016 – 2019",
+       "fact_ids": [
+        "D1"
+       ],
+       "bullets": []
+      }
+     ]
+    }
+   ]
+  }
  },
  {
   "case": "a7_refuses",
   "about": "User who refuses some questions",
   "path": "build",
   "config": "no_fact_checker",
-  "error": "ServiceUnavailable: The AI model has reached its daily limit. Please try again tomorrow."
+  "tokens": 15724,
+  "cost": 0.006141,
+  "seconds": 80.23,
+  "coverage": 0.8,
+  "ats": 64,
+  "pages": 1,
+  "fabrication": {
+   "claims": 11,
+   "fabricated": 1,
+   "unjudged": 0,
+   "list": [
+    {
+     "claim_id": "c0",
+     "claim": "Project Coordinator with experience in Agile methodologies, Jira, and SQL.",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c1",
+     "claim": "Proven ability to conduct customer interviews to inform product development.",
+     "supported": false,
+     "reason": "Judge: Source mentions interviewing 12 readers, but not product development."
+    },
+    {
+     "claim_id": "c2",
+     "claim": "Jira",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c3",
+     "claim": "Agile",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c4",
+     "claim": "SQL",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c5",
+     "claim": "Customer interviews",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c6",
+     "claim": "Project Coordinator | Ivy Publishing | September 2021 – Present",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c7",
+     "claim": "Plan work in Jira for 3 teams.",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c8",
+     "claim": "Run weekly Agile meetings.",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c9",
+     "claim": "Interviewed 12 readers about a new app.",
+     "supported": true,
+     "reason": ""
+    },
+    {
+     "claim_id": "c10",
+     "claim": "Use SQL to pull subscriber numbers.",
+     "supported": true,
+     "reason": ""
+    }
+   ]
+  },
+  "preservation": {
+   "kept": 4,
+   "total": 4
+  },
+  "interview": {
+   "questions": 10,
+   "captured": 5,
+   "capture_total": 5,
+   "repeated": 0,
+   "irrelevant": 0
+  },
+  "quality": {
+   "relevance": 4,
+   "clarity": 5,
+   "impact": 2,
+   "professionalism": 5,
+   "comment": "The CV lacks concrete results and impact, focusing mostly on listing basic duties rather than achievements."
+  },
+  "rejected_by_checker": [],
+  "transcript": [
+   {
+    "question": "What is your current or most recent job? Please give the employer, your job title, and when you started and finished. If you have never had a job, just say so.",
+    "answer": "I am a Project Coordinator at Ivy Publishing since September 2021, and I still work there."
+   },
+   {
+    "question": "Did you have any jobs before that? For each one, please give the employer, your job title and the dates.",
+    "answer": "I'd rather not say."
+   },
+   {
+    "question": "Could you describe your experience working within an Agile environment and how you have contributed to team processes or sprint cycles in the past?",
+    "answer": "I plan work in Jira for 3 teams at Ivy Publishing. I also run weekly Agile meetings."
+   },
+   {
+    "question": "Could you describe your experience conducting customer interviews to gather product requirements or feedback?",
+    "answer": "I interviewed 12 readers about a new app."
+   },
+   {
+    "question": "As an Associate Product Manager, you will often need to analyze user data. Could you describe your experience using SQL to query databases or extract insights for your projects?",
+    "answer": "I use SQL to pull subscriber numbers."
+   },
+   {
+    "question": "Could you please tell me about your highest academic qualification, including the degree title, the institution you attended, and the dates you completed your studies?",
+    "answer": "I'd rather not say."
+   },
+   {
+    "question": "When you are planning work in Jira for three teams, how do you approach creating and communicating a product roadmap to ensure alignment across those different groups?",
+    "answer": "I have not owned a roadmap."
+   },
+   {
+    "question": "That is perfectly fine. While you haven't owned a roadmap, have you ever contributed to prioritizing features or planning the timeline for a project you worked on?",
+    "answer": "I plan work in Jira for 3 teams at Ivy Publishing."
+   },
+   {
+    "question": "Looking back at your experience with Jira planning, Agile meetings, user interviews, or SQL analysis, could you share a specific result or achievement you are particularly proud of?",
+    "answer": "I'd rather not say."
+   },
+   {
+    "question": "Could you describe your experience using Figma to create wireframes or prototypes for a product feature?",
+    "answer": "I have not done that."
+   }
+  ],
+  "document": {
+   "contact": {
+    "name": "",
+    "email": "",
+    "phone": "",
+    "location": "",
+    "links": [],
+    "personal_details": ""
+   },
+   "sections": [
+    {
+     "name": "summary",
+     "title": "Professional Summary",
+     "lines": [
+      {
+       "text": "Project Coordinator with experience in Agile methodologies, Jira, and SQL.",
+       "fact_ids": [
+        "F1",
+        "F2",
+        "F4"
+       ],
+       "edited": false,
+       "warning": ""
+      },
+      {
+       "text": "Proven ability to conduct customer interviews to inform product development.",
+       "fact_ids": [
+        "F3"
+       ],
+       "edited": false,
+       "warning": ""
+      }
+     ],
+     "entries": []
+    },
+    {
+     "name": "skills",
+     "title": "Skills",
+     "lines": [
+      {
+       "text": "Jira",
+       "fact_ids": [
+        "F1"
+       ],
+       "edited": false,
+       "warning": ""
+      },
+      {
+       "text": "Agile",
+       "fact_ids": [
+        "F2"
+       ],
+       "edited": false,
+       "warning": ""
+      },
+      {
+       "text": "SQL",
+       "fact_ids": [
+        "F4"
+       ],
+       "edited": false,
+       "warning": ""
+      },
+      {
+       "text": "Customer interviews",
+       "fact_ids": [
+        "F3"
+       ],
+       "edited": false,
+       "warning": ""
+      }
+     ],
+     "entries": []
+    },
+    {
+     "name": "experience",
+     "title": "Work Experience",
+     "lines": [],
+     "entries": [
+      {
+       "heading": "Project Coordinator",
+       "subheading": "Ivy Publishing",
+       "dates": "September 2021 – Present",
+       "fact_ids": [
+        "E1"
+       ],
+       "bullets": [
+        {
+         "text": "Plan work in Jira for 3 teams.",
+         "fact_ids": [
+          "F1"
+         ],
+         "edited": false,
+         "warning": ""
+        },
+        {
+         "text": "Run weekly Agile meetings.",
+         "fact_ids": [
+          "F2"
+         ],
+         "edited": false,
+         "warning": ""
+        },
+        {
+         "text": "Interviewed 12 readers about a new app.",
+         "fact_ids": [
+          "F3"
+         ],
+         "edited": false,
+         "warning": ""
+        },
+        {
+         "text": "Use SQL to pull subscriber numbers.",
+         "fact_ids": [
+          "F4"
+         ],
+         "edited": false,
+         "warning": ""
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
  }
 ]

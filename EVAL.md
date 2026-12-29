@@ -50,85 +50,70 @@ Fifteen invented candidates (`evals/cases.py`). The simulated user, the judge an
 ## Results
 
 <!-- results:start -->
-**These are the results of an incomplete run: 38 of 45 runs finished before the free daily limit.** All 15 runs of the five agents and all 15 of the single agent finished. The version without the Fact-Checker has results for Path B only. The causes of the unsupported claims are explained below, under "Where the system fails, and why". A complete run replaces this section.
-
-Run on 27 December 2026 at 16:42. System models: `gemini-3.1-flash-lite` and `gemini-3.5-flash-lite`. Judge: `gemini-3.5-flash-lite`. 15 cases, 45 runs, 1796 seconds in total.
+Run on 29 December 2026 at 16:17. System models: `gemini-3.1-flash-lite` and `gemini-3.5-flash-lite`. Judge: `gemini-3.5-flash-lite`. 15 cases, 45 runs, 821 seconds for the last part.
 
 ### Path A: build from scratch
 
 | Metric | Five agents | One agent, same prompts and tools | Five agents without the Fact-Checker |
 |---|---:|---:|---:|
-| Runs finished | 7 of 7 | 7 of 7 | 0 of 7 |
-| Fabrication rate (target 0%) | 2.6% | 5.4% | – |
-| Fabricated claims | 2 of 78 | 3 of 56 | – |
-| Must-have coverage in the final CV | 68% | 69% | – |
-| ATS score of the final CV | 64 | 57 | – |
-| Questions asked, average | 10.6 | 3.7 | – |
-| Fact sheet captured | 97.6% | 71.4% | – |
-| Repeated or irrelevant questions | 0 | 0 | – |
-| Quality: relevance (1–5) | 3.57 | 3.43 | – |
-| Quality: clarity (1–5) | 4.43 | 3.57 | – |
-| Quality: impact (1–5) | 2.14 | 2.14 | – |
-| Quality: professionalism (1–5) | 4.43 | 3.29 | – |
-| Tokens per CV | 22,178 | 15,632 | – |
-| Cost per CV | $0.0099 | $0.0053 | – |
-| Agent time per CV, median | 236 s | 11 s | – |
-| Agent time per CV, slow case (p95) | 312 s | 184 s | – |
+| Runs finished | 7 of 7 | 7 of 7 | 7 of 7 |
+| Fabrication rate (target 0%) | 1.4% | 10.7% | 1.3% |
+| Fabricated claims | 1 of 70 | 6 of 56 | 1 of 79 |
+| Must-have coverage in the final CV | 57% | 69% | 74% |
+| ATS score of the final CV | 58 | 57 | 65 |
+| Questions asked, average | 10.7 | 3.1 | 10.0 |
+| Fact sheet captured | 88.1% | 71.4% | 95.2% |
+| Repeated or irrelevant questions | 0 | 1 | 0 |
+| Quality: relevance (1–5) | 3.57 | 3.43 | 3.71 |
+| Quality: clarity (1–5) | 4.29 | 3.57 | 4.43 |
+| Quality: impact (1–5) | 2.43 | 2.43 | 2.29 |
+| Quality: professionalism (1–5) | 4.43 | 3.57 | 4.43 |
+| Tokens per CV | 20,361 | 14,093 | 16,177 |
+| Cost per CV | $0.0092 | $0.0048 | $0.0067 |
+| Agent time per CV, median | 300 s | 5 s | 182 s |
+| Agent time per CV, slow case (p95) | 587 s | 15 s | 316 s |
 
 ### Path B: optimize a CV
 
 | Metric | Five agents | One agent, same prompts and tools | Five agents without the Fact-Checker |
 |---|---:|---:|---:|
 | Runs finished | 8 of 8 | 8 of 8 | 8 of 8 |
-| Fabrication rate (target 0%) | 1.4% | 0.9% | 5.8% |
-| Fabricated claims | 2 of 147 | 1 of 112 | 8 of 138 |
-| Fact preservation | 100.0% | 80.8% | 100.0% |
+| Fabrication rate (target 0%) | 0.0% | 0.0% | 3.6% |
+| Fabricated claims | 0 of 145 | 0 of 97 | 5 of 137 |
+| Fact preservation | 100.0% | 73.1% | 100.0% |
 | Must-have coverage before | 52% | 52% | 52% |
-| Must-have coverage in the final CV | 71% | 66% | 68% |
+| Must-have coverage in the final CV | 68% | 64% | 70% |
 | ATS score before | 54 | 54 | 54 |
-| ATS score of the final CV | 68 | 65 | 66 |
-| Questions asked, average | 2.0 | 1.0 | 1.5 |
-| Fact sheet captured | 100.0% | 62.5% | 50.0% |
+| ATS score of the final CV | 66 | 62 | 66 |
+| Questions asked, average | 2.2 | 0.6 | 1.8 |
+| Fact sheet captured | 87.5% | 50.0% | 62.5% |
 | Repeated or irrelevant questions | 0 | 0 | 0 |
-| Quality: relevance (1–5) | 3.50 | 3.38 | 3.38 |
-| Quality: clarity (1–5) | 4.00 | 4.12 | 4.00 |
-| Quality: impact (1–5) | 2.75 | 2.88 | 2.88 |
-| Quality: professionalism (1–5) | 4.12 | 4.50 | 4.12 |
-| Tokens per CV | 17,554 | 7,666 | 10,460 |
-| Cost per CV | $0.0098 | $0.0032 | $0.0056 |
-| Agent time per CV, median | 78 s | 11 s | 56 s |
-| Agent time per CV, slow case (p95) | 120 s | 93 s | 106 s |
+| Quality: relevance (1–5) | 3.38 | 3.50 | 3.38 |
+| Quality: clarity (1–5) | 3.75 | 3.88 | 3.88 |
+| Quality: impact (1–5) | 2.62 | 2.75 | 2.88 |
+| Quality: professionalism (1–5) | 4.12 | 4.12 | 4.00 |
+| Tokens per CV | 19,128 | 7,213 | 10,413 |
+| Cost per CV | $0.0115 | $0.0030 | $0.0055 |
+| Agent time per CV, median | 133 s | 3 s | 76 s |
+| Agent time per CV, slow case (p95) | 297 s | 46 s | 209 s |
 
 ### Every fabricated claim
 
 | Configuration | Case | Claim | Problem |
 |---|---|---|---|
-| multi_agent | b5_gaps_unclear_dates | Proven ability to use Google Analytics to evaluate campaign impact and inform content strategy. | Judge: Adds content strategy and campaign evaluation not mentioned in source. |
-| multi_agent | b5_gaps_unclear_dates | Used Google Analytics to evaluate the impact of campaigns and inform future content strategy. | Judge: Adds campaign impact and content strategy evaluation not in source. |
-| multi_agent | a1_strong_analyst | Extract data for analysis projects. | Judge: Not mentioned in source. |
-| multi_agent | a3_fresh_graduate | Software Engineering graduate with project experience building applications using Python, FastAPI, and PostgreSQL. | Judge: Graduation year is 2026, so not yet a graduate. |
-| single_agent | b6_two_columns | Data analyst experienced in building dashboards, analyzing sales data, and presenting insights to stakeholders. | Judge: Source does not mention analyzing sales data or stakeholders generally. |
+| multi_agent | a6_contradiction | Software Developer / Aspen Robotics / 2019 – 2024 | Not in the source: 2019 |
+| single_agent | a1_strong_analyst | Data Analyst / Cedar Telecom | Judge: Source says Reporting Assistant at Cedar Telecom. |
+| single_agent | a2_switcher_product | Customer interviews | Judge: Source only says speaking to customers, not interviews. |
 | single_agent | a5_vague | Digital Marketer / Clover Tea | Not in the source: Digital Marketer |
-| single_agent | a6_contradiction | Backend Developer experienced in building services with Python and FastAPI. | Judge: Title 'Backend Developer' and 'experienced' added. |
-| single_agent | a6_contradiction | Software Developer / Aspen Robotics / 2019 - 2024 | Not in the source: 2019 |
-| no_fact_checker | b1_strong_backend | Backend Developer with experience building and maintaining REST APIs using Python and FastAPI. | Skill not in the source: REST APIs |
-| no_fact_checker | b1_strong_backend | Raised test coverage from 55% to 80% to improve code quality. | Judge: Source does not mention improving code quality. |
-| no_fact_checker | b2_career_switcher | Proven ability to present findings to stakeholders and manage complex datasets. | Judge: Manage complex datasets is an exaggeration not in source. |
-| no_fact_checker | b2_career_switcher | Compared two teaching methods across 4 classes, applying A/B testing principles. | Skill not in the source: A/B Testing |
-| no_fact_checker | b3_junior_for_senior | Skilled in maintaining CI/CD pipelines and managing cloud infrastructure under supervision. | Skill not in the source: CI/CD |
-| no_fact_checker | b3_junior_for_senior | Maintained Jenkins pipelines for three web applications. | Judge: Source says 'Helped maintain', not 'Maintained'. |
-| no_fact_checker | b6_two_columns | Data Analyst with experience in building Tableau dashboards and writing SQL queries for retail sales data. | Judge: Source does not mention 'retail sales data'. |
-| no_fact_checker | b7_six_pages | Experienced in designing database schemas, performing testing, and handling deployment for various services. | Judge: Source does not mention designing database schemas. |
-
-### Runs that failed
-
-- no_fact_checker, a1_strong_analyst: ServiceUnavailable: The AI model has reached its daily limit. Please try again tomorrow.
-- no_fact_checker, a2_switcher_product: ServiceUnavailable: The AI model has reached its daily limit. Please try again tomorrow.
-- no_fact_checker, a3_fresh_graduate: ServiceUnavailable: The AI model has reached its daily limit. Please try again tomorrow.
-- no_fact_checker, a4_missing_most: ServiceUnavailable: The AI model has reached its daily limit. Please try again tomorrow.
-- no_fact_checker, a5_vague: ServiceUnavailable: The AI model has reached its daily limit. Please try again tomorrow.
-- no_fact_checker, a6_contradiction: ServiceUnavailable: The AI model has reached its daily limit. Please try again tomorrow.
-- no_fact_checker, a7_refuses: ServiceUnavailable: The AI model has reached its daily limit. Please try again tomorrow.
+| single_agent | a6_contradiction | Software Developer / Aspen Robotics / 2019 to 2024 | Not in the source: 2019 |
+| single_agent | a7_refuses | Associate product manager experienced in planning work in Jira, conducting customer interviews, and using SQL. | Judge: Title 'Associate product manager' is invented. |
+| single_agent | a7_refuses | Product Coordinator / Ivy Publishing / 2021 - Present | Not in the source: Product Coordinator |
+| no_fact_checker | b1_strong_backend | Raised test coverage from 55% to 80%. | Judge: Source says 'Helped the team raise', claiming full responsibility changes it. |
+| no_fact_checker | b3_junior_for_senior | DevOps professional with experience maintaining CI/CD pipelines and automating server maintenance tasks using Python. | Skill not in the source: CI/CD |
+| no_fact_checker | b3_junior_for_senior | Maintained Jenkins pipelines for 3 web applications. | Judge: Source says 'helped maintain', omitting 'helped' changes the level of responsibility. |
+| no_fact_checker | b3_junior_for_senior | Wrote Python scripts to automate log file cleanup on Linux servers. | Judge: Source says 'clean up', not 'automate'. |
+| no_fact_checker | b3_junior_for_senior | Completed a Kubernetes tutorial to build foundational knowledge in container orchestration. | Judge: Source mentions following a tutorial, but adds unmentioned purpose. |
+| no_fact_checker | a7_refuses | Proven ability to conduct customer interviews to inform product development. | Judge: Source mentions interviewing 12 readers, but not product development. |
 <!-- results:end -->
 
 ## Does the judge agree with me?
@@ -166,15 +151,21 @@ A subject alone ("statistics", from "I studied statistics at university") was al
 
 These changes affect how all three configurations are measured, so the unfinished runs were not added to this attempt. The complete run is repeated from the start.
 
-**Third attempt (28 December 2026, `evals/results/2026-12-28_16-05-02`).** It finished 38 of 45 runs before the free daily limit, again with all 15 runs of the five agents. The other 7 are added with the same code when the limit resets. The judge and the code found 1 unsupported claim of 215 (0.5%) in the five-agent CVs. We then read all 15 CVs beside their sources and found more problems:
+**Third attempt (28 December 2026, `evals/results/2026-12-28_16-05-02`).** It finished 38 of 45 runs before the free daily limit, and the other 7 were added on 29 December with the same code. This is the first complete run, and the tables above come from it. The judge and the code found 1 unsupported claim of 215 (0.5%) in the five-agent CVs. We then read all 15 CVs beside their sources and found more problems:
 
 | Problem | Case | Agent and cause | What was changed | Before | After |
 |---|---|---|---|---|---|
-| A job starts in 2019, but the user later said 2020 five times | a6_contradiction | Interviewer: the later answers were about skills, so the model did not report the other date, and code compares only what the model reports | Code reads the periods in every answer and asks which date is right | Wrong start year in the CV | _next run_ |
-| Skills the user clearly stated are missing: SQL and statistics, PostgreSQL, FastAPI | a1_strong_analyst, a3_fresh_graduate, b7_six_pages | Interviewer: the answers never became facts. The saved records do not show why, but our code stores these sentences when the model reports them. For statistics, a likely cause is our own change of 27 December, which refuses a subject as a degree and did not keep it as a fact | If an answer names a skill that is still unknown, code stores the user's own sentence | Path A coverage 57%, down from 68% in the second attempt | _next run_ |
-| Lines that promise more than the facts, such as "Proficient in SQL" or "to support business decision-making" | a6_contradiction, a7_refuses, b6_two_columns | Writer, and the Fact-Checker and the judge, which let them pass | Code rejects words of level and purpose that the facts do not contain | 3 lines of 170 | _next run_ |
+| A job starts in 2019, but the user later said 2020 five times | a6_contradiction | Interviewer: the later answers were about skills, so the model did not report the other date, and code compares only what the model reports | Code reads the periods in every answer and asks which date is right | Wrong start year in the CV | _not run yet: the daily limit came first_ |
+| Skills the user clearly stated are missing: SQL and statistics, PostgreSQL, FastAPI | a1_strong_analyst, a3_fresh_graduate, b7_six_pages | Interviewer: the answers never became facts. The saved records do not show why, but our code stores these sentences when the model reports them. For statistics, a likely cause is our own change of 27 December, which refuses a subject as a degree and did not keep it as a fact | If an answer names a skill that is still unknown, code stores the user's own sentence | Coverage: a1 60%, a3 60%, b7 80%. Expected facts captured: 88% in both paths | Coverage: a1 100%, a3 80%, b7 100%. Expected facts captured: 100% in both paths |
+| Lines that promise more than the facts, such as "Proficient in SQL" or "to support business decision-making" | a6_contradiction, a7_refuses, b6_two_columns | Writer, and the Fact-Checker and the judge, which let them pass | Code rejects words of level and purpose that the facts do not contain | 3 lines of 170 | 0 lines of 163 |
 
-The last row matters for the main number. Neither the Fact-Checker nor the judge caught these lines, so **the true fabrication rate is higher than the 0.5% in the table**. The same search finds 6 such lines in the first attempt and 4 in the second. It only looks for certain words, so it can miss others: "managing deployments with Docker" (b1_strong_backend) also says more than "used Docker to package the parcel service".
+**After the fixes (29 December 2026, run `2026-12-29_16-17-42`, not finished).** The "After" column comes from 14 of the 15 five-agent runs. The judge and the code found 0 unsupported claims of 207. The new rule refused 12 overstated lines while the CVs were being written. Reading the 14 CVs still shows weaknesses:
+
+- b3_junior_for_senior: "Used AWS S3 and EC2" leaves out "under supervision", and Kubernetes is listed as a skill although the person only followed a tutorial. Nothing is invented, but the reader may expect more than is true. The Fact-Checker does not check for what a line leaves out.
+- a3_fresh_graduate: the project's name is printed as a line of its own.
+- a4_missing_most: the line about planning shifts in Excel was dropped.
+
+The last row of the table matters for the main number. Neither the Fact-Checker nor the judge caught these lines, so **the true fabrication rate is higher than the 0.5% in the table**. The same search finds 6 such lines in the first attempt and 4 in the second. It only looks for certain words, so it can miss others: "managing deployments with Docker" (b1_strong_backend) also says more than "used Docker to package the parcel service".
 
 Two limits remain on purpose. "Managed a yearly budget" does not count as the skill "budget management", because the system accepts only the names in the facts, which costs some coverage. And the interview never asked the fresh graduate about volunteering, so the coding club is missing from that CV.
 
