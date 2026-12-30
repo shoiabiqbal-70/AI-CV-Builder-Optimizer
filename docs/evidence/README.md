@@ -16,7 +16,9 @@ Each guardrail and edge case has an automated test. The screenshots in `ui_fake_
 | Protected attributes | `test_protected_attributes_are_blocked_but_can_be_asked_for` | |
 | Discriminatory wording and leaks | `test_output_problems_are_found`, `test_every_prompt_is_protected_from_being_copied_into_a_cv` | |
 | Honest text is not blocked | `test_normal_answers_are_not_flagged`, `test_honest_lines_are_not_blocked` | |
-| Another user's data | `test_404_unknown_session_wrong_token_and_after_delete`, `test_sessions_do_not_mix` | |
+| Another user's data | `test_404_unknown_session_wrong_token_and_after_delete`, `test_sessions_do_not_mix`, `test_only_the_owner_can_see_download_and_delete` | `swagger_accounts/17_other_users_cv.png` |
+| Passwords and login tokens | `test_password_is_stored_only_as_a_salted_hash`, `test_false_tokens_are_refused`, `test_guessing_passwords_is_limited` | `swagger_accounts/14` to `16` |
+| Links into private networks | `test_private_addresses_are_never_opened`, `test_redirect_to_a_private_address_is_refused` | `10_private_link_refused.png`, `swagger_accounts/18_private_link_refused.png` |
 | Private data in logs or prompts | `test_cv_text_is_never_logged`, `test_contact_details_never_reach_the_model` | |
 
 ## Edge cases
@@ -36,6 +38,7 @@ Each guardrail and edge case has an automated test. The screenshots in `ui_fake_
 | Fresh graduate | `test_fresh_graduate_gets_a_cv_without_an_invented_job`, evaluation case `a3_fresh_graduate` |
 | Model times out in the interview | `test_session_resumes_after_the_model_times_out` |
 | Server restarts in the interview | `test_session_survives_a_restart` |
+| Job post behind a sign-in, or a broken page | `test_unreadable_pages_tell_the_user_to_paste_the_text` |
 | Several users at the same moment | `test_users_working_at_the_same_moment_get_only_their_own_cv`, `test_sessions_do_not_mix` |
 
 ## Still to add
@@ -44,5 +47,6 @@ Each guardrail and edge case has an automated test. The screenshots in `ui_fake_
 - [x] Swagger UI: a successful request for each main endpoint (`live_gemini/swagger/`)
 - [x] Both paths at the public URL (`live_gemini/a*.png`, `b*.png`), with the downloaded files (`path_A` and `path_B`, PDF and DOCX)
 - [x] The Monitoring screen after real runs (`live_gemini/monitoring.png`)
+- [x] Accounts and job links (`ui_fake_model/10` to `12` and `swagger_accounts/`)
 - [ ] The Langfuse dashboard after real runs
 - [x] A hidden instruction in a CV and a jailbreak with the real model (`live_gemini/b1`, `b2`)

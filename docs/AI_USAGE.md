@@ -8,7 +8,7 @@ An AI assistant wrote the first version of the plan, code, tests and documents i
 |---|---|
 | Tool | Claude (Claude desktop app, by Anthropic) |
 | Model | Claude Opus 5.6 |
-| Settings | _Fill in any custom instructions or settings you used_ |
+| Settings | None. No custom instructions or special settings |
 | Used for | Project plan, code, tests, prompts, notebooks, documentation, commit messages, pushing and merging branches, starting the evaluation runs and writing the first failure analysis |
 | Not used for | Inventing evaluation numbers. The results in `EVAL.md` come only from real runs with a real model (Gemini) |
 
@@ -82,12 +82,17 @@ An AI assistant wrote the first version of the plan, code, tests and documents i
 66. "Commit and push"
 67. "is there anything remaining now?"
 68. "you can finish these two, "login, reading a job post from a URL""
+69. "yes commit this"
+70. "whats next?"
+71. "Please complete everything"
+72. "None" (The answer to whether any Claude settings were changed.)
+73. "Commit and push"
 
 The prompts are copied word for word, including spelling mistakes. Only what is marked in brackets was left out.
 
 ## Chat history
 
-_Export the full chat and save it as `docs/chat_history.md` or a PDF._
+The conversation is in [chat_history.md](chat_history.md). Its first lines say what was left out.
 
 ## My own work
 

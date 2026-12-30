@@ -35,7 +35,7 @@ The brief grades "never invent" above all else. Asking a model politely not to i
 | Supervisor that picks the next agent | The order is known in advance. A supervisor adds a model call per step and can choose wrongly. |
 | Agents that debate | More tokens and time, and no clear point at which to stop. |
 
-The evidence for "better than a single agent" is the comparison in [EVAL.md](EVAL.md).
+The evidence is the comparison in [EVAL.md](EVAL.md), with 15 cases for each design. The single agent printed 7 unsupported claims of 159, six of them job titles the person never had. The five agents printed 0 of 220 by the same measurement, and reading their CVs by hand found 2 overstated lines (0.9%). The single agent also lost 23 of the 38 jobs, dates and degrees of a six-page CV, while the five agents kept all of them. In return it costs a third ($0.0034 against $0.0105 for each CV) and is much faster. We accept the higher cost, because one false job title can cost a person the job.
 
 ### Each agent
 
