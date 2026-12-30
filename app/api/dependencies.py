@@ -6,9 +6,11 @@ from dataclasses import dataclass
 from typing import Annotated
 
 from fastapi import Depends, Header, Path, Request
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from app.api.examples import SESSION_ID
-from app.errors import RateLimited
+from app.errors import NotSignedIn, RateLimited
+from app.services.accounts import AccountService
 from app.services.session_service import SessionService
 
 
@@ -38,6 +40,33 @@ def get_service(request: Request) -> SessionService:
 Service = Annotated[SessionService, Depends(get_service)]
 
 
+def get_accounts(request: Request) -> AccountService:
+    """Created once too, when the app starts."""
+    return request.app.state.accounts
+
+
+Accounts = Annotated[AccountService, Depends(get_accounts)]
+_bearer = HTTPBearer(auto_error=False, description="The access_token from POST /account or POST /account/login. Guests leave it out.")
+
+
+def user_or_guest(accounts: Accounts, login: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)]) -> str:
+    """Return the id of the signed-in user, or an empty string for a guest. A false token gives 401."""
+    return accounts.user_id(login.credentials) if login else ""
+
+
+UserOrGuest = Annotated[str, Depends(user_or_guest)]
+
+
+def signed_in_user(user_id: UserOrGuest) -> str:
+    """For routes that only make sense with an account."""
+    if not user_id:
+        raise NotSignedIn("Please sign in first.")
+    return user_id
+
+
+SignedInUser = Annotated[str, Depends(signed_in_user)]
+
+
 @dataclass
 class OpenSession:
     """A session that this request may use."""
@@ -49,10 +78,11 @@ class OpenSession:
 async def open_session(
     session_id: Annotated[str, Path(description="The id returned when the session was created.", examples=[SESSION_ID])],
     service: Service,
-    x_session_token: Annotated[str, Header(description="The token returned when the session was created.")] = "",
+    user_id: UserOrGuest,
+    x_session_token: Annotated[str, Header(description="For a guest: the token returned when the session was created.")] = "",
 ) -> OpenSession:
-    """Only the browser that created a session has its token, so users cannot read each other's CVs."""
-    return OpenSession(session_id, await service.authorize(session_id, x_session_token))
+    """Users cannot read each other's CVs: each one opens only for its owner's login or, for a guest, its own token."""
+    return OpenSession(session_id, await service.authorize(session_id, x_session_token, user_id))
 
 
 Session = Annotated[OpenSession, Depends(open_session)]

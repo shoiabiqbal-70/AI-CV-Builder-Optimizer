@@ -21,7 +21,7 @@ Cover the short answers. Say your answer aloud first, then compare. Use your own
 
 - A small exaggeration can still pass both checks.
 - The free AI key has a daily limit, and the free server sleeps.
-- There is no login.
+- A forgotten password cannot be reset, because the app sends no emails.
 - The evaluation has only 15 invented cases.
 
 ## "Show me in the code"

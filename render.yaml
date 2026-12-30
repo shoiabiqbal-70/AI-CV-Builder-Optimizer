@@ -14,6 +14,8 @@ services:
         sync: false
       - key: DATABASE_URL
         sync: false
+      - key: JWT_SECRET  # signs the login tokens; Render invents the value
+        generateValue: true
       - key: LANGFUSE_SECRET_KEY
         sync: false
       - key: LANGFUSE_PROJECT_ID

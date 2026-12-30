@@ -1,0 +1,7 @@
+I have never had a paid job.
+For my final-year project I built a library booking system with Python and FastAPI.
+The booking system stored its data in PostgreSQL.
+I worked on the project with 2 classmates and we shared code with Git.
+I have not used Docker, Kubernetes or Redis.
+I volunteered at a coding club for children in 2025.
+I have a BSc in Software Engineering from Lahore Garrison University, 2022 to 2026.

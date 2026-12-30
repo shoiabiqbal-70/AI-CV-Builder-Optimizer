@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import JobLink from './JobLink.jsx'
 
 const FEATURES = [
   ['Proof behind every line', 'An independent AI fact-checker compares each sentence with your own words. What it cannot support is removed.', 'wide'],
@@ -7,10 +8,10 @@ const FEATURES = [
   ['A score you can read', 'See which keywords the job asks for, which you have, and how each point adds up.', ''],
   ['LinkedIn and recruiter texts', 'A headline, an About section and a message, from the same checked facts.', ''],
   ['Edit any line', 'Change the wording yourself. You get a warning if a number or skill is not in your facts.', ''],
-  ['Your details stay private', 'Your name, email, phone and photo are never sent to the AI model. Sessions expire after 24 hours.', 'wide'],
+  ['Your details stay private', 'Your name, email, phone and photo are never sent to the AI model. CVs are deleted after 24 hours, or after 30 days if you sign in.', 'wide'],
 ]
 const STEPS = [
-  ['Add the job', 'Paste the job post. Upload your current CV if you have one.'],
+  ['Add the job', 'Paste the job post or its link. Upload your current CV if you have one.'],
   ['Answer a few questions', 'We ask only about what the job needs and your CV does not show.'],
   ['Check your facts', 'Fix anything that is wrong. Only these facts go into the CV.'],
   ['Apply', 'Pick a design, download your CV and letter, and practise for the interview.'],
@@ -20,7 +21,8 @@ const FAQ = [
   ['Which design should I use for online applications?', 'Any of the 18 ATS-safe designs. They have one column, which application software reads best. The others look better to people.'],
   ['Is the Europass design an official document?', 'No. It follows the European layout and section names, but it does not come from the EU and has no EU logo.'],
   ['Can I change the CV afterwards?', 'Yes. Edit any line on the page, go back to your facts, or download the Word file and change it there.'],
-  ['What happens to my data?', 'Your session expires after 24 hours and is then removed. You can delete it yourself at any time.'],
+  ['What happens to my data?', 'Your CV and answers expire after 24 hours, or after 30 days if you save them to an account, and are then removed. You can delete them yourself at any time.'],
+  ['Do I need an account?', 'No. An account only lets you open your CVs later or on another device. It needs an email and a password, and we never send you emails.'],
 ]
 const SHOWCASE = ['atlas', 'europass', 'horizon', 'elegant', 'studio', 'corporate', 'timeline', 'burgundy', 'nordic', 'engineer', 'prestige', 'slate']
 
@@ -56,6 +58,7 @@ function StartForm({ onStart, busy }) {
           <input type="file" accept=".pdf,.docx,.txt,.md" onChange={(e) => setCvFile(e.target.files[0] ?? null)} />
         </label>
       )}
+      <JobLink onText={setJobText} disabled={!!jobFile} />
       <label className="field">
         Job description
         <textarea rows="7" value={jobText} onChange={(e) => setJobText(e.target.value)} placeholder="Paste the full job post" disabled={!!jobFile} />

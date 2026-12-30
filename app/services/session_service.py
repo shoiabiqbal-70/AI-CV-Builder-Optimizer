@@ -89,12 +89,17 @@ class SessionService:
         """Read the saved state. `next` names the node the graph is waiting to run."""
         return await self.graph.aget_state(self._config(session_id))
 
-    async def authorize(self, session_id: str, token: str) -> str:
-        """Check the token and return the session's path. Wrong token and unknown id look the same."""
+    async def authorize(self, session_id: str, token: str, user_id: str = "") -> str:
+        """Check who is asking and return the session's path. "Not yours" and "unknown" look the same.
+
+        A session in an account opens only for its owner. A guest's session opens with its own token.
+        """
         record = await self.store.get_session(session_id)
-        if not record or not hmac.compare_digest(record[0], _hash(token)):
-            raise NotFound("This session does not exist or has expired.")
-        return record[1]
+        if record:
+            token_hash, path, owner = record
+            if owner == user_id if owner else hmac.compare_digest(token_hash, _hash(token)):
+                return path
+        raise NotFound("This session does not exist or has expired.")
 
     def _lock(self, session_id: str) -> asyncio.Lock:
         """Refuse a second change while the first one is still running, e.g. after a double click."""
@@ -113,7 +118,7 @@ class SessionService:
 
     # ------------------------------------------------------------ starting
 
-    async def create(self, job_text: str, job_file: bytes | None, cv_file: bytes | None) -> SessionCreated:
+    async def create(self, job_text: str, job_file: bytes | None, cv_file: bytes | None, user_id: str = "") -> SessionCreated:
         """Check the input, start the graph and run it to its first pause."""
         await self.delete_expired()
         warnings = []
@@ -138,6 +143,8 @@ class SessionService:
         await self.store.add_session(session_id, _hash(token), state["path"], self.settings.session_ttl_hours)
         try:
             await self._advance(session_id, state["path"], state)
+            if user_id:
+                await self.save_to_account(session_id, user_id)
         except Exception:
             await self.delete(session_id)  # nothing useful was saved, so leave no private data behind
             raise
@@ -163,6 +170,11 @@ class SessionService:
             profile=CandidateProfile(**values["profile"]) if values.get("profile") else None,
             warnings=values.get("warnings", []),
         )
+
+    async def save_to_account(self, session_id: str, user_id: str) -> None:
+        """Keep this session in the user's account. From now on only that user can open it."""
+        job = (await self._snapshot(session_id)).values.get("job") or {}
+        await self.store.own_session(session_id, user_id, job.get("title") or "Untitled job", self.settings.saved_session_ttl_hours)
 
     # ------------------------------------------------------------ interview and review
 
@@ -365,6 +377,12 @@ class SessionService:
         await self.checkpointer.adelete_thread(session_id)
         await self.store.delete_session(session_id)
         self.locks.pop(session_id, None)
+
+    async def delete_account(self, user_id: str) -> None:
+        """Remove the account with every CV in it."""
+        for row in await self.store.sessions_of(user_id):
+            await self.delete(row[0])
+        await self.store.delete_user(user_id)
 
     async def delete_expired(self) -> None:
         """Clean up old sessions. Runs whenever a new session starts, so no separate job is needed."""

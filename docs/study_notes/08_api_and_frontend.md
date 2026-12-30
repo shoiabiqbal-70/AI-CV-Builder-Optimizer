@@ -27,7 +27,11 @@ This makes it easy to test and to change one part without breaking another.
 
 ## Safety of a session
 
-There is no login. When a session starts, the browser gets a long random **token**. Every later request must send it. We save only its **hash**, a kind of fingerprint. If someone stole the database, they still could not open a session.
+A guest needs no login. When a session starts, the browser gets a long random **token**. Every later request must send it. We save only its **hash**, a kind of fingerprint. If someone stole the database, they still could not open a session.
+
+With an account it is different. Signing in returns a **JWT**: a small text that says who the user is and when it ends, with a signature. Anyone can read it, but only our server can sign it, because only the server knows `JWT_SECRET`. If somebody changes one letter, the signature is wrong and the answer is 401. A CV in an account opens only with its owner's JWT.
+
+Passwords are never saved. We save a **salted hash** made with scrypt, which is slow on purpose, so guessing is expensive.
 
 There is also a rate limit: 60 requests a minute and 20 new sessions an hour for one visitor.
 
@@ -38,6 +42,7 @@ All errors have the same shape: `code`, `message` and `request_id`.
 | Number | Meaning |
 |---|---|
 | 400 | The input is not usable, such as an empty text |
+| 401 | Not signed in, or a wrong email or password |
 | 404 | This session does not exist, **or the token is wrong** |
 | 409 | Not possible at this step |
 | 413, 415 | File too big, or wrong type |
@@ -60,8 +65,14 @@ While one user waits for Gemini, the server can help other users. Slow work such
 **What happens if a user clicks twice?**
 A lock allows one change at a time. The second click gets "Still working on your last request".
 
-**Why is there no login?**
-Users can start at once, and a session is deleted after 24 hours. Login is an optional bonus in the brief and is not built.
+**Why is login optional?**
+Users can start at once. An account is only for people who want to keep their CVs for 30 days.
+
+**What stops me from opening your CV if I know its id?**
+`authorize()` in `session_service.py` compares the owner in the database with the user in the JWT. If they differ, you get 404.
+
+**What is dangerous about reading a job post from a link?**
+Someone could type an address inside our server's own network. This attack is called SSRF. `public_address()` in `job_page.py` refuses every address that is not public, and checks redirects too.
 
 ## Try it
 

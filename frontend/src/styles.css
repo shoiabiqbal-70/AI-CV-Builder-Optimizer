@@ -257,6 +257,14 @@ summary { cursor: pointer; font-weight: 600; padding: 0.25rem 0; }
 .activity details ul { padding-left: 1.1rem; font-size: 0.925rem; }
 .rejected { margin-top: 0.4rem; }
 .rejected small { display: block; }
+.link-row { display: flex; gap: 0.5rem; }
+.link-row input { flex: 1; min-width: 0; }
+.link-row button { flex: none; }
+.account .primary { justify-self: start; }
+.account .quiet { justify-self: start; }
+.saved { list-style: none; display: grid; }
+.saved li { display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: center; padding: 0.85rem 0; border-bottom: 1px solid var(--line); }
+.saved li > div { flex: 1 1 14rem; display: grid; overflow-wrap: anywhere; }
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 caption { text-align: left; font: 700 1.05rem var(--display); padding-bottom: 0.4rem; }
 th, td { text-align: left; padding: 0.45rem 0.8rem 0.45rem 0; border-bottom: 1px solid var(--line); font-size: 0.925rem; }
@@ -273,6 +281,7 @@ th, td { text-align: left; padding: 0.45rem 0.8rem 0.45rem 0; border-bottom: 1px
   .links, .wide-only { display: none; }
   .topbar { column-gap: 0.75rem; }
   .topbar .small { margin-left: auto; }
+  .topbar .small ~ .small { margin-left: 0; }
   .topbar .steps { order: 3; width: 100%; gap: 0.25rem 1rem; }
   .bento, .how { grid-template-columns: 1fr; }
   .card.wide { grid-column: auto; }

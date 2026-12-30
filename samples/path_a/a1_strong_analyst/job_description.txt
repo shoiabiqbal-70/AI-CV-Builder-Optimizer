@@ -1,0 +1,20 @@
+Data Analyst
+Greenfield Retail is hiring a data analyst. You will turn sales data into clear advice for our store managers.
+
+Responsibilities:
+- Build dashboards for store managers
+- Analyse weekly sales data
+- Present findings to stakeholders
+
+Requirements:
+- SQL
+- Excel
+- Tableau
+- Python
+- Statistics
+
+Nice to have:
+- A/B Testing
+- dbt
+
+This is a full-time position. Apply with your CV.

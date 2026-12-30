@@ -13,11 +13,13 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.base import RequestResponseEndpoint
 
+from app.api.account_routes import router as account_router
 from app.api.dependencies import RateLimiter
 from app.api.routes import router
 from app.config import Settings, get_settings
 from app.errors import AppError
 from app.llm.client import LLMClient, create_client
+from app.services.accounts import AccountService
 from app.services.session_service import SessionService
 from app.storage.checkpoints import open_checkpointer
 from app.storage.store import Store
@@ -45,6 +47,7 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         """Open the storage at start-up and close everything at shutdown."""
         store, client = Store(settings), llm or create_client(settings)
+        app.state.accounts = AccountService(settings, store)
         await store.setup()
         async with open_checkpointer(settings) as checkpointer:
             app.state.service = SessionService(settings, client, store, checkpointer)
@@ -59,6 +62,9 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
         lifespan=lifespan,
     )
     app.state.session_limiter = RateLimiter(settings.sessions_per_hour, 3600)
+    app.state.job_page_limiter = RateLimiter(settings.job_pages_per_hour, 3600)
+    app.state.login_limiter = RateLimiter(settings.logins_per_quarter_hour, 900)
+    app.state.job_page_transport = None  # tests put a pretend internet here
     request_limiter = RateLimiter(settings.requests_per_minute, 60)
 
     @app.middleware("http")
@@ -97,6 +103,7 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
         return error_response(request, 422, "invalid_request", f"{where}: {first['msg']}" if where else first["msg"])
 
     app.include_router(router)
+    app.include_router(account_router)
     if FRONTEND.exists():  # built by "npm run build"; during development Vite serves the frontend
         app.mount("/", StaticFiles(directory=FRONTEND, html=True), name="frontend")
     return app

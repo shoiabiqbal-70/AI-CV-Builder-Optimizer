@@ -1,0 +1,18 @@
+Helen Marsh
+helen.marsh@example.com | +44 7700 900222
+Summary
+Mathematics teacher moving into data analysis.
+Experience
+Mathematics Teacher | Oakridge Secondary School | Sep 2016 - Jul 2024
+- Taught statistics and algebra to classes of 30 students
+- Tracked results for 180 students in Excel and presented them to parents
+- Led a project to compare two teaching methods across 4 classes
+Skills
+Excel, Statistics, Public speaking
+Education
+BSc Mathematics | University of Bath | 2012 - 2015
+Certifications
+Postgraduate Certificate in Education | University of Bath
+I finished an online SQL course in 2024 and practised on a public sales dataset.
+I wrote small Python scripts with Pandas to clean exam results.
+I have never used Tableau, but I built charts in Excel for school governors.

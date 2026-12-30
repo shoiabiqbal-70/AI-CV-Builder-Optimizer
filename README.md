@@ -87,6 +87,16 @@ After changing `app/rendering/templates.py`, run `python -m scripts.make_templat
 - **Interview coach** and **LinkedIn and recruiter texts**.
 - **Languages** with European levels (A1 to C2) are entered on the review screen.
 
+## Job post from a link
+
+Paste the address of a job post and choose **Get the text**. The text appears in the form, so you can check it before you start. Sites that need a sign-in, such as LinkedIn, usually cannot be read: paste the text there instead.
+
+## Accounts
+
+An account is optional. With one, your CVs are kept for 30 days instead of 24 hours, and you can open them on any device. A CV in an account opens only for its owner. Passwords are stored as salted scrypt hashes, and signing in returns a JWT that is valid for 7 days. A forgotten password cannot be reset, because the app sends no emails.
+
+In Swagger UI, call `POST /account`, then paste the `access_token` under **Authorize**.
+
 ## Tests
 
 ```bash
@@ -110,7 +120,7 @@ Every finished run is saved at once. If the provider stops answering, add `--res
 
 1. Create a free Postgres database at [Neon](https://neon.com) and copy its connection address.
 2. In [Render](https://render.com), choose **New > Blueprint** and select this repository. `render.yaml` holds the settings.
-3. Enter `LLM_API_KEY`, `DATABASE_URL` and the two Langfuse values when Render asks. Never put them in a file here.
+3. Render invents a value for `JWT_SECRET`. If your service is older than this setting, add it under **Environment** and choose **Generate**. Without it, everyone is signed out when the server restarts. Enter `LLM_API_KEY`, `DATABASE_URL` and the two Langfuse values when Render asks. Never put them in a file here.
 4. Open the address Render gives you, test both paths, and add the address at the top of this file.
 
 ## Settings
@@ -139,4 +149,4 @@ docs/                evidence, study notes, AI usage
 
 ## Privacy
 
-Name, email, phone and links are taken out of a CV by code before any text reaches an AI model. Logs and traces hold times, tokens and costs, never CV text. A session is deleted when the user asks, or when the first new session starts after its 24 hours are up. PDF and DOCX files are built on request and never stored.
+Name, email, phone and links are taken out of a CV by code before any text reaches an AI model. Logs and traces hold times, tokens and costs, never CV text. A session is deleted when the user asks, or when the first new session starts after its 24 hours are up (30 days for a CV in an account). An account holds only the email and a hash of the password, and deleting it deletes every CV in it. PDF and DOCX files are built on request and never stored.

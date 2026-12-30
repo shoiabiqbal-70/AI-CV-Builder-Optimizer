@@ -5,10 +5,24 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Body, File, Form, Query, Request, Response, UploadFile
 
 from app.api import examples
-from app.api.dependencies import Service, Session
+from app.api.dependencies import Service, Session, UserOrGuest
 from app.errors import BadInput, FileTooLarge
+from app.parsing.job_page import read_job_page
 from app.rendering.templates import TEMPLATES
-from app.schemas import ActivityEvent, AnswerRequest, CVResult, ErrorResponse, FileInfo, LineEdit, ProfileUpdate, SessionCreated, SessionState, TemplateInfo
+from app.schemas import (
+    ActivityEvent,
+    AnswerRequest,
+    CVResult,
+    ErrorResponse,
+    FileInfo,
+    JobLink,
+    JobPost,
+    LineEdit,
+    ProfileUpdate,
+    SessionCreated,
+    SessionState,
+    TemplateInfo,
+)
 
 Accent = Annotated[str, Query(pattern="^([0-9a-fA-F]{6})?$", description="Your own color as six hex digits, such as 7a3cff. Empty keeps the design's color.")]
 TemplateName = Literal[tuple(TEMPLATES)]  # an unknown design gives 422, like any other wrong value
@@ -24,6 +38,7 @@ def errors(*codes: int) -> dict:
     """Describe error responses in the API documentation, each with an example."""
     names = {
         400: "Unusable input",
+        401: "Not signed in",
         404: "Session or file not found",
         409: "Not allowed at this stage",
         413: "File too large",
@@ -64,16 +79,29 @@ async def read_upload(upload: UploadFile | None, limit: int) -> bytes | None:
 
 
 @router.post(
+    "/job-post", response_model=JobPost, tags=["Session"], summary="Read a job post from a link", responses=shows(examples.JOB_POST) | errors(400, 422)
+)
+async def read_job_post(body: Annotated[JobLink, Body(openapi_examples=examples.JOB_LINKS)], request: Request, service: Service) -> JobPost:
+    """Open a public web page and return the job post in it. Check the text, then send it to POST /sessions.
+
+    Pages that need a sign-in cannot be read. Links into private networks are refused.
+    """
+    request.app.state.job_page_limiter.check(request.client.host if request.client else "unknown")
+    return await read_job_page(body.link, service.settings, request.app.state.job_page_transport)
+
+
+@router.post(
     "/sessions",
     status_code=201,
     response_model=SessionCreated,
     tags=["Session"],
     summary="Start a session",
-    responses=shows(examples.CREATED, 201) | errors(400, 413, 415, 422, 503),
+    responses=shows(examples.CREATED, 201) | errors(400, 401, 413, 415, 422, 503),
 )
 async def create_session(
     request: Request,
     service: Service,
+    user_id: UserOrGuest,
     job_description: Annotated[str, Form(description="The job description as text.", examples=[examples.JOB_TEXT])] = "",
     job_file: Annotated[UploadFile | None, File(description="Or the job description as a PDF, DOCX, TXT or MD file.")] = None,
     cv_file: Annotated[UploadFile | None, File(description="Your current CV as a PDF, DOCX, TXT or MD file. A LinkedIn profile saved as PDF works too. Leave it out to build a CV from scratch.")] = None,
@@ -81,11 +109,14 @@ async def create_session(
     """Send a job description to build a CV from scratch, or add a CV to optimize it.
 
     The router picks the path from the input. Keep the returned token: every other request needs it
-    in the X-Session-Token header.
+    in the X-Session-Token header. If you are signed in, the CV is saved to your account instead, and
+    every other request needs your login.
     """
     request.app.state.session_limiter.check(request.client.host if request.client else "unknown")
+    if user_id:
+        await request.app.state.accounts.account(user_id)  # the account may have been deleted
     limit = service.settings.max_upload_bytes
-    return await service.create(job_description, await read_upload(job_file, limit), await read_upload(cv_file, limit))
+    return await service.create(job_description, await read_upload(job_file, limit), await read_upload(cv_file, limit), user_id)
 
 
 @router.get("/sessions/{session_id}", response_model=SessionState, tags=["Session"], summary="Read the session", responses=shows(examples.STATE) | errors(404))

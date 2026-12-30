@@ -1,0 +1,20 @@
+Associate Product Manager
+Lantern Apps is looking for an associate product manager for our mobile team. You will talk to customers and decide with the team what to build next.
+
+Responsibilities:
+- Interview customers
+- Write clear requirements
+- Work with designers and developers
+
+Requirements:
+- Agile
+- Jira
+- Customer interviews
+- SQL
+- Roadmaps
+
+Nice to have:
+- Figma
+- A/B Testing
+
+This is a full-time position. Apply with your CV.

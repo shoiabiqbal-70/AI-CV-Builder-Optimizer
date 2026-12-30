@@ -1,0 +1,16 @@
+Tomas Vesely
+tomas.vesely@example.com | +44 7700 900333
+Experience
+Junior DevOps Engineer | Millstone Digital | Jun 2025 - Present
+- Helped maintain Jenkins pipelines for 3 web applications
+- Wrote Python scripts to clean up old log files on Linux servers
+Intern | Millstone Digital | Jan 2025 - May 2025
+- Updated internal documentation
+Skills
+Python, Linux, Jenkins, Git
+Education
+BSc Information Systems | Masaryk University | 2021 - 2024
+I used AWS S3 and EC2 at Millstone Digital under supervision.
+I followed a Kubernetes tutorial at home but have not used it at work.
+I have not used Terraform.
+I have not led a team or mentored anyone.

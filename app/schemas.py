@@ -523,6 +523,58 @@ class SessionCreated(SessionState):
     token: str
 
 
+class JobLink(BaseModel):
+    """The address of a job post."""
+
+    link: str = Field(min_length=1, max_length=2000)
+
+
+class JobPost(BaseModel):
+    """The job post found at an address. The user checks it before the session starts."""
+
+    title: str = ""
+    text: str
+    link: str
+    shortened: bool = False  # the page had more text than a job description may have
+
+
+class NewAccount(BaseModel):
+    """What signing up needs. A long password is better than one with special characters."""
+
+    email: str = Field(min_length=3, max_length=254)
+    password: str = Field(min_length=10, max_length=128)
+
+
+class Credentials(BaseModel):
+    """What signing in needs."""
+
+    email: str = Field(max_length=254)
+    password: str = Field(max_length=128)
+
+
+class Account(BaseModel):
+    """The signed-in user."""
+
+    email: str
+
+
+class SignedIn(Account):
+    """Send the token with later requests, as "Authorization: Bearer <access_token>"."""
+
+    access_token: str
+    token_type: Literal["bearer"] = "bearer"
+
+
+class SavedSession(BaseModel):
+    """One CV in the user's account. The times are seconds since 1970."""
+
+    session_id: str
+    path: Literal["build", "optimize"]
+    title: str
+    created_at: int
+    expires_at: int
+
+
 class CVResult(BaseModel):
     """The generated CV and its reports."""
 

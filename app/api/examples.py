@@ -7,6 +7,7 @@ SESSION_ID = "PXsXWu420Xx-cGwE"
 
 ERRORS = {
     400: {"code": "bad_input", "message": "Please paste the job description."},
+    401: {"code": "not_signed_in", "message": "Please sign in first."},
     404: {"code": "not_found", "message": "This session does not exist."},
     409: {"code": "wrong_stage", "message": "Finish the interview before generating the CV."},
     413: {"code": "file_too_large", "message": "The file is over 5 MB."},
@@ -197,6 +198,9 @@ TEMPLATE_LIST = [{"id": "classic", "name": "Classic", "about": "Centered and tra
 _NUMBERS = {"steps": 12, "p50_ms": 2100, "p95_ms": 5300, "input_tokens": 18200, "output_tokens": 6400, "cost_usd": 0.0142, "error_rate": 0.0}
 METRICS = {"by_agent": {"Writer": _NUMBERS}, "by_path": {"optimize": {**_NUMBERS, "cvs": 2, "cost_per_cv_usd": 0.0071}}}
 HEALTH = {"status": "ok"}
+ACCOUNT = {"email": "maya.torres@example.com"}
+SIGNED_IN = {**ACCOUNT, "access_token": "eyJhbGciOiJIUzI1NiJ9.example.signature", "token_type": "bearer"}
+SAVED_SESSIONS = [{"session_id": SESSION_ID, "path": "optimize", "title": "Backend Developer", "created_at": 1798500000, "expires_at": 1801092000}]
 
 # Swagger UI shows these as a list to choose from.
 ANSWERS = {
@@ -217,3 +221,6 @@ JOB_TEXT = (
     "Responsibilities: build and maintain web services, and work with the team on testing. "
     "Requirements: Python, FastAPI and Docker. Nice to have: Redis. Apply with your CV."
 )
+JOB_LINKS = {"link": {"summary": "The address of one job post", "value": {"link": "https://example.com/jobs/backend-developer"}}}
+JOB_POST = {"title": "Backend Developer", "text": JOB_TEXT, "link": "https://example.com/jobs/backend-developer", "shortened": False}
+CREDENTIALS = {"maya": {"summary": "Email and password", "value": {"email": "maya.torres@example.com", "password": "three-quiet-green-birds"}}}

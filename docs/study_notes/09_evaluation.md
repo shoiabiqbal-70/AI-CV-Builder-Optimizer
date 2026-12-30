@@ -54,7 +54,12 @@ It would give marks to its own work.
 Real CVs are private. We also know the full truth about invented people, so we can count mistakes exactly.
 
 **Which configuration won, and why?**
-Learn this from the tables in `EVAL.md` after the last run. Also say where the other configurations were better, such as cost or speed. An honest answer is stronger than a perfect one.
+The five agents. The code and the judge found 0 unsupported lines of 220. One agent had 7 of 159, and six of those were job titles the person never had. Without the Fact-Checker there were 14 of 226.
+
+The other two were better at some things. One agent costs a third and takes seconds instead of minutes. Without the Fact-Checker the ATS score is 3 points higher, but partly because the lines promise too much.
+
+**So your system never says anything false?**
+No. We read all 15 CVs and found 2 lines that say too much, which the Fact-Checker and the judge missed. For example, "Jenkins pipeline management" for someone who "helped maintain" pipelines. So the honest number is about 1%, not 0%.
 
 **What did you change because of the evaluation?**
 Read the failure table in `EVAL.md`. Choose two problems and explain the reason and the fix.

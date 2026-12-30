@@ -1,0 +1,21 @@
+Senior Platform Engineer
+Skyline Cloud needs a senior platform engineer to own our cloud platform. You will lead technical decisions and mentor other engineers.
+
+Responsibilities:
+- Own the cloud platform
+- Lead incident response
+- Mentor junior engineers
+
+Requirements:
+- AWS
+- Kubernetes
+- Terraform
+- CI/CD
+- Linux
+- Python
+
+Nice to have:
+- Kafka
+- Ansible
+
+This is a full-time position. Apply with your CV.
