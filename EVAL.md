@@ -180,7 +180,7 @@ These changes affect how all three configurations are measured, so the unfinishe
 
 | Problem | Case | Agent and cause | What was changed | Before | After |
 |---|---|---|---|---|---|
-| A job starts in 2019, but the user later said 2020 five times | a6_contradiction | Interviewer: the later answers were about skills, so the model did not report the other date, and code compares only what the model reports | Code reads the periods in every answer and asks which date is right | Wrong start year in the CV | The app asked "2019 or 2020, which one is correct?", and the CV says 2020 |
+| A job starts in 2019, but the user later said 2020 five times | a6_contradiction | Interviewer: the later answers were about skills, so the model did not report the other date, and code compares only what the model reports | Code reads the periods in every answer and asks which date is right | Wrong start year in the CV | The app asked "2019 or 2020, which one is correct?", and the CV says 2020. **This time the model noticed it, not the new rule** (see below) |
 | Skills the user clearly stated are missing: SQL and statistics, PostgreSQL, FastAPI | a1_strong_analyst, a3_fresh_graduate, b7_six_pages | Interviewer: the answers never became facts. The saved records do not show why, but our code stores these sentences when the model reports them. For statistics, a likely cause is our own change of 27 December, which refuses a subject as a degree and did not keep it as a fact | If an answer names a skill that is still unknown, code stores the user's own sentence | Coverage: a1 60%, a3 60%, b7 80%. Expected facts captured: 88% in both paths | Coverage: a1 100%, a3 80%, b7 100%. Expected facts captured: 100% in both paths |
 | Lines that promise more than the facts, such as "Proficient in SQL" or "to support business decision-making" | a6_contradiction, a7_refuses, b6_two_columns | Writer, and the Fact-Checker and the judge, which let them pass | Code rejects words of level and purpose that the facts do not contain | 3 lines of 170 | 0 lines of 174 |
 
@@ -193,6 +193,8 @@ These changes affect how all three configurations are measured, so the unfinishe
 | Expected facts captured | 88% | 100% |
 | Must-have coverage, Path A / Path B | 57% / 68% | 65% / 71% |
 | ATS score, Path A / Path B | 58 / 66 | 62 / 68 |
+
+**A correction (31 December 2026).** A test of the live app showed that the new date rule was too narrow. It understood "from 2020 to 2024", but not "I started there in 2020". In the final run the simulated user said "starting in 2020", so the rule could not have caught it, and the credit belongs to the model. The rule now also reads a start or an end alone. We checked it in three ways: 19 new tests, a repeat of the failed conversation with real Gemini (the app asked, and the CV said 2020), and a replay of 591 answers from the four real evaluations, where it reported only the real contradiction. This change came after the final run, so the tables above do not include it.
 
 One case became worse: b6_two_columns went from 92 to 86. Reading the 15 CVs still shows weaknesses:
 

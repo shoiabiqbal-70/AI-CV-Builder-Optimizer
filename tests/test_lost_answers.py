@@ -92,6 +92,14 @@ def test_a_skill_that_is_already_known_is_not_stored_twice():
         ("I was at Aspen Robotics from 2019 until 2023.", "end", "2023"),
         ("I have been at Aspen Robotics since March 2021.", "start", "March 2021"),
         ("Aspen Robotics, 2020 – 2024.", "start", "2020"),
+        ("At Aspen Robotics, I built Python services with FastAPI. I started there in 2020.", "start", "2020"),
+        ("I was a Software Developer there starting in 2020.", "start", "2020"),
+        ("I used Git at Aspen Robotics, where I worked as a Software Developer starting in 2020.", "start", "2020"),
+        ("I joined Aspen Robotics in March 2020.", "start", "March 2020"),
+        ("I started working at Aspen Robotics as a developer in 2020.", "start", "2020"),
+        ("I started that job in 2020.", "start", "2020"),
+        ("I left Aspen Robotics in 2023.", "end", "2023"),
+        ("I built services at Aspen Robotics. I have worked there since 2020.", "start", "2020"),
     ],
 )
 def test_other_dates_for_a_known_job_are_noticed(said, field, new):
@@ -106,10 +114,27 @@ def test_other_dates_for_a_known_job_are_noticed(said, field, new):
         "I studied at Delft from 2016 to 2019.",
         "I built services at Aspen Robotics.",
         "At Aspen Robotics I served 2020 to 2500 users.",
+        "I started there in 2019.",
+        "I left Aspen Robotics in 2024.",
+        "I started learning Python in 2021 at Aspen Robotics.",
+        "At Aspen Robotics the migration started in 2021.",
+        "I joined the cloud team at Aspen Robotics in 2021.",
+        "I was leading a migration there starting in 2021.",
+        "I started a book club there in 2021.",
+        "I joined a cloud project at Aspen Robotics in 2021.",
+        "I started university in 2016.",
+        "I started in 2016.",  # it may be anything
     ],
 )
 def test_dates_that_agree_or_mean_something_else_are_ignored(said):
     assert dates_that_disagree(profile(), said) == []
+
+
+def test_there_is_not_guessed_when_two_jobs_are_possible():
+    person = profile()
+    person.experiences.append(person.experiences[0].model_copy(update={"id": "E2", "employer": "Ivy Publishing", "start": "2015", "end": "2019"}))
+    assert dates_that_disagree(person, "I started there in 2020.") == []
+    assert dates_that_disagree(person, "I built an app at Ivy Publishing. I started there in 2016.")[0]["experience_id"] == "E2"
 
 
 def test_the_user_is_asked_which_date_is_right_and_the_cv_uses_the_answer():
