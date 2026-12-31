@@ -103,6 +103,6 @@ TEMPLATES: dict[str, Template] = {
         caps=True,
         size=10,
         titles={"summary": "About me", "education": "Education and training", "skills": "Personal skills", "languages": "Language skills"},
-        order=("summary", "experience", "education", "languages", "skills", "projects", "certifications"),
+        order=("summary", "experience", "education", "languages", "skills", "soft_skills", "projects", "certifications", "courses", "awards", "publications", "conferences", "memberships", "volunteering", "interests", "references"),
     ),
 }

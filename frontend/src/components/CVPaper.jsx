@@ -18,7 +18,7 @@ export default function CVPaper({ document, selected, onSelect }) {
       {sections.map((section) => (
         <section key={section.name}>
           <h3>{section.title}</h3>
-          {['skills', 'languages'].includes(section.name) && <p>{joined(section.lines, ', ')}</p>}
+          {['skills', 'soft_skills', 'languages', 'interests'].includes(section.name) && <p>{joined(section.lines, ', ')}</p>}
           {section.name === 'summary' && <p>{joined(section.lines, ' ')}</p>}
           {section.name === 'projects' && <ul>{section.lines.map((x) => <li key={x.text}>{line(x)}</li>)}</ul>}
           {section.entries.map((entry) => (

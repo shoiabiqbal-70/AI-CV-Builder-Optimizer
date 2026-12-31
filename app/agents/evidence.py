@@ -8,7 +8,23 @@ import re
 from dataclasses import dataclass, field
 
 from app.guardrails import find_injection, output_problem
-from app.schemas import CandidateProfile, Certification, Education, Experience, Fact, Findings, FoundCertification, FoundEducation, FoundExperience, FoundFact, Source
+from app.schemas import (
+    INLINE_SECTIONS,
+    SECTION_TITLES,
+    CandidateProfile,
+    Certification,
+    Education,
+    Experience,
+    Extra,
+    ExtraKind,
+    Fact,
+    Findings,
+    FoundCertification,
+    FoundEducation,
+    FoundExperience,
+    FoundFact,
+    Source,
+)
 from app.text_match import contains_quote, contains_words, has_term, missing_numbers, normalize, shows_skill, skills_in, squeeze
 
 _PRESENT = {"present", "current", "currently", "now", "today", "ongoing", "still", "date"}
@@ -89,6 +105,25 @@ def _owner(profile: CandidateProfile, item: FoundFact, text: str, starts: dict[s
     return same_title[0].id if len(same_title) == 1 else ""
 
 
+_EXTRA_HEADINGS: dict[str, ExtraKind] = {
+    "soft skills": "soft_skills", "interpersonal skills": "soft_skills",
+    "courses": "courses", "training": "courses", "trainings": "courses", "workshops": "courses",
+    "awards": "awards", "honors": "awards", "honours": "awards", "scholarships": "awards", "prizes": "awards",
+    "conferences": "conferences", "conference": "conferences", "talks": "conferences", "presentations": "conferences",
+    "publications": "publications", "papers": "publications",
+    "memberships": "memberships", "professional memberships": "memberships", "affiliations": "memberships",
+    "volunteering": "volunteering", "volunteer work": "volunteering", "volunteer experience": "volunteering",
+    "interests": "interests", "hobbies": "interests",
+}  # fmt: skip
+
+
+def extra_kind(heading: str) -> ExtraKind | None:
+    """The extra section a CV heading means: "Honours & Awards" is awards. None for any other heading."""
+    parts = [p.strip(" :") for p in re.split(r"\band\b|[&/,]", heading.lower())]
+    kinds = [_EXTRA_HEADINGS.get(" ".join(p.split())) for p in parts if p]
+    return kinds[0] if kinds and all(kinds) else None
+
+
 _BULLET = re.compile(r"^\s*[-•*▪●◦‣·–]\s*(?=\w)")
 _WORK_HEADING = re.compile(r"^(work|professional|employment|career|relevant)?\s*(experience|history|employment)$")
 _OTHER_HEADING = re.compile(
@@ -104,7 +139,7 @@ def add_missed_bullets(profile: CandidateProfile, text: str) -> int:
     place, in_work, bullets = 0, False, []  # bullets holds [position, text]
     for line in text.splitlines():
         name = normalize(line).rstrip(":")
-        if _OTHER_HEADING.match(name) or _WORK_HEADING.match(name):
+        if _OTHER_HEADING.match(name) or _WORK_HEADING.match(name) or extra_kind(line):
             in_work = bool(_WORK_HEADING.match(name))
         elif in_work and _BULLET.match(line):
             bullets.append([place, _BULLET.sub("", line).strip()])
@@ -123,6 +158,57 @@ def add_missed_bullets(profile: CandidateProfile, text: str) -> int:
         added += 1
     profile.assign_ids()
     return added
+
+
+def _is_heading(line: str) -> bool:
+    """True for a known CV heading, and for a short line in capitals or with a colon at the end."""
+    name = normalize(line).rstrip(":")
+    if _OTHER_HEADING.match(name) or _WORK_HEADING.match(name) or extra_kind(line):
+        return True
+    return not _BULLET.match(line) and len(line.split()) <= 4 and (line.strip().endswith(":") or (line.isupper() and not re.search(r"\d", line)))
+
+
+def _add_extras(profile: CandidateProfile, text: str) -> int:
+    """Copy awards, conferences, interests and so on from a CV, word for word. No model is involved, so none can skip or improve one."""
+    kind, entries = None, []  # entries holds [kind, title, detail, title is a bullet]
+    for line in text.splitlines():
+        words = " ".join(_BULLET.sub("", line).split())
+        bullet = bool(_BULLET.match(line))
+        if not words:
+            continue
+        if _is_heading(line):
+            kind = extra_kind(line)
+        elif kind in INLINE_SECTIONS:
+            entries += [[kind, part.strip(" ."), "", bullet] for part in re.split(r"[,;|•]", words) if part.strip(" .")]
+        elif kind:
+            last = entries[-1] if entries and entries[-1][0] == kind else None
+            if last and words[0].islower():  # the rest of a line that wrapped
+                last[2 if last[2] else 1] += " " + words
+            elif last and bullet and not last[3]:  # a bullet under "Tutor | Leeds Library | 2019"
+                last[2] = f"{last[2]} {words}".strip()
+            else:
+                entries.append([kind, words, "", bullet])
+    added = 0
+    for kind, title, detail, _ in entries:
+        whole = f"{title} {detail}"
+        stored = [e.employer for e in profile.experiences] if kind == "volunteering" else [c.name for c in profile.certifications] if kind == "courses" else []
+        known = any(x.kind == kind and normalize(x.title) == normalize(title) for x in profile.extras) or any(contains_words(whole, name) for name in stored if name)
+        # "[EMAIL]" stands for a hidden detail, so such a line cannot be printed.
+        if known or "[" in whole or len(title) > 300 or len(detail) > 600 or len(profile.extras) >= 100 or output_problem(whole) or find_injection(whole):
+            continue
+        quote = f"{title} {detail}".strip()[:400]
+        profile.extras.append(Extra(kind=kind, title=title, detail=detail, source=Source(type="cv", location=SECTION_TITLES[kind], quote=quote)))
+        added += 1
+    return added
+
+
+def _is_in_extras(profile: CandidateProfile, item: FoundFact) -> bool:
+    """True if a fact from the model repeats a line that already has its own section. A skill named in a course stays a skill."""
+    kind = extra_kind(item.section)
+    if not kind or not item.quote or (item.kind == "skill" and kind != "soft_skills"):
+        return False
+    page = squeeze(" ".join(f"{x.title} {x.detail}" for x in profile.extras if x.kind == kind))
+    return squeeze(re.sub(r"[,;|•]", " ", item.quote)) in squeeze(re.sub(r"[,;|•]", " ", page)) if page else False
 
 
 _DENIAL = re.compile(r"\b(?:not|no|never|none|without|neither|nor|cannot|\w+n['’]?t)\b", re.IGNORECASE)
@@ -198,6 +284,8 @@ def add_findings(profile: CandidateProfile, found: Findings, *, source_type: str
 
     profile.assign_ids()  # jobs need ids before facts can point to them
     starts = _job_starts(profile, text) if source_type == "cv" else {}
+    if source_type == "cv":
+        result.added += _add_extras(profile, text)
     for item in found.facts:
         if not item.text.strip() or output_problem(item.text):
             continue  # empty, or a protected attribute that we never store
@@ -209,6 +297,8 @@ def add_findings(profile: CandidateProfile, found: Findings, *, source_type: str
             continue
         if any(normalize(f.text) == normalize(item.text) for f in profile.facts):
             continue
+        if source_type == "cv" and _is_in_extras(profile, item):
+            continue  # code has already copied this line into its own section
         owner = _owner(profile, item, text, starts)
         origin = source(item)
         if source_type == "interview":

@@ -185,7 +185,10 @@ meter { width: 100%; height: 0.8rem; }
 .cell { flex: 1 1 11rem; display: grid; gap: 0.2rem; }
 .cell span { font-size: 0.825rem; color: var(--soft); }
 .cell.start, .cell.end, .cell.date { flex: 0 1 7.5rem; }
-.cell.text { flex: 3 1 20rem; }
+.cell.text, .cell.detail { flex: 3 1 20rem; }
+.toggle { border-radius: 99px; }
+.toggle[aria-pressed="true"] { border-color: var(--good); color: var(--good); }
+.toggle[aria-pressed="false"] { border-style: dashed; color: var(--soft); }
 .badge { font-size: 0.8rem; font-weight: 600; padding: 0.15rem 0.6rem; border-radius: 99px; margin-bottom: 0.65rem; min-width: 3.4rem; text-align: center; cursor: help; }
 .badge.cv { background: #d4e6f1; color: #0b456a; }
 .badge.interview { background: var(--marker); color: #4d3c00; }

@@ -17,14 +17,14 @@ from docx.text.paragraph import Paragraph
 from app.parsing.photo import PHOTO_MM
 from app.rendering.pdf import is_dark
 from app.rendering.templates import TEMPLATES, Template, recolor
-from app.schemas import CVDocument, CVEntry, CVSection
+from app.schemas import INLINE_SECTIONS, CVDocument, CVEntry, CVSection
 
 Place = WordDocument | _Cell  # text goes straight on the page, or into a table cell
 _FONTS = {"serif": "Georgia", "sans": "Arial", "book": "Times New Roman", "humanist": "Calibri"}
 _BLACK, _WHITE = RGBColor(0, 0, 0), RGBColor(255, 255, 255)
 _WIDTH = 174  # text width in millimetres: A4 without the 18 mm margins
 _PANEL, _DATES = 62, 43  # sidebar and date column, in millimetres
-_SIDEBAR_SECTIONS = ("skills", "languages", "education", "certifications")
+_SIDEBAR_SECTIONS = ("skills", "soft_skills", "languages", "education", "certifications", "interests")
 # Word insists on this order inside its paragraph settings.
 _AFTER_BORDER = ("w:shd", "w:tabs", "w:suppressAutoHyphens", "w:kinsoku", "w:wordWrap", "w:overflowPunct", "w:topLinePunct", "w:autoSpaceDE")
 _AFTER_BORDER += ("w:autoSpaceDN", "w:bidi", "w:adjustRightInd", "w:snapToGrid", "w:spacing", "w:ind", "w:contextualSpacing", "w:mirrorIndents")
@@ -76,7 +76,7 @@ class _Writer:
         """Open a Word file with the fonts, margins and section order of the design."""
         self.contact, self.look, self.photo = document.contact, look, photo
         rank = {name: n for n, name in enumerate(look.order)}
-        self.sections = sorted(document.sections, key=lambda s: rank.get(s.name, 0))
+        self.sections = sorted(document.sections, key=lambda s: rank.get(s.name, len(rank)))
         self.accent = _rgb(look.accent)
         self.file = Document()
         self._page()
@@ -171,7 +171,7 @@ class _Writer:
         texts = [line.text for line in section.lines]
         if texts and section.name == "summary":
             self.text(place, " ".join(texts), color=color)
-        elif texts and section.name in ("skills", "languages") and not narrow:
+        elif texts and section.name in INLINE_SECTIONS and not narrow:
             self.text(place, ", ".join(texts), color=color)
         else:
             for text in texts:

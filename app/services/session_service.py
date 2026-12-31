@@ -26,6 +26,7 @@ from app.rendering.letter import letter_docx, letter_pdf
 from app.rendering.pdf import count_pages, render_pdf
 from app.rendering.preview import pdf_to_png
 from app.schemas import (
+    SECTION_TITLES,
     ActivityEvent,
     AnswerRequest,
     ATSReport,
@@ -201,8 +202,16 @@ class SessionService:
             if self._stage(snapshot) != "review":
                 raise WrongStage("The profile can be edited only on the review screen.")
             old = CandidateProfile(**snapshot.values["profile"])
-            known = {i.id: i for i in [*old.experiences, *old.education, *old.certifications, *old.facts]}
-            for item in [*new.experiences, *new.education, *new.certifications, *new.facts]:
+            new.extras = [x for x in new.extras if any(t.strip() for t in (x.title, x.organisation, x.date, x.detail))]  # drop empty rows
+            for extra in new.extras:
+                name = SECTION_TITLES[extra.kind]
+                if not extra.title.strip():
+                    raise BadInput(f"One row under {name} has no name. Fill it in or delete the row.", code="missing_title")
+                for text in (extra.title, extra.organisation, extra.detail):
+                    if problem := output_problem(text):
+                        raise BadInput(f'"{text[:60]}" cannot go under {name}. {problem} Use the personal details box if you really want it.', code="protected_attribute")
+            known = {i.id: i for i in [*old.experiences, *old.education, *old.certifications, *old.facts, *old.extras]}
+            for item in [*new.experiences, *new.education, *new.certifications, *new.facts, *new.extras]:
                 before = known.get(item.id)
                 if before is None:
                     item.id = ""  # a new row gets a fresh id

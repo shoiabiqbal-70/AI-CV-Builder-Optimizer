@@ -48,5 +48,6 @@ Each guardrail and edge case has an automated test. The screenshots in `ui_fake_
 - [x] Both paths at the public URL (`live_gemini/a*.png`, `b*.png`), with the downloaded files (`path_A` and `path_B`, PDF and DOCX)
 - [x] The Monitoring screen after real runs (`live_gemini/monitoring.png`)
 - [x] Accounts and job links (`ui_fake_model/10` to `12` and `swagger_accounts/`)
+- [x] CV sections that can be added and removed (`ui_fake_model/13_sections.png`)
 - [ ] The Langfuse dashboard after real runs
 - [x] A hidden instruction in a CV and a jailbreak with the real model (`live_gemini/b1`, `b2`)

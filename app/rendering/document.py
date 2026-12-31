@@ -3,18 +3,8 @@
 import re
 
 from app.guardrails import output_problem
-from app.schemas import DEFAULT_ORDER, CandidateProfile, CVDocument, CVDraft, CVEntry, CVLine, CVSection, DraftLine
-
-TITLES = {
-    "summary": "Professional Summary",
-    "skills": "Skills",
-    "experience": "Work Experience",
-    "projects": "Projects",
-    "education": "Education",
-    "certifications": "Certifications",
-    "languages": "Languages",
-}
-
+from app.schemas import INLINE_SECTIONS, SECTION_TITLES, CandidateProfile, CVDocument, CVDraft, CVEntry, CVLine, CVSection, DraftLine, Extra
+from app.text_match import has_term
 
 _MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
 _NAMED = re.compile(r"([a-z]+)\.?,?\s+((?:19|20)\d{2})", re.IGNORECASE)
@@ -44,6 +34,31 @@ def one_date_style(dates: list[str]) -> dict[str, str]:
     return {d: short if mixed and short else d for d, (_, short) in forms.items()}
 
 
+def _extra_sections(extras: list[Extra], printed: dict[str, str]) -> dict[str, dict[str, list]]:
+    """Awards, conferences and the like, word for word as the user entered them."""
+    content: dict[str, dict[str, list]] = {}
+    for x in extras:
+        if not x.title.strip():
+            continue
+        if x.kind in INLINE_SECTIONS:
+            content.setdefault(x.kind, {"lines": []})["lines"].append(CVLine(text=x.title.strip(), fact_ids=[x.id]))
+        else:
+            detail = [CVLine(text=x.detail.strip(), fact_ids=[x.id])] if x.detail.strip() else []
+            entry = CVEntry(heading=x.title.strip(), subheading=x.organisation.strip(), dates=printed.get(x.date, x.date), fact_ids=[x.id], bullets=detail)
+            content.setdefault(x.kind, {"entries": []})["entries"].append(entry)
+    return content
+
+
+def _section_order(chosen: list[str]) -> list[str]:
+    """The Writer's order, with every section it does not know placed after its usual neighbour."""
+    order, usual = list(dict.fromkeys(chosen)), list(SECTION_TITLES)
+    for n, name in enumerate(usual):
+        if name not in order:
+            before = next((order.index(b) + 1 for b in reversed(usual[:n]) if b in order), 0)
+            order.insert(before, name)
+    return order
+
+
 def build_document(draft: CVDraft, profile: CandidateProfile, rejected: set[str]) -> CVDocument:
     """Combine approved lines with employers, titles, dates and degrees from the profile."""
 
@@ -67,7 +82,7 @@ def build_document(draft: CVDraft, profile: CandidateProfile, rejected: set[str]
         return [CVLine(text=text, fact_ids=[i]) for text, i in lines if len(text.split()) > 2 and not output_problem(text)][:2]
 
     dated = [*profile.experiences, *profile.education]
-    printed = one_date_style([d for item in dated for d in (item.start, item.end)] + [c.date for c in profile.certifications])
+    printed = one_date_style([d for item in dated for d in (item.start, item.end)] + [c.date for c in profile.certifications] + [x.date for x in profile.extras])
 
     def _dates(start: str, end: str) -> str:
         """Join two dates in one consistent style."""
@@ -80,19 +95,32 @@ def build_document(draft: CVDraft, profile: CandidateProfile, rejected: set[str]
     ]
     degrees = [CVEntry(heading=d.degree, subheading=d.institution, dates=_dates(d.start, d.end), fact_ids=[d.id]) for d in profile.education]
     certificates = [CVEntry(heading=c.name, subheading=c.issuer, dates=printed[c.date], fact_ids=[c.id]) for c in profile.certifications]
+    skills, projects = approved(draft.skills), approved(draft.projects)
+    # A skill or project the user typed on the review page is printed even if the Writer left it out.
+    for fact in (f for f in profile.facts if f.source.type == "user_edit" and f.text.strip()):
+        own = CVLine(text=fact.text.strip(), fact_ids=[fact.id])
+        if fact.kind == "skill" and not any(has_term(s.text, own.text) for s in skills):
+            skills.append(own)
+        elif fact.kind == "project" and not fact.experience_id and not any(fact.id in p.fact_ids for p in projects):
+            projects.append(own)
     in_jobs = {b.text.lower().rstrip(".") for job in jobs for b in job.bullets}
     content = {
         "summary": {"lines": approved(draft.summary)},
-        "skills": {"lines": approved(draft.skills)},
+        "skills": {"lines": skills},
         "experience": {"entries": jobs},
-        "projects": {"lines": [p for p in approved(draft.projects) if p.text.lower().rstrip(".") not in in_jobs]},
+        "projects": {"lines": [p for p in projects if p.text.lower().rstrip(".") not in in_jobs]},
         "education": {"entries": degrees},
         "certifications": {"entries": certificates},
-        "languages": {"lines": [CVLine(text=f"{x.name.strip()} ({x.level})") for x in profile.languages]},
+        "languages": {"lines": [CVLine(text=f"{x.name.strip()} ({x.level})") for x in profile.languages if x.name.strip()]},
+        **_extra_sections(profile.extras, printed),
     }
-    order = list(dict.fromkeys([*draft.section_order, *DEFAULT_ORDER]))  # adds any section the Writer left out
-    sections = [CVSection(name=name, title=TITLES[name], **content[name]) for name in order if any(content[name].values())]
-    return CVDocument(contact=profile.contact, sections=sections)
+    titles = SECTION_TITLES | ({"skills": "Technical Skills"} if "soft_skills" in content and "soft_skills" not in profile.hidden_sections else {})
+    shown = [n for n in _section_order(draft.section_order) if n not in profile.hidden_sections and any(content.get(n, {}).values())]
+    contact = profile.contact.model_copy()
+    contact.personal_details = " | ".join(
+        [t for t in [contact.personal_details.strip()] if t] + [f"{p.label.strip()}: {p.value.strip()}".strip(": ") for p in contact.personal if p.value.strip()]
+    )
+    return CVDocument(contact=contact, sections=[CVSection(name=name, title=titles[name], **content[name]) for name in shown])
 
 
 def shorten_once(document: CVDocument) -> bool:

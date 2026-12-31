@@ -90,6 +90,9 @@ An AI assistant wrote the first version of the plan, code, tests and documents i
 74. "yes"
 75. "successfully Deploy on Render"
 76. "commit"
+77. "Push and merge"
+78. "i want you to add every option for CV, personal information, skils, education, experience, technical skills, awards, certificate, conference, which is important, so they can add and remove."
+79. "yes"
 
 The prompts are copied word for word, including spelling mistakes. Only what is marked in brackets was left out.
 
