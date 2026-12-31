@@ -253,6 +253,35 @@ _DATE = r"(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? )?(?:1
 _PERIOD = re.compile(rf"\b(?P<start>{_DATE}) ?(?:to|until|till|-) ?(?P<end>{_DATE}|present|now|today)\b|\bsince (?P<since>{_DATE})", re.IGNORECASE)
 
 
+# One date alone: "I started there in 2020", "I left in 2024". Only words about the job itself may stand
+# before the date, so "I started learning Python in 2020" says nothing about the job.
+_JOB_WORDS = r"(?: (?:there|here|work|working|(?:the|this|that|my) (?:job|role|position)|as an? [a-z -]{2,40}?))*,?"
+_STARTED = re.compile(rf"(?:\bi (?:first |only |actually |officially )?(?:started|began|joined)|\b(?:worked|working|work|was|am|been)(?: an? [a-z -]{{2,40}}?)?{_JOB_WORDS} starting){_JOB_WORDS}(?: (?:in|on|from))? (?P<date>{_DATE})\b", re.IGNORECASE)
+_LEFT = re.compile(rf"\bi (?:left|quit|resigned|stopped working){_JOB_WORDS}(?: (?:in|on))? (?P<date>{_DATE})\b", re.IGNORECASE)
+
+
+def _job_meant(profile: CandidateProfile, sentence: str, text: str) -> Experience | None:
+    """The job a sentence is about: the one it names, or the only one that "there" or "I started" can mean."""
+    named = [e for e in profile.experiences if e.employer and contains_words(sentence, e.employer)]
+    if named:
+        return named[0] if len(named) == 1 else None
+    if not re.search(r"\b(there|here)\b|\b(?:the|this|that|my) (?:job|role|position)\b", sentence, re.IGNORECASE):
+        return None
+    named = [e for e in profile.experiences if e.employer and contains_words(text, e.employer)] or profile.experiences
+    return named[0] if len(named) == 1 else None
+
+
+def _dates_said(sentence: str, employer: str) -> dict[str, str]:
+    """The start and the end that a sentence gives for a job. A date it does not give is an empty string."""
+    sentence = re.sub(r"[‐-―]", "-", sentence)
+    if period := _PERIOD.search(sentence):
+        return {"start": period["start"] or period["since"], "end": clean_date(period["end"], sentence) if period["end"] else ""}
+    # "I joined Aspen Robotics in 2020" and "I started at Aspen Robotics in 2020" become "I joined there in 2020".
+    sentence = re.sub(rf"\b(?:(?:at|with|for) )?{re.escape(employer)}(?!\w)", "there", sentence, flags=re.IGNORECASE)
+    started, left = _STARTED.search(sentence), _LEFT.search(sentence)
+    return {"start": started["date"] if started else "", "end": left["date"] if left else ""}
+
+
 def dates_that_disagree(profile: CandidateProfile, text: str) -> list[dict]:
     """Find a sentence that gives a known job other dates than before. The user is then asked which date is right.
 
@@ -260,15 +289,13 @@ def dates_that_disagree(profile: CandidateProfile, text: str) -> list[dict]:
     """
     clashes = []
     for sentence in re.split(r"(?<=[.!?])\s+|\n", text):
-        jobs = [e for e in profile.experiences if e.employer and contains_words(sentence, e.employer)]
-        period = _PERIOD.search(re.sub(r"[‐-―]", "-", sentence))
-        if len(jobs) != 1 or not period:
+        job = _job_meant(profile, sentence, text)
+        if not job:
             continue
-        said = {"start": period["start"] or period["since"], "end": clean_date(period["end"], sentence) if period["end"] else ""}
         found = [
-            {"experience_id": jobs[0].id, "field": name, "old": getattr(jobs[0], name), "new": new}
-            for name, new in said.items()
-            if new and _dates_conflict(getattr(jobs[0], name), new)
+            {"experience_id": job.id, "field": name, "old": getattr(job, name), "new": new}
+            for name, new in _dates_said(sentence, job.employer).items()
+            if new and _dates_conflict(getattr(job, name), new)
         ]
         if len(found) == 1 and found[0] not in clashes:
             clashes += found
