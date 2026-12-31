@@ -17,13 +17,13 @@ from app.parsing.photo import PHOTO_MM
 from app.rendering.document import shorten_once
 from app.rendering.fonts import register_fonts
 from app.rendering.templates import TEMPLATES, Template, recolor
-from app.schemas import CVDocument, CVEntry, CVSection
+from app.schemas import INLINE_SECTIONS, CVDocument, CVEntry, CVSection
 
 PAGE_WIDTH, PAGE_HEIGHT = A4
 SIDE, TOP = 18 * mm, 15 * mm  # page margins
 PANEL = 66 * mm  # width of a sidebar
 MARGIN_COLUMN = 43 * mm  # width of the date column in the timeline layout
-_SIDEBAR_SECTIONS = ("skills", "languages", "education", "certifications")
+_SIDEBAR_SECTIONS = ("skills", "soft_skills", "languages", "education", "certifications", "interests")
 _SCALES = (1.0, 0.93, 0.86, 0.8)  # text sizes to try when a design needs too many pages
 
 
@@ -138,7 +138,7 @@ class _Builder:
         """Prepare the fonts, colors and section order of the design."""
         self.contact, self.look, self.photo, self.scale = document.contact, look, photo, scale
         rank = {name: n for n, name in enumerate(look.order)}
-        self.sections = sorted(document.sections, key=lambda s: rank.get(s.name, 0))  # no fixed order: nothing moves
+        self.sections = sorted(document.sections, key=lambda s: rank.get(s.name, len(rank)))  # no fixed order: nothing moves
         self.size, self.accent = look.size * scale, HexColor(look.accent)
         self.regular, self.bold = register_fonts(look.font)
         self.body = ParagraphStyle("body", fontName=self.regular, fontSize=self.size, leading=self.size * 1.32)
@@ -176,7 +176,7 @@ class _Builder:
         texts = [line.text for line in section.lines]
         if section.name == "summary":
             return [Paragraph(escape(" ".join(texts)), style)] if texts else []
-        if section.name in ("skills", "languages") and not narrow:
+        if section.name in INLINE_SECTIONS and not narrow:
             if section.name == "skills" and self.look.skills == "columns" and len(texts) > 3:
                 rows = [texts[i : i + 3] for i in range(0, len(texts), 3)]
                 cells = [[self.bullet(t) for t in row] + [""] * (3 - len(row)) for row in rows]

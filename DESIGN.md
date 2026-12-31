@@ -287,6 +287,8 @@ Tests use a rule-based fake model, so they are free, fast and always give the sa
 
 - Rate limits are counted in memory, which is right for one server but not for several.
 - Skills outside the job post and the built-in list are checked by the model only, not by a rule.
+- Awards, conferences, references and similar sections are copied by code, word for word, so no agent can invent or improve one. The agents do not even see them: in a test, the Writer turned a talk about slow queries into database work. In an uploaded CV they are found by their heading, such as "Honours & Awards"; an award under an unusual heading stays an ordinary fact. The text of an uploaded CV is still read by the CV Parser.
+- The final evaluation was run before these sections existed, so its numbers do not cover them.
 - A user can type something untrue on the review screen. The system trusts the user about their own life, and marks it as their edit.
 - A forgotten password cannot be reset, and email addresses are not verified, because the app sends no emails.
 - Job posts behind a sign-in cannot be read from a link.

@@ -85,7 +85,7 @@ After changing `app/rendering/templates.py`, run `python -m scripts.make_templat
 - **Pick any color** for any design. A color that is too light to read is darkened.
 - **Download** PDF, Word, plain text for application forms, or [JSON Resume](https://jsonresume.org) for other tools. The cover letter comes as PDF or Word in the same design.
 - **Interview coach** and **LinkedIn and recruiter texts**.
-- **Languages** with European levels (A1 to C2) are entered on the review screen.
+- **16 CV sections** can be added, removed or turned off on the review screen: summary, technical skills, soft skills, work experience, projects, education, certificates, courses, awards, publications, conferences, memberships, volunteering, languages (European levels A1 to C2), interests and references. Personal information such as a driving licence is optional.
 
 ## Job post from a link
 

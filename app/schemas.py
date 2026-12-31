@@ -88,6 +88,29 @@ class Certification(BaseModel):
     source: Source
 
 
+# Sections that code prints exactly as the user wrote them. No agent rewrites them.
+ExtraKind = Literal["soft_skills", "courses", "awards", "conferences", "publications", "memberships", "volunteering", "interests", "references"]
+
+
+class Extra(BaseModel):
+    """One award, conference, publication, soft skill or similar. Copied by code, like a certificate."""
+
+    id: str = ""
+    kind: ExtraKind
+    title: str = Field(default="", max_length=300)
+    organisation: str = Field(default="", max_length=200)
+    date: str = Field(default="", max_length=60)
+    detail: str = Field(default="", max_length=600)
+    source: Source
+
+
+class PersonalDetail(BaseModel):
+    """One personal detail, such as a driving licence. It is printed only because the user added it."""
+
+    label: str = Field(default="", max_length=60)
+    value: str = Field(default="", max_length=200)
+
+
 class Fact(BaseModel):
     """One thing the user told us, tied to a job when we know which one."""
 
@@ -109,6 +132,7 @@ class Contact(BaseModel):
     # Printed only if the user types something here, which is how they "explicitly ask" for
     # personal details such as nationality or date of birth to appear.
     personal_details: str = ""
+    personal: list[PersonalDetail] = Field(default_factory=list, max_length=20)
 
 
 LanguageLevel = Literal["Native", "C2", "C1", "B2", "B1", "A2", "A1"]
@@ -130,11 +154,13 @@ class CandidateProfile(BaseModel):
     certifications: list[Certification] = Field(default_factory=list)
     facts: list[Fact] = Field(default_factory=list)
     languages: list[Language] = Field(default_factory=list, max_length=20)
+    extras: list[Extra] = Field(default_factory=list, max_length=100)
+    hidden_sections: list[str] = Field(default_factory=list, max_length=30)  # sections the user turned off
     confirmed_gaps: list[str] = Field(default_factory=list)  # "I don't have it" answers
 
     def assign_ids(self) -> None:
-        """Give every item without an id the next free one: E1, D1, C1, F1..."""
-        groups = {"E": self.experiences, "D": self.education, "C": self.certifications, "F": self.facts}
+        """Give every item without an id the next free one: E1, D1, C1, F1, X1..."""
+        groups = {"E": self.experiences, "D": self.education, "C": self.certifications, "F": self.facts, "X": self.extras}
         for prefix, items in groups.items():
             used = [int(i.id[1:]) for i in items if i.id[1:].isdigit()]
             next_number = max(used, default=0) + 1
@@ -157,8 +183,11 @@ class CandidateProfile(BaseModel):
         return found
 
     def for_agents(self) -> dict:
-        """The profile without contact details, safe to send to an AI provider."""
-        return self.model_dump(exclude={"contact", "languages"})
+        """The profile without contact details, safe to send to an AI provider.
+
+        Extras stay out too: a Writer that sees "talk on slow queries" may claim database work the user never did.
+        """
+        return self.model_dump(exclude={"contact", "languages", "extras", "hidden_sections"})
 
 
 # ---------------------------------------------------------------- raw agent outputs
@@ -268,6 +297,28 @@ class DraftExperience(AgentOutput):
 
 SectionName = Literal["summary", "skills", "experience", "projects", "education", "certifications", "languages"]
 DEFAULT_ORDER: list[SectionName] = ["summary", "skills", "experience", "projects", "education", "certifications", "languages"]
+
+
+# Every section a CV can have, in the usual order. The Writer orders only the ones above.
+SECTION_TITLES: dict[str, str] = {
+    "summary": "Professional Summary",
+    "skills": "Skills",
+    "soft_skills": "Soft Skills",
+    "experience": "Work Experience",
+    "projects": "Projects",
+    "education": "Education",
+    "certifications": "Certifications",
+    "courses": "Courses and Training",
+    "awards": "Awards",
+    "publications": "Publications",
+    "conferences": "Conferences",
+    "memberships": "Memberships",
+    "volunteering": "Volunteering",
+    "languages": "Languages",
+    "interests": "Interests",
+    "references": "References",
+}
+INLINE_SECTIONS = ("skills", "soft_skills", "languages", "interests")  # printed as one line: "Python, SQL, Git"
 
 
 class CVDraft(AgentOutput):
@@ -382,7 +433,7 @@ class CVEntry(BaseModel):
 class CVSection(BaseModel):
     """One section. A section holds either lines or entries."""
 
-    name: SectionName
+    name: SectionName | ExtraKind
     title: str
     lines: list[CVLine] = Field(default_factory=list)
     entries: list[CVEntry] = Field(default_factory=list)

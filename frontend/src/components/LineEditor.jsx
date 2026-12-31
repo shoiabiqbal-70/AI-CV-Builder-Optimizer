@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 // Find the user's own words behind a CV line.
 function findSources(profile, ids) {
-  const everything = [...profile.experiences, ...profile.education, ...profile.certifications, ...profile.facts]
+  const everything = [...profile.experiences, ...profile.education, ...profile.certifications, ...(profile.extras || []), ...profile.facts]
   return ids.map((id) => everything.find((item) => item.id === id)).filter(Boolean)
 }
 

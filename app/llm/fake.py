@@ -23,6 +23,9 @@ _HEADINGS = {
     "certifications": "certifications",
     "certificates": "certifications",
     "languages": "languages",
+    "awards": "awards",
+    "conferences": "conferences",
+    "interests": "interests",
 }
 
 
@@ -83,7 +86,7 @@ class FakeLLM:
                 found["certifications"].append({"name": parts[0], "issuer": parts[1] if len(parts) > 1 else "", **base})
             elif section == "skills":
                 found["facts"] += [{"kind": "skill", "text": s.strip(), "quote": s.strip(), "section": "Skills"} for s in re.split(r"[,;]", line) if s.strip()]
-            elif section in ("experience", "projects"):
+            elif section in ("experience", "projects", "awards", "conferences", "interests"):
                 found["facts"].append({"kind": "project" if section == "projects" else "responsibility", "text": line, "employer": employer, **base})
         return found
 
