@@ -43,7 +43,7 @@ flowchart TD
 | Interview Coach | Predicts questions and suggests talking points from the facts | One draft; rejected points are deleted |
 | Outreach Writer | Writes a LinkedIn headline, an About text and a recruiter message | One draft; rejected sentences are deleted |
 
-The reasons behind this design are in [DESIGN.md](DESIGN.md). The measured results are in [EVAL.md](EVAL.md).
+The project plan is in [docs/Project_Plan.pdf](docs/Project_Plan.pdf). The reasons behind this design are in [DESIGN.md](DESIGN.md). The measured results are in [EVAL.md](EVAL.md).
 
 ## Run it on your computer
 

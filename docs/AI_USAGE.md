@@ -9,7 +9,7 @@ An AI assistant wrote the first version of the plan, code, tests and documents i
 | Tool | Claude (Claude desktop app, by Anthropic) |
 | Model | Claude Opus 5.6 |
 | Settings | None. No custom instructions or special settings |
-| Used for | Project plan, code, tests, prompts, notebooks, documentation, commit messages, pushing and merging branches, starting the evaluation runs and writing the first failure analysis |
+| Used for | Project plan, code, tests, prompts, notebooks, documentation, commit messages, pushing and merging branches, starting the evaluation runs, reading the finished CVs line by line, and writing the failure analysis |
 | Not used for | Inventing evaluation numbers. The results in `EVAL.md` come only from real runs with a real model (Gemini) |
 
 ## Prompts
@@ -93,6 +93,8 @@ An AI assistant wrote the first version of the plan, code, tests and documents i
 77. "Push and merge"
 78. "i want you to add every option for CV, personal information, skils, education, experience, technical skills, awards, certificate, conference, which is important, so they can add and remove."
 79. "yes"
+80. "you can add and put everything on your own, also i did not see any detail plan which we have implemented, please also add in this project pdf, and add my name Shoaib Iqbal"
+81. "Yes, merge when green"
 
 The prompts are copied word for word, including spelling mistakes. Only what is marked in brackets was left out.
 
@@ -102,4 +104,12 @@ The conversation is in [chat_history.md](chat_history.md). Its first lines say w
 
 ## My own work
 
-_List what you did yourself, such as reviewing each branch, changes you made, evaluation labels, failure analysis, deployment and screenshots._
+This list was drafted by the AI assistant from the chat history and the Git history. It holds only what they show.
+
+- Chose the project, gave the brief, and asked for the plan before the code.
+- Decided on Google Gemini with a free key, without billing and without a voice feature.
+- Asked for these features: passport photo, 20 and more CV designs, a Europass design, a new name and look, clickable steps, login, a job post from a link, and CV sections that can be added and removed.
+- Tried the app and reported problems, such as the failing cover letter and the steps that did not react to a click.
+- Compared the project with the brief section by section, and asked for what was missing.
+- Set up the accounts and keys for Gemini, Neon, Render and Langfuse, and deployed the app on Render.
+- Decided when each change was committed, pushed and merged.
