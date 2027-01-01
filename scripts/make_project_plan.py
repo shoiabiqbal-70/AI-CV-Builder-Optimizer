@@ -235,7 +235,7 @@ def content() -> list[Flowable]:
                 ["Score before and after, change log", "Plain code, so the same CV always gets the same score", "app/scoring"],
                 ["Guardrails", "Checks of input, output and uploads; contact details hidden from the AI", "app/guardrails.py"],
                 ["Error codes and API pages", "One error format, with examples in Swagger", "app/errors.py, /docs"],
-                ["Tests", "481 automatic tests, all passing", "tests, docs/evidence"],
+                ["Tests", "493 automatic tests, all passing", "tests, docs/evidence"],
                 ["Evaluation", "15 cases in 3 configurations, one command", "evals, EVAL.md"],
                 ["Online, with monitoring", "Render, metrics page, Langfuse", "README.md, docs/evidence"],
                 ["Notebooks, samples, AI usage", "6 notebooks, 6 sample CVs, prompts and chat history", "notebooks, samples, docs/AI_USAGE.md"],

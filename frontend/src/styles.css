@@ -178,6 +178,8 @@ meter { width: 100%; height: 0.8rem; }
 .note { display: block; }
 
 /* ---------- review ---------- */
+.facts { display: contents; border: 0; }
+.facts:disabled :is(input, select) { opacity: 0.5; cursor: not-allowed; }
 .review { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; max-width: 64rem; margin: 0 auto; }
 .intro { display: grid; gap: 0.6rem; }
 .contact { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: 0.9rem 1rem; align-items: end; }

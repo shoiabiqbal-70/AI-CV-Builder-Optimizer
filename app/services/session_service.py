@@ -3,6 +3,7 @@
 import asyncio
 import hashlib
 import hmac
+import logging
 import secrets
 from collections import defaultdict
 
@@ -50,6 +51,7 @@ from app.schemas import (
 from app.scoring.ats import judge_match, score_cv
 from app.storage.store import Store
 
+log = logging.getLogger("cv_builder")
 _WORKING_ON_CV = {"writer", "fact_checker", "finalize"}
 
 
@@ -68,6 +70,7 @@ class SessionService:
         self.rules = FactChecker(llm)  # only its exact rules are used here
         self.exporter = LangfuseExporter(settings)
         self.locks: dict[str, asyncio.Lock] = defaultdict(asyncio.Lock)  # one change at a time per session
+        self.sending: set[asyncio.Task] = set()  # traces on their way to Langfuse
 
     # ------------------------------------------------------------ helpers
 
@@ -77,9 +80,22 @@ class SessionService:
         return {"configurable": {"thread_id": session_id}, "recursion_limit": 60}
 
     async def _save_trace(self, trace: Trace) -> None:
-        """Keep our own numbers first, then send them to Langfuse if it is set up."""
+        """Keep our own numbers, then send them to Langfuse in the background, so the user never waits for it."""
         await self.store.add_steps(trace)
-        await self.exporter.send(trace)
+        task = asyncio.create_task(self._send_trace(trace))
+        self.sending.add(task)  # without this reference, Python could drop a task that is still running
+        task.add_done_callback(self.sending.discard)
+
+    async def _send_trace(self, trace: Trace) -> None:
+        """Send one trace. A failure is only logged, because monitoring must never break the user's request."""
+        try:
+            await self.exporter.send(trace)
+        except Exception as error:
+            log.warning("sending a trace failed: %s", type(error).__name__)
+
+    async def close(self) -> None:
+        """Let traces that are still on their way arrive before the app stops."""
+        await asyncio.gather(*self.sending)
 
     async def _advance(self, session_id: str, path: str, graph_input: dict | Command) -> None:
         """Run the graph until it pauses or ends."""
@@ -124,13 +140,13 @@ class SessionService:
         await self.delete_expired()
         warnings = []
         if job_file is not None:
-            job_text = extract_text(job_file, self.settings).text
+            job_text = (await asyncio.to_thread(extract_text, job_file, self.settings)).text  # reading a file is slow work, so use a thread
         job_text = check_job_text(job_text, self.settings)
         if remove_injection_lines(job_text)[1]:
             warnings.append("The job description contained text that tried to give the AI orders. We ignored it.")
 
         if cv_file is not None:  # Path B
-            cv = extract_text(cv_file, self.settings)
+            cv = await asyncio.to_thread(extract_text, cv_file, self.settings)
             cv_text, removed = remove_injection_lines(cv.text)
             if removed or cv.hidden_text_removed:
                 warnings.append("The CV contained hidden text or text that tried to give the AI orders. We ignored it.")
@@ -155,6 +171,8 @@ class SessionService:
         """Everything the frontend needs to draw the current screen."""
         snapshot = await self._snapshot(session_id)
         values, stage = snapshot.values, self._stage(snapshot)
+        if not values:  # deleted in another tab while this request was running
+            raise NotFound("This session does not exist or has expired.")
         interview = Interview(**values["interview"]) if values.get("interview") else None
         question = None
         if stage == "interview" and interview:
@@ -382,9 +400,13 @@ class SessionService:
     # ------------------------------------------------------------ deleting and metrics
 
     async def delete(self, session_id: str) -> None:
-        """Remove the session and everything the user gave us."""
-        await self.checkpointer.adelete_thread(session_id)
-        await self.store.delete_session(session_id)
+        """Remove the session and everything the user gave us.
+
+        This waits for a step that is still running. Otherwise that step would save the CV again after the deletion.
+        """
+        async with self.locks[session_id]:
+            await self.checkpointer.adelete_thread(session_id)
+            await self.store.delete_session(session_id)
         self.locks.pop(session_id, None)
 
     async def delete_account(self, user_id: str) -> None:
@@ -396,7 +418,8 @@ class SessionService:
     async def delete_expired(self) -> None:
         """Clean up old sessions. Runs whenever a new session starts, so no separate job is needed."""
         for session_id in await self.store.expired_sessions():
-            await self.delete(session_id)
+            if not self.locks[session_id].locked():  # still in use, so the next clean-up removes it
+                await self.delete(session_id)
 
     async def metrics(self) -> dict:
         """Latency, tokens, cost and error rate, per agent and per path."""

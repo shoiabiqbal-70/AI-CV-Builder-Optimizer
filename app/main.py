@@ -14,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.base import RequestResponseEndpoint
 
 from app.api.account_routes import router as account_router
-from app.api.dependencies import RateLimiter
+from app.api.dependencies import RateLimiter, client_address
 from app.api.routes import router
 from app.config import Settings, get_settings
 from app.errors import AppError
@@ -52,6 +52,7 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
         async with open_checkpointer(settings) as checkpointer:
             app.state.service = SessionService(settings, client, store, checkpointer)
             yield
+            await app.state.service.close()
         if hasattr(client, "close"):
             await client.close()
 
@@ -75,7 +76,7 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
         is_api = request.url.path.startswith("/api/") and not request.url.path.endswith("/health")
         try:
             if is_api:
-                request_limiter.check(request.client.host if request.client else "unknown")
+                request_limiter.check(client_address(request))
             response = await call_next(request)
         except AppError as error:
             response = error_response(request, error.status, error.code, error.message)
@@ -84,6 +85,9 @@ def create_app(settings: Settings | None = None, llm: LLMClient | None = None) -
             log.error("request=%s unexpected %s", request.state.request_id, type(error).__name__)
             response = error_response(request, 500, "internal_error", "Something went wrong on our side. Please try again.")
         response.headers["X-Request-ID"] = request.state.request_id
+        if request.url.path.startswith("/assets/") and response.status_code < 400:
+            # Vite puts a hash of the content in these file names, so a browser may keep them for good.
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
         if is_api:
             route = request.scope.get("route")  # the pattern, so session ids stay out of the log
             took = int((time.perf_counter() - started) * 1000)

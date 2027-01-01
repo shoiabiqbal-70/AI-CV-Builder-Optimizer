@@ -5,7 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Body, Request, Response
 
 from app.api import examples
-from app.api.dependencies import Accounts, Service, Session, SignedInUser
+from app.api.dependencies import Accounts, Service, Session, SignedInUser, client_address
 from app.api.routes import errors, shows
 from app.schemas import Account, Credentials, NewAccount, SavedSession, SignedIn
 
@@ -15,7 +15,7 @@ router = APIRouter(prefix="/api/v1", tags=["Account"], responses=errors(429))
 def limit_guessing(request: Request, email: str) -> None:
     """Count a try for the visitor and for the email, so neither many emails nor many addresses help."""
     limiter = request.app.state.login_limiter
-    limiter.check(f"address {request.client.host if request.client else 'unknown'}")
+    limiter.check(f"address {client_address(request)}")
     limiter.check(f"email {email.strip().lower()}")
 
 
