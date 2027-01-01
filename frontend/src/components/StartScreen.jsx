@@ -68,7 +68,6 @@ function StartForm({ onStart, busy }) {
         <input type="file" accept=".pdf,.docx,.txt,.md" onChange={(e) => setJobFile(e.target.files[0] ?? null)} />
       </label>
       <button className="primary big" disabled={!ready}>{hasCv ? 'Compare my CV with the job' : 'Start the interview'}</button>
-      <p className="help">No account needed.</p>
     </form>
   )
 }
