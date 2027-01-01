@@ -99,6 +99,8 @@ An AI assistant wrote the first version of the plan, code, tests and documents i
 83. "you can do everythong one your own"
 84. "you can select on your own" (Instead of labelling the remaining claims; 7 were labelled before.)
 85. "yes"
+86. "Submit with 7 labels"
+87. "Yes, merge when green"
 
 The prompts are copied word for word, including spelling mistakes. Only what is marked in brackets was left out.
 

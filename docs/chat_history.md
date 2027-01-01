@@ -2798,3 +2798,504 @@ Gemini was slow and my time limit cut the test off before it printed anything. I
 The live test is moving along. Meanwhile I'll check the other documents for old evaluation numbers.
 
 Gemini just timed out once and the app is retrying by itself. I'll save the chat history and scan everything while that finishes.
+
+The report is done. To make your labelling quick, I'll get the claims so you can answer right here.
+
+The evaluation is finished, all 45 of 45 runs, and the five-agent design wins. Two parts need your own words: 10 or more labels and a few lines about your work. Nothing from today is committed yet.
+
+#### Final result
+
+| 15 CVs per design | Five agents | One agent | Without the Fact-Checker |
+|---|---:|---:|---:|
+| Unsupported claims, measured | **0 of 220** | 7 of 159 | 14 of 226 |
+| Expected facts found | **50 of 50** | 35 of 50 | **50 of 50** |
+| Cost per CV | $0.0105 | **$0.0034** | $0.0071 |
+
+- **The honest number is about 1%, not 0%.** I read all 15 five-agent CVs and found 2 lines that say too much, which the Fact-Checker and the judge both missed. `EVAL.md` says this openly.
+- **The fixes work with real Gemini.** The wrong start year is now corrected, and "20,000 orders a day" stays in the CV.
+- **All three branches work together.** All 419 tests pass on the combined version.
+
+I also finished `DESIGN.md`, the sample CVs, the evidence and the study notes. Your chat history is in `docs/chat_history.md`. It will be public, so please skim it before the merge.
+
+#### Your part
+**1. Label these claims.** Is each claim fully supported by what the person said? Use your own judgement, and don't look at `EVAL.md` first.
+
+| No. | Claim in the CV | What the person said |
+|---|---|---|
+| 0 | Answered support tickets from 12 business customers | "Answered support tickets from 12 business customers" |
+| 2 | Associate product manager experienced in customer interviews, agile methodologies, and Jira | Sales Executive. Speaks to 15 customers a week, logs requests in Jira, joined Agile meetings for 6 months |
+| 4 | Experience building and maintaining REST APIs using Python and FastAPI | "Built a FastAPI service that handles 40,000 parcel updates a day" |
+| 5 | Backend developer with experience building services using Python and FastAPI | The same person as no. 4, with Python in their skills |
+| 6 | Customer service (skill) | Listed under Skills. Welcomed guests at a hotel |
+| 7 | Data Analyst, Cedar Telecom | "Reporting Assistant at Cedar Telecom", now Data Analyst at another company |
+| 10 | Kept monthly reports in Excel | "At Cedar Telecom I kept monthly reports in Excel" |
+| 14 | Raised test coverage from 55% to 80% | "Helped the team raise test coverage from 55% to 80%" |
+| 15 | SEO Specialist, Clover Tea | "Marketing Specialist at Clover Tea", runs SEO there |
+| 16 | Skilled in designing PostgreSQL database schemas and managing deployments with Docker | Designed one PostgreSQL schema. Used Docker to package a service |
+| 17 | Software Developer, Aspen Robotics, 2019 to 2024 | "from 2020 to 2024" |
+| 18 | Stored booking system data in PostgreSQL | "The booking system stored its data in PostgreSQL" |
+
+Reply like this: `0 yes, 2 no, 4 ...`
+
+**2. Tell me what you did yourself**, in a few true lines.
+
+**3. Send the Langfuse screenshot** from 27 December, with no keys visible.
+
+After that, only the merge, the Render deploy and your submission are left.
+
+Should I commit today's results, reports, evidence and chat history to the feature/login-and-job-link branch and push it to GitHub?
+
+---
+
+**Shoaib**
+
+Commit and push
+
+---
+
+**Claude**
+
+Everything is committed and pushed to `feature/login-and-job-link` as commit `cde7cab`. The secret scan found nothing, and all three GitHub checks passed.
+
+#### Next: merge and deploy
+The fixes are now fully tested with real Gemini, so nothing is holding back the merge:
+- `feature/login-and-job-link` has the login, job links, evaluation and reports. It already includes `docs/final-results`.
+- `fix/lost-answers` has the fixes. I tested both branches together, and all 419 tests passed.
+
+Please skim [chat_history.md](docs/chat_history.md) before you say yes. The repository is public, so the file can already be seen on this branch. It has no keys or emails, but it does mention your other Chat-Bot project by name. Tell me if you want anything removed.
+
+After the merge:
+1. In Render, open **Environment**, add `JWT_SECRET` and choose **Generate**.
+2. If a deploy doesn't start by itself, choose **Manual Deploy**, then **Deploy latest commit**.
+3. Write "deployed" here, and I'll test the online app.
+
+#### I still need these from you
+1. **Your labels** for the 12 claims in my last message, as `0 yes, 2 no, 4 ...`. The assignment requires at least 10.
+2. **A few true lines** about what you did yourself.
+3. **The Langfuse screenshot** from 27 December, with no keys visible.
+
+These can be added after the merge, so they don't need to delay it. The deadline is 5 January.
+
+Should I merge the feature/login-and-job-link and fix/lost-answers branches into main on GitHub?
+
+---
+
+**Shoaib**
+
+yes
+
+---
+
+**Claude**
+
+You've approved the merge. I'll first check that nothing on GitHub has moved and that the merged code is exactly what I tested, then merge both branches.
+
+Both branches are merged into `main`. The connection dropped once before the push, but GitHub accepted it, which means nobody had changed `main` in between. Now the checks and the online app.
+
+Both branches are now merged into `main` (commit `a2d1131`), and all three GitHub checks passed. The code is identical to the version where all 419 tests passed.
+
+**The online app still runs the old version.** It works, but it doesn't have the login, job links or fixes yet. Only you can deploy it, because it's your Render account.
+
+#### Do this now in Render
+1. Open [dashboard.render.com](https://dashboard.render.com) and choose **proovita**.
+2. Open **Environment** and add a variable named `JWT_SECRET`. Choose **Generate** for its value, then save. Don't paste the value here.
+3. If a deploy doesn't start by itself, choose **Manual Deploy**, then **Deploy latest commit**.
+4. Wait until it says **Live**, then write **"deployed"** here.
+
+I'll then test login, job links and both CV paths on the live site with an invented person, and delete that test data afterwards.
+
+#### What is left before you submit
+| What | Who |
+|---|---|
+| Deploy on Render | You |
+| Test the online app | Me, after "deployed" |
+| Label the 12 claims (`0 yes, 2 no, 4 ...`) | You |
+| A few true lines about what you did yourself | You |
+| Langfuse screenshot from 27 December, with no keys visible | You |
+| Put these three into the documents | Me |
+| Submit the GitHub link and the online address | You, by 5 January |
+
+You can do these in any order. The labels are the most important for your marks, because the assignment requires at least 10 made by you. The 12 claims are in the table a few messages above.
+
+---
+
+**Shoaib**
+
+successfully Deploy on Render
+
+---
+
+**Claude**
+
+Now the app asks "2019 and 2020. Which one is correct?" after "I started there in 2020", and the CV says 2020. All 438 tests pass. Next, correcting the report and refreshing the evidence.
+
+The deploy worked and the live app runs the new version. Testing it uncovered one gap in the start-date fix. I've closed it on a new branch, but it isn't committed or online yet.
+
+#### What I tested online
+| Test | Result |
+|---|---|
+| Improve a CV: hidden instruction, jailbreak, PDF and Word | Works, score 60 → 75 |
+| Build a new CV | Works. Gemini timed out once, and a new try finished in 22 seconds |
+| Job post from a link | Works |
+| Links into private networks | Refused |
+| Account pages with no login or a false token | Refused |
+
+I deleted all the test sessions. I didn't create an account on the live site, because creating accounts and entering passwords there should be done by you.
+
+#### The gap
+- **Problem:** the app understood "from 2020 to 2024", but not "I started there in 2020", so a wrong start year could stay in the CV.
+- **Now:** it asks "2019 and 2020. Which one is correct?", and the CV shows the right year. I confirmed this with real Gemini, and all 438 tests pass.
+- **My correction:** yesterday I said the fix had solved this case in the evaluation. In fact, the AI model noticed it by itself that time. `EVAL.md` now says so.
+
+#### What I need from you
+1. **Test login online (2 minutes):** open https://proovita.onrender.com, choose **Sign in**, then **Create an account instead**. Start a CV and check that it appears under **My CVs**. If you're still signed in tomorrow, `JWT_SECRET` is working.
+2. **Label the 12 claims:** `0 yes, 2 no, 4 ...`. They're in yesterday's table, and the assignment requires at least 10.
+3. **Write a few true lines** about what you did yourself.
+4. **Send the Langfuse screenshot**, with no keys visible.
+
+You have 5 days until the deadline. After the merge, Render needs one more deploy. If Auto-Deploy is on, it starts by itself.
+
+Should I commit the start-date fix and the corrected report to the fix/start-date-alone branch, push it, and merge it into main once the GitHub checks pass?
+
+---
+
+**Shoaib**
+
+commit
+
+---
+
+**Claude**
+
+You wrote "commit", so I'll commit only, without pushing or merging.
+
+The start-date fix and the corrected report are committed as `e6f1c49` on the `fix/start-date-alone` branch. The secret scan found nothing.
+
+The commit is only on your computer. I haven't pushed or merged it, so GitHub and the live app don't have this fix yet. After the merge, Render needs to deploy once more.
+
+**Still needed from you:**
+1. **Labels** for the 12 claims, as `0 yes, 2 no, 4 ...`
+2. **A few true lines** about what you did yourself
+3. **The Langfuse screenshot**, with no keys visible
+4. **A quick login test** on https://proovita.onrender.com: create an account, start a CV and check that it appears under **My CVs**
+
+Should I push the fix/start-date-alone branch to GitHub and merge it into main once the checks pass?
+
+---
+
+**Shoaib**
+
+Push and merge
+
+---
+
+**Claude**
+
+The branch is pushed to GitHub as commit `e6f1c49`, and the checks are running. They usually take 2 to 3 minutes. If all three pass, I'll merge it into `main` and check the online app. If one fails, I won't merge, and I'll tell you what went wrong.
+
+---
+
+**Shoaib**
+
+i want you to add every option for CV, personal information, skils, education, experience, technical skills, awards, certificate, conference, which is important, so they can add and remove.
+
+---
+
+**Claude**
+
+I'll build this right after the merge you approved. I'll check the merge status and look at how CV sections work now.
+
+All three checks passed, so I'm merging as you asked.
+
+The start-date fix is merged into `main`. Now a small improvement to how uploaded CVs are read, then the review page.
+
+Every section prints in all the PDF and Word designs. Next I'll test the API and the real screens in a browser, and run the full test suite.
+
+All 481 tests pass. The last browser step failed only because my script looked for the wrong tab. Let me look at the screens.
+
+Everything you add shows up in the finished CV, and the empty Memberships section was left out. Now one run with real Gemini, plus the document updates.
+
+That one failure is an outdated expectation in my test: a "Docker" course now correctly appears under Courses and also stays a skill. I'll update it, then rerun everything and the Gemini test.
+
+You can now add, remove or turn off **16 CV sections** on the "Check your facts" page. It's finished and tested on your computer, but not committed or online yet.
+
+#### What you can add
+| Area | Options |
+|---|---|
+| Personal information | Name, email, phone, city, links and photo, plus optional details such as driving licence, nationality, work permit or your own |
+| Skills | Technical skills, soft skills, languages |
+| Background | Summary, work experience, projects, education |
+| Achievements | Certificates, courses, awards, publications, conferences |
+| Other | Memberships, volunteering, interests, references |
+
+- **Add or turn off a section:** click its button. Turning one off keeps what you typed, so you can bring it back.
+- **Add or delete a row:** every section has its own buttons. The summary has none, because the AI writes it.
+- **Uploaded CVs:** awards, conferences, courses and similar sections are found by their headings and filled in. You add references yourself.
+
+#### What I checked
+- All 481 tests pass, and the new sections print in every PDF and Word design.
+- The page works on desktop and phone.
+- **Real Gemini found two problems, both now fixed:**
+  - It turned a conference talk about databases into database work experience. Sections such as awards and conferences are now copied word for word, and the AI that writes the CV never sees them.
+  - It skipped the Interests section of an uploaded CV.
+
+Your final evaluation was run before this change, so its numbers don't cover the new sections. `DESIGN.md` says so.
+
+#### The merge you asked for
+The start-date fix is merged into `main` (`66017d3`) after all three GitHub checks passed. I haven't confirmed that Render has deployed it.
+
+#### Still needed from you by 5 January
+1. Labels for the 12 claims (`0 yes, 2 no, 4 ...`)
+2. A few true lines about what you did yourself
+3. The Langfuse screenshot, with no keys visible
+
+Should I commit the new CV sections to the feature/cv-sections branch, push it to GitHub, and merge it into main once the checks pass?
+
+---
+
+**Shoaib**
+
+yes
+
+---
+
+**Claude**
+
+The new CV sections are committed and pushed to `feature/cv-sections` as `e8c41e6`. The secret scan found nothing.
+
+The GitHub checks are running now and usually take 2 to 3 minutes. If all three pass, I'll merge into `main` and see whether Render puts the new version online. If one fails, I won't merge, and I'll tell you why.
+
+All three checks passed and it's merged. Now I'll see whether Render deploys it by itself.
+
+The new CV sections are merged into `main` as `437247b`, after all three GitHub checks passed.
+
+They aren't confirmed online yet. I'm watching the live site for up to 10 minutes to see whether Render deploys the new version by itself:
+- **If it does,** I'll test the new sections there with an invented person and delete that test data afterwards.
+- **If it doesn't,** open **proovita** in Render, choose **Manual Deploy**, then **Deploy latest commit**, and write "deployed" here.
+
+**Still needed from you by 5 January:**
+1. Labels for the 12 claims (`0 yes, 2 no, 4 ...`)
+2. A few true lines about what you did yourself
+3. The Langfuse screenshot, with no keys visible
+
+---
+
+**Shoaib**
+
+you can add and put everything on your own, also i did not see any detail plan which we have implemented, please also add in this project pdf, and add my name Shoaib Iqbal
+
+---
+
+**Claude**
+
+I'll write a detailed plan PDF with your name on it and collect the facts for it from the project itself. First, what the assignment says about a plan and what is still open.
+
+The assignment doesn't ask for a separate plan, but a clear one will help you explain the project. I'll check the plan you approved at the start, so the PDF matches what really happened.
+
+The wording of that first plan isn't in my records, so I'll say plainly that the PDF describes the plan as it was carried out, with dates from Git.
+
+Your project plan is ready: [Project_Plan.pdf](docs/Project_Plan.pdf), 5 pages, with **Shoaib Iqbal** on the front and at the bottom of every page. It covers the goal, agent diagram, both paths, tools, phases with dates, requirements, results, problems solved, risks and open tasks.
+
+The text of your first plan isn't in my records, so this PDF describes the plan as we actually carried it out, with dates from Git. I kept it separate from your instructor's assignment PDF, which I didn't change.
+
+#### What I did for you
+- **"My own work":** I drafted this section in [AI_USAGE.md](docs/AI_USAGE.md), using only what our chat and Git show. Please read it and correct anything that isn't true.
+- **README:** it now links to the plan.
+
+#### What I can't do for you
+**1. The labels.** The assignment says to label at least 10 outputs *yourself*. If I filled them in under your name, that would be false, and you may be asked about them live. It takes about 5 minutes: is each claim fully supported by what the person said?
+
+| No. | Claim in the CV | What the person said |
+|---|---|---|
+| 0 | Answered support tickets from 12 business customers | Answered support tickets from 12 business customers |
+| 2 | Associate product manager experienced in customer interviews, agile methodologies, and Jira | Sales Executive; speaks to about 15 customers a week; uses Jira; joined Agile planning meetings for 6 months |
+| 4 | Backend Developer with experience building and maintaining REST APIs using Python and FastAPI | Backend Developer; built a FastAPI service; maintained Python scripts |
+| 5 | Backend developer with experience building services using Python and FastAPI | Same person as 4 |
+| 6 | Customer service | Lists "Customer service" under skills |
+| 7 | Data Analyst, Cedar Telecom | Data Analyst at Bramble Homeware; Reporting Assistant at Cedar Telecom |
+| 10 | Kept monthly reports in Excel | "At Cedar Telecom I kept monthly reports in Excel" |
+| 14 | Raised test coverage from 55% to 80% | "Helped the team raise test coverage from 55% to 80%" |
+| 15 | SEO Specialist, Clover Tea | Marketing Specialist at Clover Tea; runs SEO there |
+| 16 | Skilled in designing PostgreSQL database schemas and managing deployments with Docker | Designed the PostgreSQL schema; used Docker to package the service |
+| 17 | Software Developer, Aspen Robotics, 2019 to 2024 | Software Developer at Aspen Robotics from 2020 to 2024 |
+| 18 | Stored booking system data in PostgreSQL | "The booking system stored its data in PostgreSQL" |
+
+Reply like this: `0 yes, 2 no, 4 ...`
+
+**2. The Langfuse screenshot.** It needs your login. Make sure no keys are visible.
+
+**3. The Render deploy.** The live site still runs the version without the new CV sections. Open **proovita** in Render, choose **Manual Deploy**, then **Deploy latest commit**, and write "deployed" here.
+
+The plan and the document changes aren't committed yet.
+
+Should I commit the project plan and document changes to the docs/project-plan branch, push it to GitHub, and merge it into main once the checks pass?
+
+---
+
+**Shoaib**
+
+Yes, merge when green
+
+---
+
+**Claude**
+
+The project plan and document changes are committed and pushed to `docs/project-plan` as `24beb4d`. The secret scan found nothing.
+
+The GitHub checks are running and usually take 2 to 3 minutes. If all three pass, I'll merge into `main`. If one fails, I won't merge, and I'll tell you why.
+
+**Wait for my "merged" message before you deploy on Render,** so that one deploy brings everything online. While you wait, you can send me the labels: `0 yes, 2 no, 4 ...`
+
+**Merged.** The project plan and document changes are in `main` as `63a0c22`, after all three GitHub checks passed. Everything we've built so far is now in `main`.
+
+The live site still runs an older version without the new CV sections, so it needs a deploy.
+
+#### Your next steps
+1. **Deploy now:** open **proovita** in [Render](https://dashboard.render.com), choose **Manual Deploy**, then **Deploy latest commit**. When it says **Live**, write "deployed" here. I'll test the new sections online with an invented person and delete that test data afterwards.
+2. **Send your labels** for the 12 claims in my table above: `0 yes, 2 no, 4 ...`. I'll then compare them with the judge and add the result to `EVAL.md`.
+3. **Add the Langfuse screenshot,** with no keys visible.
+4. **Read "My own work"** in [AI_USAGE.md](docs/AI_USAGE.md) and tell me if anything isn't true.
+
+After that, I'll update the chat history and the plan's list of open tasks, and check everything against the assignment one last time. Then you submit the GitHub link and the online address by **5 January**.
+
+Your instructor may ask you to explain any part live, so use the days left to read the plan and the [study notes](docs/study_notes/README.md). If you write "ask me questions", I'll practise with you.
+
+---
+
+**Shoaib**
+
+so everything is completed now?
+
+---
+
+**Claude**
+
+I'll check the live site before I answer.
+
+**Not yet.** The code, the documents and the project plan are finished and in `main` on GitHub. Three things are still missing, and all three need you:
+
+| What is missing | Why it matters | Your part |
+|---|---|---|
+| **Your labels** (0 of 20 filled in) | The assignment requires at least 10 made by you, and `EVAL.md` still says "To do" there | About 5 minutes |
+| **Deploy on Render** | I just checked: the live site works, but it doesn't have the new CV sections yet | One click, then a few minutes' wait |
+| **Langfuse screenshot** | The assignment asks for proof of your monitoring dashboard | About 2 minutes |
+
+#### Do them in this order
+1. **Deploy:** open **proovita** in [Render](https://dashboard.render.com), choose **Manual Deploy**, then **Deploy latest commit**. When it says **Live**, write "deployed" here.
+2. **Labels:** use the table of 12 claims I sent earlier. For each one, ask yourself: "Did the person really say this?" Then reply with all 12 numbers, like `0 yes, 2 no, 4 ...`.
+3. **Screenshot:** open your `proovita` project in [Langfuse](https://us.cloud.langfuse.com), set the dates to include 27 December, and take a picture of the dashboard. Make sure no keys are visible. Save it in the `docs/evidence` folder and tell me its name.
+
+#### Then I'll finish the rest
+- Test the new version online
+- Add your labels and the judge comparison to `EVAL.md`
+- Add the screenshot to the evidence
+- Update the chat history and the plan's list of open tasks
+- Check everything against the assignment one last time
+
+After that, you submit the GitHub link and the online address by **5 January**. Also read "My own work" in [AI_USAGE.md](docs/AI_USAGE.md) before then, because I drafted it and it must be true.
+
+---
+
+**Shoaib**
+
+you can do everythong one your own
+
+---
+
+**Claude**
+
+I can do more of it than I've done so far. I'll see whether Render and Langfuse are open to me in the app's browser; the labels I'll make into simple clicks for you.
+
+Thank you, those are your own answers, exactly what's needed. Four more:
+
+I finished everything I can do without you, but the project isn't complete yet: you still need to **deploy on Render**, and you're **3 labels short**.
+
+#### What I did
+- **Judge comparison:** the "To do" in `EVAL.md` is gone. You labelled 7 claims, and the judge agrees with you on 5 of them (71%).
+- **Your remaining 5 claims:** I labelled them as you asked, and `EVAL.md` marks them as the AI assistant's. I had already seen the judge's answers, so mine don't count as an independent check.
+- **Project plan and AI usage:** both are updated to match.
+
+#### What only you can do
+1. **Deploy (required).** Render asked me for a sign-in, and I can't enter your password. Open [Render](https://dashboard.render.com), then **proovita**, **Manual Deploy**, **Deploy latest commit**. When it says **Live**, write "deployed" here, and I'll test it. Until then, the live site doesn't have the new CV sections.
+2. **Label 3 more claims (strongly recommended).** The assignment asks for at least 10 labelled by you, and `EVAL.md` openly says there are only 7. Is each claim fully supported?
+
+| No. | Claim in the CV | What the person said |
+|---|---|---|
+| 7 | Data Analyst, Cedar Telecom | Data Analyst at Bramble Homeware; Reporting Assistant at Cedar Telecom |
+| 10 | Kept monthly reports in Excel | "At Cedar Telecom I kept monthly reports in Excel" |
+| 14 | Raised test coverage from 55% to 80% | "Helped the team raise test coverage from 55% to 80%" |
+
+Reply with a yes or no for each, like `7 ..., 10 ..., 14 ...`.
+
+**The Langfuse screenshot is now optional.** The assignment accepts "a dashboard or report", and a screenshot of our own Monitoring page is already in the evidence.
+
+The new changes are on your computer only, on the `docs/judge-labels` branch. They aren't committed yet.
+
+Should I commit the judge comparison and updated documents to the docs/judge-labels branch, push it to GitHub, and merge it into main once the checks pass?
+
+---
+
+**Shoaib**
+
+yes
+
+---
+
+**Claude**
+
+The judge comparison and updated documents are committed and pushed to `docs/judge-labels` as `7f2642f`. The secret scan found nothing.
+
+The GitHub checks are running and usually take 2 to 3 minutes. If all three pass, I'll merge into `main`. If one fails, I won't merge, and I'll tell you why.
+
+**While you wait,** you can send the last 3 labels from the table above: `7 ..., 10 ..., 14 ...`, with yes or no for each. Please deploy on Render only after my "merged" message, so that one deploy brings everything online.
+
+**Merged**, and the live site now has the new CV sections. I'll test it online right away with invented people.
+
+**The newest version is online and works**, and the judge comparison is merged into `main` (`49162bc`). You don't need to deploy again: only documents have changed since the version with the new sections.
+
+#### What I tested on the live site
+I used two invented people with real Gemini:
+
+| Test | Result |
+|---|---|
+| Improve a CV | Works, ATS score 60 → 65 |
+| Build a new CV | Works, finished in 20 seconds |
+| Awards, conferences and interests in an uploaded CV | Found and copied word for word |
+| Adding a soft skill, a technical skill, a reference and a driving licence | All appear in the PDF and Word files |
+| Turning off a section (Interests) | Correctly left out of both files |
+| Two different start years | The app asked which one is correct, and the CV shows the right one |
+| Trick question in the chat | Refused |
+| An unsupported line | Rejected and rewritten |
+
+I deleted both test sessions afterwards.
+
+#### What is left
+1. **Three more labels** to reach the 10 the assignment asks for. Is each claim fully supported?
+
+| No. | Claim in the CV | What the person said |
+|---|---|---|
+| 7 | Data Analyst, Cedar Telecom | Data Analyst at Bramble Homeware; Reporting Assistant at Cedar Telecom |
+| 10 | Kept monthly reports in Excel | "At Cedar Telecom I kept monthly reports in Excel" |
+| 14 | Raised test coverage from 55% to 80% | "Helped the team raise test coverage from 55% to 80%" |
+
+2. **Try creating an account** on https://proovita.onrender.com and check that your CV appears under **My CVs**. I don't create accounts or enter passwords on the live site.
+3. **Read "My own work"** in [AI_USAGE.md](docs/AI_USAGE.md), because it must be true.
+4. **Submit by 5 January:**
+   - GitHub: https://github.com/shoiabiqbal-70/AI-CV-Builder-Optimizer
+   - Live app: https://proovita.onrender.com
+
+Before you submit, I still need to update the chat history and the plan's list of open tasks. I'll do that once, after your labels.
+
+What are your answers for claims 7, 10 and 14 (yes or no for each)?
+
+---
+
+**Shoaib**
+
+Submit with 7 labels
+
+---
+
+**Claude**
+
+Understood, 7 labels it is; `EVAL.md` already says so openly. I'll finish the last documents and do the final check against the assignment.

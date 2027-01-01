@@ -295,13 +295,13 @@ def content() -> list[Flowable]:
             "Forgotten passwords cannot be reset, because the app sends no emails.",
         ),
         CondPageBreak(60 * mm),
+        p("The newest version was tested online on 1 January 2027: both paths, the new sections, and PDF and DOCX."),
         h("11. Still open before submission"),
         table(
             ["Task", "Who"],
             [
-                ["Label 3 more claims by hand, so that a person has checked at least 10 (7 are done)", AUTHOR],
+                ["Known gap: a person labelled 7 claims for the check of the judge, and the brief asks for 10. EVAL.md says so", "Left as it is"],
                 ["Optional: a screenshot of the Langfuse dashboard; the app's own monitoring page is already in the evidence", AUTHOR],
-                ["Deploy the newest version on Render, then test it online", f"{AUTHOR}, with the AI assistant"],
                 ["Submit the GitHub link and the online address by 5 January 2027", AUTHOR],
             ],
             [0.72, 0.28],
