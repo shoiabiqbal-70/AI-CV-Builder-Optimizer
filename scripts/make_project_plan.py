@@ -110,7 +110,7 @@ def content() -> list[Flowable]:
         ["Submission", "5 January 2027"],
         ["Live app", '<link href="https://proovita.onrender.com" color="#5b2bb5">https://proovita.onrender.com</link>'],
         ["Code", '<link href="https://github.com/shoiabiqbal-70/AI-CV-Builder-Optimizer" color="#5b2bb5">https://github.com/shoiabiqbal-70/AI-CV-Builder-Optimizer</link>'],
-        ["Status", "31 December 2026"],
+        ["Status", "1 January 2027"],
     ]
     card = Table([[Paragraph(bold(a), CELL), Paragraph(b, CELL)] for a, b in facts], [WIDTH * 0.18, WIDTH * 0.82], spaceBefore=8, spaceAfter=10)
     card.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), TINT), ("BOX", (0, 0), (-1, -1), 0.8, LINE), ("BOTTOMPADDING", (0, 0), (-1, -1), 5)]))
@@ -299,9 +299,9 @@ def content() -> list[Flowable]:
         table(
             ["Task", "Who"],
             [
-                ["Label at least 10 claims by hand and compare them with the judge", AUTHOR],
-                ["Add a screenshot of the Langfuse dashboard, without keys", AUTHOR],
-                ["Test the newest version online", "With the AI assistant"],
+                ["Label 3 more claims by hand, so that a person has checked at least 10 (7 are done)", AUTHOR],
+                ["Optional: a screenshot of the Langfuse dashboard; the app's own monitoring page is already in the evidence", AUTHOR],
+                ["Deploy the newest version on Render, then test it online", f"{AUTHOR}, with the AI assistant"],
                 ["Submit the GitHub link and the online address by 5 January 2027", AUTHOR],
             ],
             [0.72, 0.28],
