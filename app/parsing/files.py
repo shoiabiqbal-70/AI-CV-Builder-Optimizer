@@ -143,8 +143,14 @@ def _read_pdf(content: bytes, settings: Settings) -> ExtractedText:
 # ---------------------------------------------------------------- DOCX
 
 
+_LARGEST_UNPACKED = 50 * 1024 * 1024  # a tiny ZIP can unpack into gigabytes and stop the server
+
+
 def _read_docx(content: bytes) -> ExtractedText:
     """Read paragraphs and tables in the order they appear, skipping hidden text."""
+    with zipfile.ZipFile(io.BytesIO(content)) as file:
+        if sum(part.file_size for part in file.infolist()) > _LARGEST_UNPACKED:
+            raise BadInput("This file is too large when it is opened. Save it again as a smaller file.", code="unreadable_file")
     document = docx.Document(io.BytesIO(content))
     parts, hidden = [], False
     for block in document.iter_inner_content():

@@ -154,6 +154,7 @@ export default function ReviewScreen({ session, state, setState, run, busy }) {
   const [profile, setProfile] = useState(state.profile)
   const set = (key) => (value) => setProfile({ ...profile, [key]: value })
   const setContact = (key, value) => setProfile({ ...profile, contact: { ...profile.contact, [key]: value } })
+  const editable = state.stage === 'review' // after a failed try the facts are already in use, so a change would be lost
   const extras = profile.extras || []
   const hidden = profile.hidden_sections || []
   const [opened, setOpened] = useState([]) // extra sections the user opened but has not filled in yet
@@ -175,7 +176,7 @@ export default function ReviewScreen({ session, state, setState, run, busy }) {
   async function generate() {
     const done = await run('Writing your CV and checking every line. This can take a minute…', async () => {
       // After a failed try the facts are already confirmed, so only save them on the first one.
-      if (state.stage === 'review') await api.saveProfile(session, profile)
+      if (editable) await api.saveProfile(session, profile)
       await api.generate(session)
       return api.state(session)
     })
@@ -189,7 +190,10 @@ export default function ReviewScreen({ session, state, setState, run, busy }) {
         <h1>Check your facts</h1>
         <p>Your CV will use only what is on this page. Fix anything that is wrong. Point at a label to see where a fact came from.</p>
         {state.warnings.map((w) => <p key={w} className="warning">{w}</p>)}
+        {!editable && <p className="warning">Your facts are saved, but writing the CV did not finish. Try again with the button below. Once the CV is ready, “Change my facts” opens them again.</p>}
       </div>
+
+      <fieldset className="facts" disabled={!editable}>
 
       <section className="panel">
         <h2>Personal information</h2>
@@ -245,6 +249,7 @@ export default function ReviewScreen({ session, state, setState, run, busy }) {
       {profile.confirmed_gaps.length > 0 && (
         <p className="help">You told us you don’t have {profile.confirmed_gaps.join(', ')}. Your CV won’t claim it.</p>
       )}
+      </fieldset>
       <div className="sticky">
         <button className="primary" onClick={generate} disabled={!!busy}>These facts are right. Generate my CV</button>
       </div>

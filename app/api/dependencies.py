@@ -21,15 +21,29 @@ class RateLimiter:
         """Allow `limit` events in any `seconds` long window."""
         self.limit, self.seconds = limit, seconds
         self.events: dict[str, deque[float]] = defaultdict(deque)
+        self.cleaned = time.monotonic()
 
     def check(self, client: str) -> None:
         """Count one event, or raise RateLimited."""
-        now, times = time.monotonic(), self.events[client]
+        now = time.monotonic()
+        if now - self.cleaned > self.seconds:  # forget visitors who have left, so the memory does not fill up
+            self.events = defaultdict(deque, {name: times for name, times in self.events.items() if times and now - times[-1] <= self.seconds})
+            self.cleaned = now
+        times = self.events[client]
         while times and now - times[0] > self.seconds:
             times.popleft()  # forget events that are outside the window
         if len(times) >= self.limit:
             raise RateLimited("Too many requests. Please wait a minute and try again.")
         times.append(now)
+
+
+def client_address(request: Request) -> str:
+    """The visitor's address, for the rate limits.
+
+    Render stands behind Cloudflare, which writes this header itself. X-Forwarded-For starts with whatever
+    the visitor sent, so a false address there would get around every limit.
+    """
+    return request.headers.get("cf-connecting-ip") or (request.client.host if request.client else "unknown")
 
 
 def get_service(request: Request) -> SessionService:

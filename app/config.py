@@ -116,7 +116,7 @@ class Settings(BaseModel):
     langfuse_secret_key: str = ""
     langfuse_project_id: str = ""
     langfuse_base_url: str = "https://cloud.langfuse.com"
-    langfuse_timeout_seconds: float = 5.0  # short, because the user waits for it
+    langfuse_timeout_seconds: float = 5.0
     langfuse_max_retries: int = 1
 
     @classmethod

@@ -104,6 +104,8 @@ An AI assistant wrote the first version of the plan, code, tests and documents i
 88. A line from the Render log: "WARNING JWT_SECRET is not set, so everyone is signed out when the server restarts"
 89. "i see there is also mention, "No account needed." could you remove it"
 90. "yes"
+91. "now you have to carefully review the code and optimized it"
+92. "Yes, merge when green"
 
 The prompts are copied word for word, including spelling mistakes. Only what is marked in brackets was left out.
 

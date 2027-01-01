@@ -125,10 +125,14 @@ class HTTPLLMClient:
                 continue
             if response.status_code >= 400:  # a wrong key or model name will not fix itself
                 raise ServiceUnavailable(f"The AI provider refused the request (HTTP {response.status_code}). Check the key and model.", code="ai_refused")
-            data = response.json()
-            usage = data.get("usage") or {}
-            record_usage(model, usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0))
-            return data["choices"][0]["message"].get("content") or ""
+            try:
+                data = response.json()
+                usage = data.get("usage") or {}
+                record_usage(model, usage.get("prompt_tokens") or 0, usage.get("completion_tokens") or 0)
+                return data["choices"][0]["message"].get("content") or ""
+            except (ValueError, LookupError, TypeError, AttributeError):
+                log.warning("model reply without an answer")  # e.g. no "choices", when a provider blocks its own reply
+                return ""  # an invalid answer, so complete() asks once more
         raise ServiceUnavailable("The AI model is not responding. Your progress is saved, so please try again.", code="ai_no_answer")
 
     async def close(self) -> None:

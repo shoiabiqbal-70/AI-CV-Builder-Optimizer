@@ -1,6 +1,7 @@
 """Exact, repeatable text matching. The fact check and the ATS score are both built on it."""
 
 import re
+from functools import lru_cache
 
 # Common short forms. Keep this list small: a wrong pair would count a skill the user does not have.
 _ALIASES = [
@@ -142,15 +143,21 @@ def normalize(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
-def has_term(text: str, term: str, synonyms: list[str] | None = None) -> bool:
-    """True if a skill appears as a whole word, so "Java" does not match "JavaScript"."""
-    names = {normalize(term), *(normalize(s) for s in synonyms or [])}
+@lru_cache(maxsize=1024)
+def _pattern(term: str, synonyms: tuple[str, ...] = ()) -> re.Pattern[str]:
+    """One pattern for a skill with all its other names. Each is built once, because the same skills are looked up again and again."""
+    names = {normalize(term), *(normalize(s) for s in synonyms)}
     for group in _ALIASES:
         if names & group:
             names |= group
-    haystack = normalize(text)
-    # The look-arounds allow names that end in symbols, such as C++ and C#.
-    return any(name and re.search(rf"(?<![\w+#]){re.escape(name)}(?![\w+#])", haystack) for name in names)
+    # The look-arounds allow names that end in symbols, such as C++ and C#. "(?!)" matches nothing, for an empty name.
+    words = "|".join(re.escape(name) for name in sorted(names) if name) or "(?!)"
+    return re.compile(rf"(?<![\w+#])(?:{words})(?![\w+#])")
+
+
+def has_term(text: str, term: str, synonyms: list[str] | None = None) -> bool:
+    """True if a skill appears as a whole word, so "Java" does not match "JavaScript"."""
+    return bool(_pattern(term, tuple(synonyms or ())).search(normalize(text)))
 
 
 _DENIAL = re.compile(r"\b(never|no|not(?! only)|none|without|cannot|\w+n't|lack|lacking)\b")
@@ -169,7 +176,8 @@ def shows_skill(text: str, skill: str, synonyms: list[str] | None = None, *, use
 def skills_in(text: str, extra: list[str] | None = None) -> list[str]:
     """Every known skill, plus any extra terms, that the text mentions."""
     # "R" is a single letter, so only count it when it is written as a capital.
-    found = [s for s in [*KNOWN_SKILLS, *(extra or [])] if has_term(text, s) and (s != "R" or re.search(r"\bR\b", text))]
+    words = normalize(text)  # once for all skills
+    found = [s for s in [*KNOWN_SKILLS, *(extra or [])] if _pattern(s).search(words) and (s != "R" or re.search(r"\bR\b", text))]
     return list(dict.fromkeys(found))
 
 

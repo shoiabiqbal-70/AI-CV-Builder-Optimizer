@@ -95,7 +95,7 @@ Agents call no tools. This is deliberate: an agent without tools cannot be trick
 | Invalid model output | 1 repair | `HTTPLLMClient.complete()` |
 | Network failures | 2 retries, 120 seconds each. A used-up daily limit stops at once | `HTTPLLMClient._call()` |
 | Database connection | 2 retries, 10 seconds each. A query is stopped after 15 seconds | `Store._connect_postgres()` |
-| Sending a trace to Langfuse | 1 retry, 5 seconds each, then it is dropped | `LangfuseExporter.send()` |
+| Sending a trace to Langfuse | 1 retry, 5 seconds each, then it is dropped. It runs in the background, so the user does not wait | `LangfuseExporter.send()` |
 
 The review screen can be saved many times, but each save needs a click, so it cannot run by itself.
 
@@ -277,6 +277,7 @@ Each agent step records time, tokens, cost and error type. `/metrics` and the Mo
 | API | Both paths, every status code, restart, timeout, five users at once | pytest with FastAPI's test client |
 | Accounts | Forged and old tokens, other users' CVs on every route, guessing | pytest |
 | Links | Private addresses, redirects, broken pages | pytest with a pretend internet |
+| Final review | Deleting while the CV is being written, false visitor addresses, broken model replies, files that unpack to a huge size | pytest |
 | Outside services | Retries and time limits of the database and Langfuse | pytest with a replaced network |
 | Evaluation code | Known fabrications must be counted | pytest |
 | Real quality | 15 cases with the real model | `evals/` |
@@ -285,7 +286,7 @@ Tests use a rule-based fake model, so they are free, fast and always give the sa
 
 ## 15. Known limits
 
-- Rate limits are counted in memory, which is right for one server but not for several.
+- Rate limits are counted in memory, which is right for one server but not for several. The visitor's address comes from the header that Cloudflare writes in front of Render; on another host that header could be false.
 - Skills outside the job post and the built-in list are checked by the model only, not by a rule.
 - Awards, conferences, references and similar sections are copied by code, word for word, so no agent can invent or improve one. The agents do not even see them: in a test, the Writer turned a talk about slow queries into database work. In an uploaded CV they are found by their heading, such as "Honours & Awards"; an award under an unusual heading stays an ordinary fact. The text of an uploaded CV is still read by the CV Parser.
 - The final evaluation was run before these sections existed, so its numbers do not cover them.

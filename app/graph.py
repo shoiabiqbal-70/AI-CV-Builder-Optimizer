@@ -1,5 +1,6 @@
 """The workflow: shared state, nodes, routing between the two paths, and the two limited loops."""
 
+import asyncio
 import operator
 from typing import Annotated, TypedDict
 
@@ -211,7 +212,7 @@ def build_graph(llm: LLMClient, settings: Settings, checkpointer: BaseCheckpoint
         profile, job, draft = CandidateProfile(**state["profile"]), JobProfile(**state["job"]), CVDraft(**state["draft"])
         rejected = {v["text"] for v in state["verdicts"] if not v["supported"]}
         document = build_document(draft, profile, rejected)
-        pages = fit_to_pages(document, settings.max_cv_output_pages)
+        pages = await asyncio.to_thread(fit_to_pages, document, settings.max_cv_output_pages)  # slow work, so other users need not wait
         contact = document.contact
         after = score_cv(document.plain_text(), job, pages=pages, has_contact=bool(contact.email or contact.phone), simple_layout=True)
         changes = build_change_log(profile, draft, document) if state["path"] == "optimize" else []

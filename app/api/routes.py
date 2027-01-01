@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Body, File, Form, Query, Request, Response, UploadFile
 
 from app.api import examples
-from app.api.dependencies import Service, Session, UserOrGuest
+from app.api.dependencies import Service, Session, UserOrGuest, client_address
 from app.errors import BadInput, FileTooLarge
 from app.parsing.job_page import read_job_page
 from app.rendering.templates import TEMPLATES
@@ -86,7 +86,7 @@ async def read_job_post(body: Annotated[JobLink, Body(openapi_examples=examples.
 
     Pages that need a sign-in cannot be read. Links into private networks are refused.
     """
-    request.app.state.job_page_limiter.check(request.client.host if request.client else "unknown")
+    request.app.state.job_page_limiter.check(client_address(request))
     return await read_job_page(body.link, service.settings, request.app.state.job_page_transport)
 
 
@@ -112,7 +112,7 @@ async def create_session(
     in the X-Session-Token header. If you are signed in, the CV is saved to your account instead, and
     every other request needs your login.
     """
-    request.app.state.session_limiter.check(request.client.host if request.client else "unknown")
+    request.app.state.session_limiter.check(client_address(request))
     if user_id:
         await request.app.state.accounts.account(user_id)  # the account may have been deleted
     limit = service.settings.max_upload_bytes
