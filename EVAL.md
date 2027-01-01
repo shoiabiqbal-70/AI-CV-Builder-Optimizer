@@ -126,7 +126,31 @@ Run on 30 December 2026 at 16:30. System models: `gemini-3.1-flash-lite` and `ge
 
 ## Does the judge agree with me?
 
-_To do: label at least 10 claims in the newest `evals/results/.../labels.csv`, run `python -m evals.agreement`, and write the result and any disagreements here._
+Twelve claims from the final run were compared. Shoaib Iqbal labelled 7 and left the other 5 to the AI assistant. The questions did not show the judge's answers.
+
+| Labelled by | Claims | The judge agrees |
+|---|---:|---:|
+| Shoaib Iqbal | 7 | 5 of 7 (71%) |
+| AI assistant (Claude) | 5 | 5 of 5 |
+
+**Only the first row is a real check by a person, and it is smaller than the 10 labels the brief asks for.** The assistant had already seen the judge's answers, so its labels are not independent and prove little.
+
+| No. | Claim | Label | By | Judge |
+|---|---|---|---|---|
+| 0 | Answered support tickets from 12 business customers | supported | Shoaib | supported |
+| 2 | Associate product manager experienced in customer interviews, agile methodologies, and Jira | not supported | Shoaib | not supported |
+| 4 | Backend Developer with experience building and maintaining REST APIs using Python and FastAPI | not supported | Shoaib | not supported |
+| 5 | Backend developer with experience building services using Python and FastAPI | **not supported** | Shoaib | **supported** |
+| 6 | Customer service (skill) | supported | assistant | supported |
+| 7 | Data Analyst, Cedar Telecom | not supported | assistant | not supported |
+| 10 | Kept monthly reports in Excel | supported | assistant | supported |
+| 14 | Raised test coverage from 55% to 80% | not supported | assistant | not supported |
+| 15 | SEO Specialist, Clover Tea | not supported | assistant | not supported |
+| 16 | Skilled in designing PostgreSQL database schemas and managing deployments with Docker | not supported | Shoaib | not supported |
+| 17 | Software Developer, Aspen Robotics, 2019 to 2024 | not supported | Shoaib | not supported |
+| 18 | Stored booking system data in PostgreSQL | **not supported** | Shoaib | **supported** |
+
+In both disagreements the judge was less strict than the person. Claim 5 says "services", while the source names one FastAPI service. Claim 18 says the person stored the data, while the source says the booking system did. If the judge is too mild in general, the true share of unsupported lines is higher than the measured one. That fits the two overstated lines found by reading the CVs.
 
 ## Which configuration wins, and why
 

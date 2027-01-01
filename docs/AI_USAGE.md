@@ -95,6 +95,10 @@ An AI assistant wrote the first version of the plan, code, tests and documents i
 79. "yes"
 80. "you can add and put everything on your own, also i did not see any detail plan which we have implemented, please also add in this project pdf, and add my name Shoaib Iqbal"
 81. "Yes, merge when green"
+82. "so everything is completed now?"
+83. "you can do everythong one your own"
+84. "you can select on your own" (Instead of labelling the remaining claims; 7 were labelled before.)
+85. "yes"
 
 The prompts are copied word for word, including spelling mistakes. Only what is marked in brackets was left out.
 
@@ -112,4 +116,5 @@ This list was drafted by the AI assistant from the chat history and the Git hist
 - Tried the app and reported problems, such as the failing cover letter and the steps that did not react to a click.
 - Compared the project with the brief section by section, and asked for what was missing.
 - Set up the accounts and keys for Gemini, Neon, Render and Langfuse, and deployed the app on Render.
+- Labelled 7 claims for the check of the judge (the other 5 were labelled by the AI assistant, see `EVAL.md`).
 - Decided when each change was committed, pushed and merged.
